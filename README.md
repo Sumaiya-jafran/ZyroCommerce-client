@@ -52,9 +52,21 @@ npm run api:types
 
 Use `serverApi` (`src/lib/api/server.ts`) in Server Components and `browserApi` (`src/lib/api/browser.ts`) in Client Components. Both send cookies. Hiding a button here is only for the user's convenience: the API checks every permission itself.
 
+## Sign-in pages
+
+| Page                                                              | What it does                                                         |
+| ----------------------------------------------------------------- | -------------------------------------------------------------------- |
+| `/login`                                                          | Customer sign-in with Google or an emailed link                      |
+| `/auth/verify`                                                    | Opened from the email link; the shopper presses Sign in to use it    |
+| `/account`                                                        | Profile and signed-in devices, each of which can be signed out       |
+| `/admin/login`, `/admin/forgot-password`, `/admin/reset-password` | Admin and staff sign-in and password reset                           |
+| `/admin`                                                          | Admin home (placeholder) showing the signed-in account's permissions |
+
+`browserApi` handles the API's session rules for you (`src/lib/api/session-fetch.ts`): it adds the `x-csrf-token` header to POST, PUT, PATCH and DELETE, refreshes an expired session once and retries, and shares one refresh between parallel requests. Pages that need sign-in load the session in the browser (`CustomerSessionProvider`), because the session cookies belong to the API host. The storefront and API must be on the same site (for example `shop.com` and `api.shop.com`) for the SameSite=Strict cookies to be sent.
+
 ## UI components
 
-shadcn/ui components live in `src/components/ui` and are owned by this repo. Add more with:
+shadcn/ui components live in `src/components/ui` and are owned by this repo. `input.tsx` and `label.tsx` were written by hand in the same style because the registry could not be reached; `npx shadcn add input label` can replace them. Add more with:
 
 ```bash
 npx shadcn@4.23.1 add <component>

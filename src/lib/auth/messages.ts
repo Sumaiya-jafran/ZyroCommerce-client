@@ -1,0 +1,28 @@
+/** Plain-language text for the error codes the API and the Google redirect return. */
+const MESSAGES: Record<string, string> = {
+  google_unavailable: 'Google sign-in is not available right now. Use your email instead.',
+  google_failed: 'Google sign-in did not complete. Please try again.',
+  google_cancelled: 'Google sign-in was cancelled.',
+  google_email_unverified: 'Your Google account email is not verified. Use your email instead.',
+  account_unavailable: 'This account cannot sign in here.',
+  RATE_LIMITED: 'Too many attempts. Please wait a few minutes and try again.',
+  LINK_INVALID: 'This sign-in link is invalid or has expired. Please ask for a new one.',
+  RESET_LINK_INVALID: 'This reset link is invalid or has expired. Ask for a new one.',
+  INVALID_CREDENTIALS: 'Email or password is incorrect.',
+  WRONG_PASSWORD: 'Your current password is incorrect.',
+  VALIDATION_FAILED: 'Please check the form and try again.',
+};
+
+export const GENERIC_ERROR = 'Something went wrong. Please try again.';
+
+export function messageFor(code: string | null | undefined): string | null {
+  if (!code) return null;
+  return MESSAGES[code] ?? GENERIC_ERROR;
+}
+
+/** Reads the error code from an openapi-fetch error body. */
+export function codeOf(error: unknown): string | undefined {
+  if (typeof error !== 'object' || error === null) return undefined;
+  const inner = (error as { error?: { code?: unknown } }).error;
+  return typeof inner?.code === 'string' ? inner.code : undefined;
+}

@@ -24,6 +24,12 @@ describe('parsePublicEnv', () => {
     ).toEqual({ NEXT_PUBLIC_API_URL: 'https://api.shop.test' });
   });
 
+  it('allows http://localhost in a production build for the local docker stack', () => {
+    expect(
+      parsePublicEnv({ NEXT_PUBLIC_API_URL: 'http://localhost:4000', NODE_ENV: 'production' }),
+    ).toEqual({ NEXT_PUBLIC_API_URL: 'http://localhost:4000' });
+  });
+
   it('rejects non-http URLs', () => {
     expect(() =>
       parsePublicEnv({ NEXT_PUBLIC_API_URL: 'javascript:alert(1)', NODE_ENV: 'development' }),
