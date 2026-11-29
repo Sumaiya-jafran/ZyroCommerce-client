@@ -4,7 +4,7 @@ The storefront and admin panel for ZyroCommerce, a jersey shop. Built with Next.
 
 Requirements are in [`docs/PRD.md`](docs/PRD.md), the source of truth. Assumptions, open questions and deviations are in [`docs/decisions.md`](docs/decisions.md).
 
-> Status: Milestone 8. Storefront, cart and COD checkout are built; the admin panel has orders (phone checks, bulk changes, invoices, manual orders, cash and refunds, courier booking and tracking ids), customers, products, photos, stock, reports with CSV, staff and permissions, settings, delivery fees and the audit log. Hardening comes in Milestone 9.
+> Status: Milestone 9 (hardening). All MVP milestones are built. Storefront, cart and COD checkout are built; the admin panel has orders (phone checks, bulk changes, invoices, manual orders, cash and refunds, courier booking and tracking ids), customers, products, photos, stock, reports with CSV, staff and permissions, settings, delivery fees and the audit log. Open launch questions are in `docs/decisions.md`.
 
 ## Run locally
 
@@ -29,9 +29,20 @@ npm run dev        # http://localhost:3000
 | `npm run typecheck`               | Generate route types, then `tsc --noEmit`                                               |
 | `npm test`                        | Vitest with Testing Library (jsdom)                                                     |
 | `npm run check`                   | Lint, typecheck and tests together                                                      |
+| `npm run e2e`                     | Playwright end-to-end tests against a running stack (see below)                         |
 | `npm run api:types`               | Regenerate `src/lib/api/schema.d.ts` from `../ZyroCommerce-server/openapi/openapi.json` |
 
-Playwright end-to-end tests for checkout and admin flows are added from Milestone 4.
+## End-to-end tests
+
+Playwright tests in `e2e/` drive a running stack (storefront, API and a database with the demo catalogue, e.g. `docker compose up` in the server repo) on a phone and a desktop screen. They place real orders, so never point them at the live shop.
+
+```bash
+E2E_BASE_URL=http://localhost:3000 \
+E2E_ADMIN_EMAIL=you@example.test E2E_ADMIN_PASSWORD='…' \
+npm run e2e -- --trace off
+```
+
+Without the admin variables the admin tests are skipped. Checkout allows 10 orders per IP every 10 minutes, so restart the API (or wait) between many runs.
 
 ## Environment variables
 

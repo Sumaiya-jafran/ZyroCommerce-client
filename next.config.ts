@@ -1,6 +1,36 @@
 import type { NextConfig } from 'next';
 
+const origin = (url: string | undefined) => (url ? new URL(url).origin : null);
+const apiOrigin = origin(process.env.NEXT_PUBLIC_API_URL) ?? 'http://localhost:4000';
+const mediaOrigin = origin(process.env.NEXT_PUBLIC_MEDIA_URL);
+const isProduction = process.env.NODE_ENV === 'production';
+/** HTTPS-only rules apply when the site itself is served over https (never on localhost). */
+const isHttps = (process.env.NEXT_PUBLIC_SITE_URL ?? '').startsWith('https://');
+
+/**
+ * Content Security Policy. Scripts and styles may only come from this site; Next.js needs inline
+ * bootstrap scripts, and a nonce would make every page dynamic, so 'unsafe-inline' stays for
+ * scripts (A-85). The API and photo hosts are the only other places the page talks to.
+ */
+const csp = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${isProduction ? '' : " 'unsafe-eval'"}`,
+  "style-src 'self' 'unsafe-inline'",
+  ['img-src', "'self'", 'data:', 'blob:', apiOrigin, mediaOrigin].filter(Boolean).join(' '),
+  "font-src 'self' data:",
+  `connect-src 'self' ${apiOrigin}`,
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  `form-action 'self' ${apiOrigin}`,
+  "object-src 'none'",
+  ...(isHttps ? ['upgrade-insecure-requests'] : []),
+].join('; ');
+
 const securityHeaders = [
+  { key: 'Content-Security-Policy', value: csp },
+  ...(isHttps
+    ? [{ key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' }]
+    : []),
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   { key: 'X-Frame-Options', value: 'DENY' },
