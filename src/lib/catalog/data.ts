@@ -70,3 +70,15 @@ export async function getSitemapProducts() {
   if (!data) throw new CatalogUnavailableError('sitemap', response.status);
   return data.products;
 }
+
+/** Divisions and districts for the homepage delivery estimate (upazilas are not needed there). */
+export async function getPlaces() {
+  'use cache';
+  cacheLife('hours');
+  const { data, response } = await serverApi.GET('/locations');
+  if (!data) throw new CatalogUnavailableError('locations', response.status);
+  return {
+    divisions: data.divisions.map((d) => ({ id: d.id, name: d.name })),
+    districts: data.districts.map((d) => ({ id: d.id, name: d.name, divisionId: d.divisionId })),
+  };
+}

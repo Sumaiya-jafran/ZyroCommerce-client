@@ -1,87 +1,87 @@
-import Link from 'next/link';
 import { connection } from 'next/server';
 import { Suspense } from 'react';
 
-import { ProductGrid } from '@/components/catalog/product-card';
-import { GridSkeleton } from '@/components/catalog/skeletons';
-import { FadeIn } from '@/components/motion/fade-in';
-import { Button } from '@/components/ui/button';
-import { getFilters, getProducts } from '@/lib/catalog/data';
+import { DeliveryAndTrack } from '@/components/home/delivery-track';
+import { Hero, type FeaturedJersey } from '@/components/home/hero';
+import { KitRail } from '@/components/home/kit-rail';
+import {
+  BestSellers,
+  CategoryTiles,
+  HelpBand,
+  HowItWorks,
+  LeagueRow,
+  PrintingSoon,
+} from '@/components/home/sections';
+import { TeamFinder } from '@/components/home/team-finder';
+import { getFilters, getPlaces, getProducts, getShopInfo } from '@/lib/catalog/data';
+import { whatsappHref } from '@/lib/catalog/delivery';
+import type { ProductCard } from '@/lib/catalog/types';
 
+/** The homepage from the "Twelfth v2" design, filled with the shop's live catalogue. */
 export default function HomePage() {
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-12 px-4 py-10 sm:px-6">
-      <FadeIn>
-        <section className="flex flex-col items-start gap-4">
-          <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">Wear your team.</h1>
-          <p className="text-muted-foreground max-w-prose">
-            Club, national and retro football jerseys. Pay Cash on Delivery anywhere in Bangladesh.
-          </p>
-          <Button asChild>
-            <Link href="/shop">Shop all jerseys</Link>
-          </Button>
-        </section>
-      </FadeIn>
-
-      <Suspense fallback={null}>
-        <Categories />
+    <main>
+      <Suspense fallback={<Hero featured={null} sizeRange={null} />}>
+        <HomeContent />
       </Suspense>
-
-      <section aria-labelledby="popular-heading" className="flex flex-col gap-6">
-        <div className="flex items-baseline justify-between">
-          <h2 id="popular-heading" className="text-2xl font-semibold tracking-tight">
-            Popular now
-          </h2>
-          <Link
-            href="/shop?sort=popular"
-            className="text-sm font-medium underline-offset-4 hover:underline"
-          >
-            See all
-          </Link>
-        </div>
-        <Suspense fallback={<GridSkeleton count={8} />}>
-          <PopularProducts />
-        </Suspense>
-      </section>
     </main>
   );
 }
 
-async function Categories() {
-  await connection();
-  const filters = await getFilters().catch(() => null);
-  const top = filters?.categories.filter((c) => c.parentSlug === null && c.productCount > 0) ?? [];
-  if (top.length === 0) return null;
-  return (
-    <nav aria-label="Categories">
-      <ul className="flex flex-wrap gap-2">
-        {top.map((c) => (
-          <li key={c.slug}>
-            <Link
-              href={`/shop?category=${c.slug}`}
-              className="hover:bg-muted inline-flex h-10 items-center rounded-full border px-4 text-sm font-medium"
-            >
-              {c.name}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </nav>
-  );
+function featuredFrom(products: ProductCard[]): FeaturedJersey | null {
+  const p =
+    products.find((x) => x.inStock && x.image && x.hoverImage) ?? products.find((x) => x.image);
+  if (!p?.image) return null;
+  return {
+    front: p.image.url,
+    back: p.hoverImage?.url ?? null,
+    alt: p.image.altText || p.name,
+    href: `/products/${p.slug}`,
+  };
 }
 
-async function PopularProducts() {
+async function HomeContent() {
   await connection();
-  const page = await getProducts({ sort: 'popular', page: 1, pageSize: 8 }).catch(() => null);
-  if (!page) {
-    return (
-      <p className="text-muted-foreground text-sm">
-        Products could not be loaded. Please try again shortly.
-      </p>
-    );
-  }
-  if (page.items.length === 0) {
-    return <p className="text-muted-foreground text-sm">New jerseys are coming soon.</p>;
-  }
-  return <ProductGrid products={page.items} priorityCount={4} />;
+  const [info, filters, newest, popular, places] = await Promise.all([
+    getShopInfo().catch(() => null),
+    getFilters().catch(() => null),
+    getProducts({ sort: 'newest', page: 1, pageSize: 10 }).catch(() => null),
+    getProducts({ sort: 'popular', page: 1, pageSize: 4 }).catch(() => null),
+    getPlaces().catch(() => null),
+  ]);
+  const whatsapp = whatsappHref(
+    info?.whatsappNumber ?? null,
+    'Hi, I have a question about a jersey.',
+  );
+  const sizes = filters?.sizes ?? [];
+  const sizeRange = sizes.length > 1 ? `${sizes[0] ?? ''} – ${sizes.at(-1) ?? ''}` : null;
+  const categories = (filters?.categories ?? []).filter(
+    (c) => c.parentSlug === null && c.productCount > 0,
+  );
+
+  return (
+    <>
+      <Hero
+        featured={featuredFrom([...(popular?.items ?? []), ...(newest?.items ?? [])])}
+        sizeRange={sizeRange}
+      />
+      <LeagueRow leagues={filters?.leagues ?? []} />
+      <TeamFinder
+        teams={filters?.teams ?? []}
+        leagues={filters?.leagues ?? []}
+        whatsapp={whatsapp}
+      />
+      {newest ? (
+        <KitRail initial={newest.items} categories={categories} whatsapp={whatsapp} />
+      ) : (
+        <p className="wrap szhint">Jerseys could not be loaded. Please try again shortly.</p>
+      )}
+      <CategoryTiles categories={categories} />
+      <BestSellers products={popular?.items ?? []} whatsapp={whatsapp} />
+      <HowItWorks />
+      {info ? <DeliveryAndTrack info={info} places={places} /> : null}
+      <PrintingSoon whatsapp={whatsapp} />
+      <HelpBand whatsapp={whatsapp} />
+    </>
+  );
 }

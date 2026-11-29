@@ -6710,11 +6710,14 @@ export interface paths {
               leagues: {
                 name: string;
                 slug: string;
+                productCount: number;
               }[];
               teams: {
                 name: string;
                 slug: string;
                 leagueSlug: string | null;
+                leagueName: string | null;
+                productCount: number;
               }[];
               brands: {
                 name: string;
@@ -6803,6 +6806,18 @@ export interface paths {
                   width: number;
                   height: number;
                 } | null;
+                hoverImage: {
+                  url: string;
+                  altText: string;
+                  width: number;
+                  height: number;
+                } | null;
+                sizes: {
+                  size: string;
+                  variantId: string | null;
+                  /** @enum {string} */
+                  stock: 'IN_STOCK' | 'LOW_STOCK' | 'OUT_OF_STOCK';
+                }[];
               }[];
               total: number;
               page: number;
@@ -6978,6 +6993,18 @@ export interface paths {
                   width: number;
                   height: number;
                 } | null;
+                hoverImage: {
+                  url: string;
+                  altText: string;
+                  width: number;
+                  height: number;
+                } | null;
+                sizes: {
+                  size: string;
+                  variantId: string | null;
+                  /** @enum {string} */
+                  stock: 'IN_STOCK' | 'LOW_STOCK' | 'OUT_OF_STOCK';
+                }[];
               }[];
             };
           };
