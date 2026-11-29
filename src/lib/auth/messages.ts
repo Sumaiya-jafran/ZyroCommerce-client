@@ -26,3 +26,18 @@ export function codeOf(error: unknown): string | undefined {
   const inner = (error as { error?: { code?: unknown } }).error;
   return typeof inner?.code === 'string' ? inner.code : undefined;
 }
+
+/**
+ * The API's own message for a 4xx error. The API only puts shopper-safe text in `message`
+ * (server errors become a generic 500), so it can be shown as is.
+ */
+export function apiMessage(error: unknown): string {
+  if (typeof error !== 'object' || error === null) return GENERIC_ERROR;
+  const inner = (error as { error?: { code?: unknown; message?: unknown } }).error;
+  if (inner?.code === 'RATE_LIMITED') return MESSAGES.RATE_LIMITED ?? GENERIC_ERROR;
+  if (inner?.code === 'VALIDATION_FAILED') return MESSAGES.VALIDATION_FAILED ?? GENERIC_ERROR;
+  if (inner?.code === 'INTERNAL') return GENERIC_ERROR;
+  return typeof inner?.message === 'string' && inner.message.length < 300
+    ? inner.message
+    : GENERIC_ERROR;
+}

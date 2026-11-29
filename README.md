@@ -55,15 +55,19 @@ Use `serverApi` (`src/lib/api/server.ts`) in Server Components and `browserApi` 
 
 ## Storefront pages
 
-| Page                          | What it does                                                                                                                                                  |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`                           | Home: categories and popular jerseys                                                                                                                          |
-| `/shop`                       | Listing with search (`q`), filters (category, league, team, size, price in taka, in stock), sort and pages. Filters live in the URL, so results can be shared |
-| `/products/[slug]`            | Gallery, size picker with stock status (never counts), size chart, delivery fees, WhatsApp button and Product structured data                                 |
-| `/admin/settings/delivery`    | Delivery fees by district and the free-delivery amount (needs the Manage settings permission)                                                                 |
-| `/sitemap.xml`, `/robots.txt` | Built per request from the API, cached for hours                                                                                                              |
+| Page                            | What it does                                                                                                                                                  |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`                             | Home: categories and popular jerseys                                                                                                                          |
+| `/shop`                         | Listing with search (`q`), filters (category, league, team, size, price in taka, in stock), sort and pages. Filters live in the URL, so results can be shared |
+| `/products/[slug]`              | Gallery, size picker with stock status (never counts), size chart, delivery fees, WhatsApp button and Product structured data                                 |
+| `/cart`                         | Cart with quantity changes and problem lines (sold out, not enough stock)                                                                                     |
+| `/checkout`                     | Guest or signed-in Cash on Delivery checkout with division, district and upazila pickers; delivery fee and total come from the API                            |
+| `/orders/track`                 | Confirmation and tracking: by the emailed link (secret in the URL fragment) or by order number and phone                                                      |
+| `/account/orders/[orderNumber]` | A signed-in customer's order                                                                                                                                  |
+| `/admin/settings/delivery`      | Delivery fees by district and the free-delivery amount (needs the Manage settings permission)                                                                 |
+| `/sitemap.xml`, `/robots.txt`   | Built per request from the API, cached for hours                                                                                                              |
 
-Storefront pages live in the `src/app/(store)` route group, which adds the shop header; admin pages do not use it. Catalogue data is fetched on the server with `'use cache'` (about a minute) inside `<Suspense>`, so the build never calls the API. Ordering opens with the cart and checkout in M4.
+Storefront pages live in the `src/app/(store)` route group, which adds the shop header; admin pages do not use it. Catalogue data is fetched on the server with `'use cache'` (about a minute) inside `<Suspense>`, so the build never calls the API. The cart lives on the API (`CartProvider` in `src/lib/cart/use-cart.tsx` mirrors it). Checkout sends one idempotency key per attempt and keeps it on network errors, so pressing Place order again can never create a second order.
 
 ## Sign-in pages
 

@@ -1,0 +1,98 @@
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import type { Cart } from '@/lib/cart/types';
+
+const state: { cart: Cart | null } = { cart: null };
+const setQty = vi.fn();
+const remove = vi.fn();
+vi.mock('@/lib/cart/use-cart', () => ({
+  useCart: () => ({
+    cart: state.cart,
+    status: 'ready',
+    setQty: (...a: unknown[]) => setQty(...a) as unknown,
+    remove: (...a: unknown[]) => remove(...a) as unknown,
+  }),
+}));
+
+const { CartView } = await import('@/components/cart/cart-view');
+
+const line = (overrides: Partial<Cart['lines'][number]> = {}): Cart['lines'][number] => ({
+  variantId: '11111111-1111-4111-8111-111111111111',
+  productName: 'Demo jersey',
+  productSlug: 'demo-jersey',
+  size: 'M',
+  colour: 'Blue',
+  image: null,
+  qty: 2,
+  unitPrice: 150_000,
+  originalUnitPrice: 150_000,
+  lineTotal: 300_000,
+  stockStatus: 'IN_STOCK',
+  issue: null,
+  ...overrides,
+});
+
+const cart = (overrides: Partial<Cart> = {}): Cart => ({
+  lines: [line()],
+  itemCount: 2,
+  subtotal: 300_000,
+  deliveryFee: null,
+  total: null,
+  freeDeliveryThreshold: null,
+  limits: { maxQtyPerVariant: 5, maxItemsPerOrder: 20 },
+  canCheckout: true,
+  ...overrides,
+});
+
+beforeEach(() => {
+  setQty.mockReset().mockResolvedValue({ ok: true });
+  remove.mockReset().mockResolvedValue({ ok: true });
+});
+
+describe('CartView', () => {
+  it('shows an empty state', () => {
+    state.cart = cart({ lines: [], itemCount: 0, subtotal: 0, canCheckout: false });
+    render(<CartView />);
+    expect(screen.getByText('Your cart is empty.')).toBeInTheDocument();
+  });
+
+  it('lists lines and links to checkout', () => {
+    state.cart = cart();
+    render(<CartView />);
+    expect(screen.getByRole('link', { name: 'Demo jersey' })).toHaveAttribute(
+      'href',
+      '/products/demo-jersey',
+    );
+    expect(screen.getByRole('link', { name: 'Checkout' })).toHaveAttribute('href', '/checkout');
+    expect(screen.getAllByText('৳3,000').length).toBeGreaterThan(0);
+  });
+
+  it('changes quantity and removes lines', async () => {
+    state.cart = cart();
+    render(<CartView />);
+    fireEvent.change(screen.getByRole('combobox', { name: 'Qty' }), { target: { value: '3' } });
+    await waitFor(() => {
+      expect(setQty).toHaveBeenCalledWith(line().variantId, 3);
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Remove/ }));
+    await waitFor(() => {
+      expect(remove).toHaveBeenCalledWith(line().variantId);
+    });
+  });
+
+  it('explains a problem line and blocks checkout', () => {
+    state.cart = cart({ lines: [line({ issue: 'NOT_ENOUGH_STOCK' })], canCheckout: false });
+    render(<CartView />);
+    expect(screen.getByText(/lower the quantity/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Checkout' })).toBeDisabled();
+  });
+
+  it('shows the API message when a change fails', async () => {
+    setQty.mockResolvedValue({ ok: false, message: 'We do not have that many in stock' });
+    state.cart = cart();
+    render(<CartView />);
+    fireEvent.change(screen.getByRole('combobox', { name: 'Qty' }), { target: { value: '5' } });
+    expect(await screen.findByText('We do not have that many in stock')).toBeInTheDocument();
+  });
+});

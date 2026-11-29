@@ -1,7 +1,16 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { VariantPicker } from '@/components/catalog/variant-picker';
+const add = vi.fn();
+vi.mock('@/lib/cart/use-cart', () => ({
+  useCart: () => ({ add: (...args: unknown[]) => add(...args) as unknown }),
+}));
+
+const { VariantPicker } = await import('@/components/catalog/variant-picker');
+
+beforeEach(() => {
+  add.mockReset();
+});
 import type { ProductDetail } from '@/lib/catalog/types';
 
 const variant = (
@@ -57,5 +66,27 @@ describe('VariantPicker', () => {
   it('never shows stock counts', () => {
     const { container } = render(<VariantPicker product={product} />);
     expect(container.textContent).not.toMatch(/\d+ left/);
+  });
+
+  it('asks for a size before adding, then adds the chosen variant', async () => {
+    add.mockResolvedValue({ ok: true });
+    render(<VariantPicker product={product} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Add to cart' }));
+    expect(await screen.findByText('Choose a size first.')).toBeInTheDocument();
+    expect(add).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('radio', { name: 'L' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Add to cart' }));
+    expect(await screen.findByText(/Added Demo jersey \(L\)/)).toBeInTheDocument();
+    expect(add).toHaveBeenCalledWith(product.variants[2]?.id, 1);
+    expect(screen.getByRole('link', { name: 'View cart' })).toHaveAttribute('href', '/cart');
+  });
+
+  it('shows the API message when adding fails', async () => {
+    add.mockResolvedValue({ ok: false, message: 'We do not have that many in stock' });
+    render(<VariantPicker product={product} />);
+    fireEvent.click(screen.getByRole('radio', { name: 'M' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Add to cart' }));
+    expect(await screen.findByText('We do not have that many in stock')).toBeInTheDocument();
   });
 });

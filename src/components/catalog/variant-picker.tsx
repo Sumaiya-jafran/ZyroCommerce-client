@@ -1,9 +1,11 @@
 'use client';
 
+import Link from 'next/link';
 import { useId, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import type { ProductDetail } from '@/lib/catalog/types';
+import { useCart } from '@/lib/cart/use-cart';
 import { cn } from '@/lib/utils';
 
 import { Price } from './price';
@@ -25,7 +27,10 @@ export function VariantPicker({ product }: { product: ProductDetail }) {
   const firstAvailable = product.variants.find((v) => v.stockStatus !== 'OUT_OF_STOCK');
   const [colour, setColour] = useState(firstAvailable?.colour ?? colours[0] ?? '');
   const [variantId, setVariantId] = useState<string | null>(null);
+  const [adding, setAdding] = useState(false);
+  const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
   const nameId = useId();
+  const { add } = useCart();
 
   const forColour = product.variants.filter((v) => v.colour === colour);
   const selected = forColour.find((v) => v.id === variantId) ?? null;
@@ -50,6 +55,7 @@ export function VariantPicker({ product }: { product: ProductDetail }) {
                 onChange={() => {
                   setColour(c);
                   setVariantId(null);
+                  setFeedback(null);
                 }}
               >
                 {c}
@@ -70,6 +76,7 @@ export function VariantPicker({ product }: { product: ProductDetail }) {
               disabled={v.stockStatus === 'OUT_OF_STOCK'}
               onChange={() => {
                 setVariantId(v.id);
+                setFeedback(null);
               }}
             >
               {v.size}
@@ -88,10 +95,46 @@ export function VariantPicker({ product }: { product: ProductDetail }) {
         </p>
       </fieldset>
 
-      {/* Cart and checkout arrive in M4. */}
-      <Button disabled className="h-11">
-        {product.inStock ? 'Ordering opens soon' : 'Sold out'}
+      <Button
+        className="h-11"
+        disabled={!product.inStock || adding || selected?.stockStatus === 'OUT_OF_STOCK'}
+        onClick={() => {
+          if (!selected) {
+            setFeedback({ ok: false, text: 'Choose a size first.' });
+            return;
+          }
+          setAdding(true);
+          setFeedback(null);
+          void add(selected.id, 1).then((result) => {
+            setAdding(false);
+            setFeedback(
+              result.ok
+                ? { ok: true, text: `Added ${product.name} (${selected.size}) to your cart.` }
+                : { ok: false, text: result.message },
+            );
+          });
+        }}
+      >
+        {!product.inStock ? 'Sold out' : adding ? 'Adding…' : 'Add to cart'}
       </Button>
+      <div aria-live="polite" className="min-h-5 text-sm">
+        {feedback ? (
+          <p
+            className={
+              feedback.ok
+                ? 'text-emerald-700 dark:text-emerald-400'
+                : 'text-red-700 dark:text-red-400'
+            }
+          >
+            {feedback.text}{' '}
+            {feedback.ok ? (
+              <Link href="/cart" className="font-medium underline underline-offset-4">
+                View cart
+              </Link>
+            ) : null}
+          </p>
+        ) : null}
+      </div>
     </div>
   );
 }

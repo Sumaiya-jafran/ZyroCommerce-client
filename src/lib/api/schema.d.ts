@@ -4,6 +4,382 @@
  */
 
 export interface paths {
+  '/account/addresses': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** The signed-in customer’s saved addresses, default first. */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              addresses: {
+                /** Format: uuid */
+                id: string;
+                label: string | null;
+                recipientName: string;
+                phone: string;
+                divisionId: number;
+                districtId: number;
+                upazilaId: number;
+                division: string;
+                district: string;
+                upazila: string;
+                line: string;
+                deliveryInstructions: string | null;
+                isDefault: boolean;
+              }[];
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    put?: never;
+    /** Saves an address (at most 10). */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': {
+            label?: string;
+            recipientName: string;
+            phone: string;
+            upazilaId: number;
+            line: string;
+            deliveryInstructions?: string;
+            isDefault?: boolean;
+          };
+        };
+      };
+      responses: {
+        /** @description Success */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              addresses: {
+                /** Format: uuid */
+                id: string;
+                label: string | null;
+                recipientName: string;
+                phone: string;
+                divisionId: number;
+                districtId: number;
+                upazilaId: number;
+                division: string;
+                district: string;
+                upazila: string;
+                line: string;
+                deliveryInstructions: string | null;
+                isDefault: boolean;
+              }[];
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/account/addresses/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Deletes one of the signed-in customer’s saved addresses. */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              addresses: {
+                /** Format: uuid */
+                id: string;
+                label: string | null;
+                recipientName: string;
+                phone: string;
+                divisionId: number;
+                districtId: number;
+                upazilaId: number;
+                division: string;
+                district: string;
+                upazila: string;
+                line: string;
+                deliveryInstructions: string | null;
+                isDefault: boolean;
+              }[];
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/account/orders': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** The signed-in customer’s orders, newest first. */
+    get: {
+      parameters: {
+        query?: {
+          page?: number;
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              items: {
+                orderNumber: string;
+                /** Format: date-time */
+                placedAt: string;
+                /** @enum {string} */
+                status:
+                  | 'PENDING'
+                  | 'CONFIRMED'
+                  | 'PROCESSING'
+                  | 'SHIPPED'
+                  | 'DELIVERED'
+                  | 'CANCELLED'
+                  | 'RETURNED'
+                  | 'FAILED'
+                  | 'ON_HOLD';
+                /** @enum {string} */
+                paymentStatus:
+                  | 'UNPAID'
+                  | 'PENDING'
+                  | 'PAID'
+                  | 'FAILED'
+                  | 'REFUNDED'
+                  | 'PARTIALLY_REFUNDED';
+                total: number;
+                itemCount: number;
+              }[];
+              total: number;
+              page: number;
+              pageSize: number;
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/account/orders/{orderNumber}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** One of the signed-in customer’s orders with its live status. */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          orderNumber: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              orderNumber: string;
+              /** Format: date-time */
+              placedAt: string;
+              /** @enum {string} */
+              status:
+                | 'PENDING'
+                | 'CONFIRMED'
+                | 'PROCESSING'
+                | 'SHIPPED'
+                | 'DELIVERED'
+                | 'CANCELLED'
+                | 'RETURNED'
+                | 'FAILED'
+                | 'ON_HOLD';
+              /** @enum {string} */
+              paymentStatus:
+                | 'UNPAID'
+                | 'PENDING'
+                | 'PAID'
+                | 'FAILED'
+                | 'REFUNDED'
+                | 'PARTIALLY_REFUNDED';
+              /** @enum {string} */
+              paymentMethod: 'COD' | 'ONLINE';
+              customer: {
+                name: string;
+                phone: string;
+                email: string | null;
+              };
+              address: {
+                division: string;
+                district: string;
+                upazila: string;
+                line: string;
+                deliveryInstructions: string | null;
+              };
+              items: {
+                productName: string;
+                productSlug: string;
+                sku: string;
+                size: string;
+                colour: string;
+                imageUrl: string | null;
+                qty: number;
+                unitPrice: number;
+                originalUnitPrice: number;
+                lineTotal: number;
+              }[];
+              subtotal: number;
+              deliveryFee: number;
+              discountTotal: number;
+              total: number;
+              timeline: {
+                /** @enum {string} */
+                status:
+                  | 'PENDING'
+                  | 'CONFIRMED'
+                  | 'PROCESSING'
+                  | 'SHIPPED'
+                  | 'DELIVERED'
+                  | 'CANCELLED'
+                  | 'RETURNED'
+                  | 'FAILED'
+                  | 'ON_HOLD';
+                /** Format: date-time */
+                at: string;
+              }[];
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/account/sessions': {
     parameters: {
       query?: never;
@@ -1050,6 +1426,310 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/cart': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** The caller’s cart with live prices and stock. With districtId, also the delivery fee and total. */
+    get: {
+      parameters: {
+        query?: {
+          districtId?: number;
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              lines: {
+                /** Format: uuid */
+                variantId: string;
+                productName: string;
+                productSlug: string;
+                size: string;
+                colour: string;
+                image: {
+                  url: string;
+                  altText: string;
+                } | null;
+                qty: number;
+                unitPrice: number;
+                originalUnitPrice: number;
+                lineTotal: number;
+                /** @enum {string} */
+                stockStatus: 'IN_STOCK' | 'LOW_STOCK' | 'OUT_OF_STOCK';
+                issue: ('UNAVAILABLE' | 'OUT_OF_STOCK' | 'NOT_ENOUGH_STOCK') | null;
+              }[];
+              itemCount: number;
+              subtotal: number;
+              deliveryFee: number | null;
+              total: number | null;
+              freeDeliveryThreshold: number | null;
+              limits: {
+                maxQtyPerVariant: number;
+                maxItemsPerOrder: number;
+              };
+              canCheckout: boolean;
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/cart/items': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Adds a quantity of one size and colour to the cart. Creates a guest cart if needed. */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            variantId: string;
+            qty: number;
+          };
+        };
+      };
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              lines: {
+                /** Format: uuid */
+                variantId: string;
+                productName: string;
+                productSlug: string;
+                size: string;
+                colour: string;
+                image: {
+                  url: string;
+                  altText: string;
+                } | null;
+                qty: number;
+                unitPrice: number;
+                originalUnitPrice: number;
+                lineTotal: number;
+                /** @enum {string} */
+                stockStatus: 'IN_STOCK' | 'LOW_STOCK' | 'OUT_OF_STOCK';
+                issue: ('UNAVAILABLE' | 'OUT_OF_STOCK' | 'NOT_ENOUGH_STOCK') | null;
+              }[];
+              itemCount: number;
+              subtotal: number;
+              deliveryFee: number | null;
+              total: number | null;
+              freeDeliveryThreshold: number | null;
+              limits: {
+                maxQtyPerVariant: number;
+                maxItemsPerOrder: number;
+              };
+              canCheckout: boolean;
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/cart/items/{variantId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Sets the quantity of a cart line. */
+    put: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          variantId: string;
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': {
+            qty: number;
+          };
+        };
+      };
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              lines: {
+                /** Format: uuid */
+                variantId: string;
+                productName: string;
+                productSlug: string;
+                size: string;
+                colour: string;
+                image: {
+                  url: string;
+                  altText: string;
+                } | null;
+                qty: number;
+                unitPrice: number;
+                originalUnitPrice: number;
+                lineTotal: number;
+                /** @enum {string} */
+                stockStatus: 'IN_STOCK' | 'LOW_STOCK' | 'OUT_OF_STOCK';
+                issue: ('UNAVAILABLE' | 'OUT_OF_STOCK' | 'NOT_ENOUGH_STOCK') | null;
+              }[];
+              itemCount: number;
+              subtotal: number;
+              deliveryFee: number | null;
+              total: number | null;
+              freeDeliveryThreshold: number | null;
+              limits: {
+                maxQtyPerVariant: number;
+                maxItemsPerOrder: number;
+              };
+              canCheckout: boolean;
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    post?: never;
+    /** Removes a line from the cart. */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          variantId: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              lines: {
+                /** Format: uuid */
+                variantId: string;
+                productName: string;
+                productSlug: string;
+                size: string;
+                colour: string;
+                image: {
+                  url: string;
+                  altText: string;
+                } | null;
+                qty: number;
+                unitPrice: number;
+                originalUnitPrice: number;
+                lineTotal: number;
+                /** @enum {string} */
+                stockStatus: 'IN_STOCK' | 'LOW_STOCK' | 'OUT_OF_STOCK';
+                issue: ('UNAVAILABLE' | 'OUT_OF_STOCK' | 'NOT_ENOUGH_STOCK') | null;
+              }[];
+              itemCount: number;
+              subtotal: number;
+              deliveryFee: number | null;
+              total: number | null;
+              freeDeliveryThreshold: number | null;
+              limits: {
+                maxQtyPerVariant: number;
+                maxItemsPerOrder: number;
+              };
+              canCheckout: boolean;
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/catalog/filters': {
     parameters: {
       query?: never;
@@ -1353,6 +2033,71 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/checkout': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Places a Cash on Delivery order from the cart. Prices, stock and delivery are checked on the server; resending the same idempotencyKey returns the first order. */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            idempotencyKey: string;
+            name: string;
+            phone: string;
+            email?: string | '';
+            upazilaId: number;
+            addressLine: string;
+            deliveryInstructions?: string;
+            expectedTotal: number;
+            saveAddress?: boolean;
+          };
+        };
+      };
+      responses: {
+        /** @description Success */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              orderNumber: string;
+              lookupToken: string;
+              total: number;
+              replayed: boolean;
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/health': {
     parameters: {
       query?: never;
@@ -1462,6 +2207,130 @@ export interface paths {
     };
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/orders/lookup': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Shows an order to whoever holds its tracking link token, or its order number and phone. POST so the secret never appears in a URL. */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json':
+            | {
+                token: string;
+              }
+            | {
+                orderNumber: string;
+                phone: string;
+              };
+        };
+      };
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              orderNumber: string;
+              /** Format: date-time */
+              placedAt: string;
+              /** @enum {string} */
+              status:
+                | 'PENDING'
+                | 'CONFIRMED'
+                | 'PROCESSING'
+                | 'SHIPPED'
+                | 'DELIVERED'
+                | 'CANCELLED'
+                | 'RETURNED'
+                | 'FAILED'
+                | 'ON_HOLD';
+              /** @enum {string} */
+              paymentStatus:
+                | 'UNPAID'
+                | 'PENDING'
+                | 'PAID'
+                | 'FAILED'
+                | 'REFUNDED'
+                | 'PARTIALLY_REFUNDED';
+              /** @enum {string} */
+              paymentMethod: 'COD' | 'ONLINE';
+              customer: {
+                name: string;
+                phone: string;
+                email: string | null;
+              };
+              address: {
+                division: string;
+                district: string;
+                upazila: string;
+                line: string;
+                deliveryInstructions: string | null;
+              };
+              items: {
+                productName: string;
+                productSlug: string;
+                sku: string;
+                size: string;
+                colour: string;
+                imageUrl: string | null;
+                qty: number;
+                unitPrice: number;
+                originalUnitPrice: number;
+                lineTotal: number;
+              }[];
+              subtotal: number;
+              deliveryFee: number;
+              discountTotal: number;
+              total: number;
+              timeline: {
+                /** @enum {string} */
+                status:
+                  | 'PENDING'
+                  | 'CONFIRMED'
+                  | 'PROCESSING'
+                  | 'SHIPPED'
+                  | 'DELIVERED'
+                  | 'CANCELLED'
+                  | 'RETURNED'
+                  | 'FAILED'
+                  | 'ON_HOLD';
+                /** Format: date-time */
+                at: string;
+              }[];
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
     delete?: never;
     options?: never;
     head?: never;

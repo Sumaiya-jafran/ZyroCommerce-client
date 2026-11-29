@@ -7,6 +7,8 @@ import { FormMessage } from '@/components/auth/form-message';
 import { Button } from '@/components/ui/button';
 import { browserApi } from '@/lib/api/browser';
 import { describeDevice } from '@/lib/auth/device';
+
+import { AccountOrders, SavedAddresses } from './account-orders';
 import { GENERIC_ERROR } from '@/lib/auth/messages';
 import { useCustomerSession } from '@/lib/auth/use-customer-session';
 
@@ -86,10 +88,10 @@ export function AccountView() {
         {session.user.email ? (
           <p className="text-muted-foreground text-sm">{session.user.email}</p>
         ) : null}
-        <p className="text-muted-foreground mt-2 text-sm">
-          Order history and saved addresses arrive with checkout.
-        </p>
       </section>
+
+      <AccountOrders />
+      <SavedAddresses />
 
       <section aria-labelledby="devices-heading" className="flex flex-col gap-3">
         <h2 id="devices-heading" className="text-lg font-semibold">
