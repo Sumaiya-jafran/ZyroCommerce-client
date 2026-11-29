@@ -1,18 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
 
-import { FormMessage } from '@/components/auth/form-message';
-import { Button } from '@/components/ui/button';
-import { browserApi } from '@/lib/api/browser';
-import { GENERIC_ERROR } from '@/lib/auth/messages';
-
-interface Me {
-  user: { name: string; email: string | null; role: 'STAFF' | 'ADMIN' };
-  permissions: string[];
-}
+import { useAdmin } from './admin-shell';
 
 const PERMISSION_LABELS: Record<string, string> = {
   PRODUCTS_MANAGE: 'Manage products',
@@ -30,41 +20,55 @@ const PERMISSION_LABELS: Record<string, string> = {
   SETTINGS_MANAGE: 'Manage settings',
 };
 
-/** Placeholder admin home: the UI mirrors permissions, the API enforces them. */
+const SHORTCUTS = [
+  {
+    href: '/admin/products',
+    label: 'Products',
+    text: 'Add, edit and publish jerseys',
+    permission: 'PRODUCTS_MANAGE',
+  },
+  {
+    href: '/admin/stock',
+    label: 'Stock',
+    text: 'Low stock and returned units',
+    permission: 'STOCK_MANAGE',
+  },
+  {
+    href: '/admin/settings/delivery',
+    label: 'Delivery fees',
+    text: 'Fees by district',
+    permission: 'SETTINGS_MANAGE',
+  },
+];
+
+/** Admin home: the UI mirrors permissions, the API enforces them. */
 export function AdminHome() {
-  const router = useRouter();
-  const [me, setMe] = useState<Me | null>(null);
-  const [error, setError] = useState(false);
-
-  useEffect(() => {
-    let cancelled = false;
-    void browserApi.GET('/admin/auth/me').then(({ data, response }) => {
-      if (cancelled) return;
-      if (data) setMe(data);
-      else if (response.status === 401) router.replace('/admin/login');
-      else setError(true);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [router]);
-
-  async function signOut() {
-    await browserApi.POST('/admin/auth/logout');
-    router.replace('/admin/login');
-  }
-
-  if (error) return <FormMessage tone="error">{GENERIC_ERROR}</FormMessage>;
-  if (!me) return <p className="text-muted-foreground text-sm">Loading…</p>;
+  const { me, can } = useAdmin();
+  const shortcuts = SHORTCUTS.filter((s) => can(s.permission));
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8">
       <div>
         <p className="text-muted-foreground text-sm">
           {me.user.role === 'ADMIN' ? 'Admin' : 'Staff'}
         </p>
         <h2 className="text-xl font-semibold">{me.user.name}</h2>
       </div>
+      {shortcuts.length > 0 ? (
+        <ul className="grid gap-3 sm:grid-cols-3">
+          {shortcuts.map((s) => (
+            <li key={s.href}>
+              <Link
+                href={s.href}
+                className="bg-background hover:border-foreground/30 block rounded-lg border p-4"
+              >
+                <span className="font-medium">{s.label}</span>
+                <span className="text-muted-foreground block text-sm">{s.text}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : null}
       <section aria-labelledby="perm-heading">
         <h3 id="perm-heading" className="mb-2 font-medium">
           Your permissions
@@ -75,22 +79,9 @@ export function AdminHome() {
           ))}
         </ul>
       </section>
-      {me.permissions.includes('SETTINGS_MANAGE') ? (
-        <nav aria-label="Settings">
-          <Link
-            href="/admin/settings/delivery"
-            className="text-sm font-medium underline underline-offset-4"
-          >
-            Delivery fees
-          </Link>
-        </nav>
-      ) : null}
       <p className="text-muted-foreground text-sm">
-        Products and orders arrive in later milestones.
+        Orders and customers arrive in the next milestone.
       </p>
-      <Button variant="secondary" className="self-start" onClick={() => void signOut()}>
-        Sign out
-      </Button>
     </div>
   );
 }

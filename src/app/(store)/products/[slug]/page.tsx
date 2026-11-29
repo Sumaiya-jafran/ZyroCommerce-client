@@ -3,10 +3,11 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 
+import { ProductGrid } from '@/components/catalog/product-card';
 import { ProductImage } from '@/components/catalog/product-image';
 import { SizeChart } from '@/components/catalog/size-chart';
 import { VariantPicker } from '@/components/catalog/variant-picker';
-import { getProduct, getShopInfo } from '@/lib/catalog/data';
+import { getProduct, getRelatedProducts, getShopInfo } from '@/lib/catalog/data';
 import { jsonLd, summariseDelivery, whatsappHref } from '@/lib/catalog/delivery';
 import type { ProductDetail } from '@/lib/catalog/types';
 import { formatTaka } from '@/lib/money';
@@ -41,6 +42,9 @@ export default function ProductPage({ params }: PageProps<'/products/[slug]'>) {
     <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
       <Suspense fallback={<ProductSkeleton />}>
         <ProductView params={params} />
+      </Suspense>
+      <Suspense fallback={null}>
+        <RelatedProducts params={params} />
       </Suspense>
     </main>
   );
@@ -162,6 +166,21 @@ async function ProductView({ params }: { params: PageProps<'/products/[slug]'>['
         </section>
       </div>
     </article>
+  );
+}
+
+/** Streams in after the product itself; a failure here never breaks the page. */
+async function RelatedProducts({ params }: { params: PageProps<'/products/[slug]'>['params'] }) {
+  const { slug } = await params;
+  const items = await getRelatedProducts(slug).catch(() => []);
+  if (items.length === 0) return null;
+  return (
+    <section aria-labelledby="related-heading" className="mt-16 flex flex-col gap-6">
+      <h2 id="related-heading" className="text-xl font-semibold tracking-tight">
+        You may also like
+      </h2>
+      <ProductGrid products={items} />
+    </section>
   );
 }
 

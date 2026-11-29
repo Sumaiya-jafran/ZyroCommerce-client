@@ -919,6 +919,1912 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/admin/catalog/images/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Removes a photo. The next photo becomes primary if needed. */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              slug: string;
+              description: string;
+              /** @enum {string} */
+              status: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
+              category: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              };
+              league: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              team: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              brand: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              sizeChart: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              originalPrice: number;
+              salePrice: number | null;
+              seoTitle: string | null;
+              seoDescription: string | null;
+              publishedAt: string | null;
+              archivedAt: string | null;
+              /** Format: date-time */
+              updatedAt: string;
+              images: {
+                /** Format: uuid */
+                id: string;
+                url: string;
+                altText: string;
+                sortOrder: number;
+                isPrimary: boolean;
+                width: number;
+                height: number;
+              }[];
+              variants: {
+                /** Format: uuid */
+                id: string;
+                size: string;
+                colour: string;
+                sku: string;
+                price: number | null;
+                stockQty: number;
+                quarantineQty: number;
+                lowStockThreshold: number | null;
+                isLowStock: boolean;
+                isActive: boolean;
+              }[];
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    /** Changes a photo’s description (alt text). */
+    patch: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': {
+            altText: string;
+          };
+        };
+      };
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              slug: string;
+              description: string;
+              /** @enum {string} */
+              status: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
+              category: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              };
+              league: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              team: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              brand: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              sizeChart: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              originalPrice: number;
+              salePrice: number | null;
+              seoTitle: string | null;
+              seoDescription: string | null;
+              publishedAt: string | null;
+              archivedAt: string | null;
+              /** Format: date-time */
+              updatedAt: string;
+              images: {
+                /** Format: uuid */
+                id: string;
+                url: string;
+                altText: string;
+                sortOrder: number;
+                isPrimary: boolean;
+                width: number;
+                height: number;
+              }[];
+              variants: {
+                /** Format: uuid */
+                id: string;
+                size: string;
+                colour: string;
+                sku: string;
+                price: number | null;
+                stockQty: number;
+                quarantineQty: number;
+                lowStockThreshold: number | null;
+                isLowStock: boolean;
+                isActive: boolean;
+              }[];
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    trace?: never;
+  };
+  '/admin/catalog/products': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Products for the admin list, newest change first. Search by name, slug or SKU. */
+    get: {
+      parameters: {
+        query?: {
+          q?: string;
+          status?: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
+          page?: number;
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              items: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                slug: string;
+                /** @enum {string} */
+                status: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
+                category: string;
+                originalPrice: number;
+                salePrice: number | null;
+                variantCount: number;
+                stockTotal: number;
+                lowStockCount: number;
+                imageUrl: string | null;
+                /** Format: date-time */
+                updatedAt: string;
+              }[];
+              total: number;
+              page: number;
+              pageSize: number;
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    put?: never;
+    /** Creates a draft product. Audited. */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': {
+            name: string;
+            slug?: string;
+            description: string;
+            /** Format: uuid */
+            categoryId: string;
+            leagueId?: string | null;
+            teamId?: string | null;
+            brandId?: string | null;
+            sizeChartId?: string | null;
+            originalPrice: number;
+            salePrice?: number | null;
+            seoTitle?: string | null;
+            seoDescription?: string | null;
+          };
+        };
+      };
+      responses: {
+        /** @description Success */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              slug: string;
+              description: string;
+              /** @enum {string} */
+              status: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
+              category: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              };
+              league: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              team: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              brand: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              sizeChart: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              originalPrice: number;
+              salePrice: number | null;
+              seoTitle: string | null;
+              seoDescription: string | null;
+              publishedAt: string | null;
+              archivedAt: string | null;
+              /** Format: date-time */
+              updatedAt: string;
+              images: {
+                /** Format: uuid */
+                id: string;
+                url: string;
+                altText: string;
+                sortOrder: number;
+                isPrimary: boolean;
+                width: number;
+                height: number;
+              }[];
+              variants: {
+                /** Format: uuid */
+                id: string;
+                size: string;
+                colour: string;
+                sku: string;
+                price: number | null;
+                stockQty: number;
+                quarantineQty: number;
+                lowStockThreshold: number | null;
+                isLowStock: boolean;
+                isActive: boolean;
+              }[];
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/catalog/products/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** One product with its sizes, stock and photos. */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              slug: string;
+              description: string;
+              /** @enum {string} */
+              status: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
+              category: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              };
+              league: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              team: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              brand: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              sizeChart: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              originalPrice: number;
+              salePrice: number | null;
+              seoTitle: string | null;
+              seoDescription: string | null;
+              publishedAt: string | null;
+              archivedAt: string | null;
+              /** Format: date-time */
+              updatedAt: string;
+              images: {
+                /** Format: uuid */
+                id: string;
+                url: string;
+                altText: string;
+                sortOrder: number;
+                isPrimary: boolean;
+                width: number;
+                height: number;
+              }[];
+              variants: {
+                /** Format: uuid */
+                id: string;
+                size: string;
+                colour: string;
+                sku: string;
+                price: number | null;
+                stockQty: number;
+                quarantineQty: number;
+                lowStockThreshold: number | null;
+                isLowStock: boolean;
+                isActive: boolean;
+              }[];
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Edits product details. Price changes are written to the audit log. */
+    patch: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': {
+            name?: string;
+            slug?: string;
+            description?: string;
+            /** Format: uuid */
+            categoryId?: string;
+            leagueId?: string | null;
+            teamId?: string | null;
+            brandId?: string | null;
+            sizeChartId?: string | null;
+            originalPrice?: number;
+            salePrice?: number | null;
+            seoTitle?: string | null;
+            seoDescription?: string | null;
+          };
+        };
+      };
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              slug: string;
+              description: string;
+              /** @enum {string} */
+              status: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
+              category: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              };
+              league: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              team: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              brand: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              sizeChart: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              originalPrice: number;
+              salePrice: number | null;
+              seoTitle: string | null;
+              seoDescription: string | null;
+              publishedAt: string | null;
+              archivedAt: string | null;
+              /** Format: date-time */
+              updatedAt: string;
+              images: {
+                /** Format: uuid */
+                id: string;
+                url: string;
+                altText: string;
+                sortOrder: number;
+                isPrimary: boolean;
+                width: number;
+                height: number;
+              }[];
+              variants: {
+                /** Format: uuid */
+                id: string;
+                size: string;
+                colour: string;
+                sku: string;
+                price: number | null;
+                stockQty: number;
+                quarantineQty: number;
+                lowStockThreshold: number | null;
+                isLowStock: boolean;
+                isActive: boolean;
+              }[];
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    trace?: never;
+  };
+  '/admin/catalog/products/{id}/duplicate': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Copies a product as a draft, with photos and sizes but no stock. */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Success */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              slug: string;
+              description: string;
+              /** @enum {string} */
+              status: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
+              category: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              };
+              league: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              team: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              brand: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              sizeChart: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              originalPrice: number;
+              salePrice: number | null;
+              seoTitle: string | null;
+              seoDescription: string | null;
+              publishedAt: string | null;
+              archivedAt: string | null;
+              /** Format: date-time */
+              updatedAt: string;
+              images: {
+                /** Format: uuid */
+                id: string;
+                url: string;
+                altText: string;
+                sortOrder: number;
+                isPrimary: boolean;
+                width: number;
+                height: number;
+              }[];
+              variants: {
+                /** Format: uuid */
+                id: string;
+                size: string;
+                colour: string;
+                sku: string;
+                price: number | null;
+                stockQty: number;
+                quarantineQty: number;
+                lowStockThreshold: number | null;
+                isLowStock: boolean;
+                isActive: boolean;
+              }[];
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/catalog/products/{id}/images': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Uploads a photo (multipart field "file"). It is checked, re-encoded as WebP and resized to at most 1600 px. */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'multipart/form-data': {
+            altText: string;
+            /** Format: binary */
+            file: string;
+          };
+        };
+      };
+      responses: {
+        /** @description Success */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              slug: string;
+              description: string;
+              /** @enum {string} */
+              status: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
+              category: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              };
+              league: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              team: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              brand: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              sizeChart: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              originalPrice: number;
+              salePrice: number | null;
+              seoTitle: string | null;
+              seoDescription: string | null;
+              publishedAt: string | null;
+              archivedAt: string | null;
+              /** Format: date-time */
+              updatedAt: string;
+              images: {
+                /** Format: uuid */
+                id: string;
+                url: string;
+                altText: string;
+                sortOrder: number;
+                isPrimary: boolean;
+                width: number;
+                height: number;
+              }[];
+              variants: {
+                /** Format: uuid */
+                id: string;
+                size: string;
+                colour: string;
+                sku: string;
+                price: number | null;
+                stockQty: number;
+                quarantineQty: number;
+                lowStockThreshold: number | null;
+                isLowStock: boolean;
+                isActive: boolean;
+              }[];
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/catalog/products/{id}/images/arrangement': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Sets the photo order and the primary photo. */
+    put: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': {
+            imageIds: string[];
+            /** Format: uuid */
+            primaryId: string;
+          };
+        };
+      };
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              slug: string;
+              description: string;
+              /** @enum {string} */
+              status: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
+              category: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              };
+              league: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              team: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              brand: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              sizeChart: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              originalPrice: number;
+              salePrice: number | null;
+              seoTitle: string | null;
+              seoDescription: string | null;
+              publishedAt: string | null;
+              archivedAt: string | null;
+              /** Format: date-time */
+              updatedAt: string;
+              images: {
+                /** Format: uuid */
+                id: string;
+                url: string;
+                altText: string;
+                sortOrder: number;
+                isPrimary: boolean;
+                width: number;
+                height: number;
+              }[];
+              variants: {
+                /** Format: uuid */
+                id: string;
+                size: string;
+                colour: string;
+                sku: string;
+                price: number | null;
+                stockQty: number;
+                quarantineQty: number;
+                lowStockThreshold: number | null;
+                isLowStock: boolean;
+                isActive: boolean;
+              }[];
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/catalog/products/{id}/status': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Publish, unpublish (draft) or archive. Products are never deleted. */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': {
+            /** @enum {string} */
+            status: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
+          };
+        };
+      };
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              slug: string;
+              description: string;
+              /** @enum {string} */
+              status: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
+              category: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              };
+              league: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              team: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              brand: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              sizeChart: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              originalPrice: number;
+              salePrice: number | null;
+              seoTitle: string | null;
+              seoDescription: string | null;
+              publishedAt: string | null;
+              archivedAt: string | null;
+              /** Format: date-time */
+              updatedAt: string;
+              images: {
+                /** Format: uuid */
+                id: string;
+                url: string;
+                altText: string;
+                sortOrder: number;
+                isPrimary: boolean;
+                width: number;
+                height: number;
+              }[];
+              variants: {
+                /** Format: uuid */
+                id: string;
+                size: string;
+                colour: string;
+                sku: string;
+                price: number | null;
+                stockQty: number;
+                quarantineQty: number;
+                lowStockThreshold: number | null;
+                isLowStock: boolean;
+                isActive: boolean;
+              }[];
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/catalog/products/{id}/variants': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Adds a size and colour. Opening stock (initialStock) also needs the Manage stock permission. */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': {
+            size: string;
+            colour: string;
+            sku: string;
+            price?: number | null;
+            lowStockThreshold?: number | null;
+            initialStock?: number;
+          };
+        };
+      };
+      responses: {
+        /** @description Success */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              slug: string;
+              description: string;
+              /** @enum {string} */
+              status: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
+              category: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              };
+              league: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              team: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              brand: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              sizeChart: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              originalPrice: number;
+              salePrice: number | null;
+              seoTitle: string | null;
+              seoDescription: string | null;
+              publishedAt: string | null;
+              archivedAt: string | null;
+              /** Format: date-time */
+              updatedAt: string;
+              images: {
+                /** Format: uuid */
+                id: string;
+                url: string;
+                altText: string;
+                sortOrder: number;
+                isPrimary: boolean;
+                width: number;
+                height: number;
+              }[];
+              variants: {
+                /** Format: uuid */
+                id: string;
+                size: string;
+                colour: string;
+                sku: string;
+                price: number | null;
+                stockQty: number;
+                quarantineQty: number;
+                lowStockThreshold: number | null;
+                isLowStock: boolean;
+                isActive: boolean;
+              }[];
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/catalog/products/export.csv': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Every product and size as CSV (FR-13). Prices in taka. */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description CSV file */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'text/csv': string;
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/catalog/reference': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Categories, leagues, teams, brands and size charts for the product form. */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              categories: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                slug: string;
+                parentId: string | null;
+              }[];
+              leagues: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                slug: string;
+              }[];
+              teams: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                slug: string;
+                leagueId: string | null;
+              }[];
+              brands: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                slug: string;
+              }[];
+              sizeCharts: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                unit: string;
+                rows: {
+                  [key: string]: string | number;
+                }[];
+              }[];
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/catalog/reference/{kind}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Adds a category, league, team or brand. */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          kind: 'category' | 'league' | 'team' | 'brand';
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': {
+            name: string;
+            /** Format: uuid */
+            parentId?: string;
+            /** Format: uuid */
+            leagueId?: string;
+          };
+        };
+      };
+      responses: {
+        /** @description Success */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              categories: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                slug: string;
+                parentId: string | null;
+              }[];
+              leagues: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                slug: string;
+              }[];
+              teams: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                slug: string;
+                leagueId: string | null;
+              }[];
+              brands: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                slug: string;
+              }[];
+              sizeCharts: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                unit: string;
+                rows: {
+                  [key: string]: string | number;
+                }[];
+              }[];
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/catalog/size-charts': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Adds a size chart. Each row is one size with its measurements. */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': {
+            name: string;
+            /** @enum {string} */
+            unit: 'cm' | 'in';
+            rows: {
+              [key: string]: string | number;
+            }[];
+          };
+        };
+      };
+      responses: {
+        /** @description Success */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              categories: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                slug: string;
+                parentId: string | null;
+              }[];
+              leagues: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                slug: string;
+              }[];
+              teams: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                slug: string;
+                leagueId: string | null;
+              }[];
+              brands: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                slug: string;
+              }[];
+              sizeCharts: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                unit: string;
+                rows: {
+                  [key: string]: string | number;
+                }[];
+              }[];
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/catalog/variants/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Edits a size, or turns it off (sizes are never deleted). Price changes are audited. */
+    patch: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': {
+            size?: string;
+            colour?: string;
+            sku?: string;
+            price?: number | null;
+            lowStockThreshold?: number | null;
+            isActive?: boolean;
+          };
+        };
+      };
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              slug: string;
+              description: string;
+              /** @enum {string} */
+              status: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
+              category: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              };
+              league: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              team: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              brand: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              sizeChart: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              originalPrice: number;
+              salePrice: number | null;
+              seoTitle: string | null;
+              seoDescription: string | null;
+              publishedAt: string | null;
+              archivedAt: string | null;
+              /** Format: date-time */
+              updatedAt: string;
+              images: {
+                /** Format: uuid */
+                id: string;
+                url: string;
+                altText: string;
+                sortOrder: number;
+                isPrimary: boolean;
+                width: number;
+                height: number;
+              }[];
+              variants: {
+                /** Format: uuid */
+                id: string;
+                size: string;
+                colour: string;
+                sku: string;
+                price: number | null;
+                stockQty: number;
+                quarantineQty: number;
+                lowStockThreshold: number | null;
+                isLowStock: boolean;
+                isActive: boolean;
+              }[];
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    trace?: never;
+  };
+  '/admin/inventory/attention': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Sizes at or below their low-stock level, and returned units waiting for inspection. */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              lowStock: {
+                /** Format: uuid */
+                variantId: string;
+                /** Format: uuid */
+                productId: string;
+                productName: string;
+                /** @enum {string} */
+                productStatus: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
+                sku: string;
+                size: string;
+                colour: string;
+                stockQty: number;
+                quarantineQty: number;
+                threshold: number;
+              }[];
+              awaitingInspection: {
+                /** Format: uuid */
+                variantId: string;
+                /** Format: uuid */
+                productId: string;
+                productName: string;
+                /** @enum {string} */
+                productStatus: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
+                sku: string;
+                size: string;
+                colour: string;
+                stockQty: number;
+                quarantineQty: number;
+                threshold: number;
+              }[];
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/inventory/variants/{id}/adjust': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Adds or removes stock with a reason and a note. Writes a movement and an audit entry. */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': {
+            qty: number;
+            /** @enum {string} */
+            reason:
+              | 'INITIAL_STOCK'
+              | 'RESTOCK'
+              | 'ADJUSTMENT_UP'
+              | 'ADJUSTMENT_DOWN'
+              | 'DAMAGE'
+              | 'LOSS';
+            note: string;
+          };
+        };
+      };
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              stockQty: number;
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/inventory/variants/{id}/inspect-returns': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** After inspecting returned units: put them back on sale, or write them off with a note. */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': {
+            qty: number;
+            /** @enum {string} */
+            outcome: 'RESTOCK' | 'WRITE_OFF';
+            /** @default  */
+            note?: string;
+          };
+        };
+      };
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** @constant */
+              status: 'ok';
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/inventory/variants/{id}/movements': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Stock history of one size, newest first. */
+    get: {
+      parameters: {
+        query?: {
+          page?: number;
+        };
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              items: {
+                /** Format: uuid */
+                id: string;
+                /** Format: date-time */
+                at: string;
+                /** @enum {string} */
+                bucket: 'SELLABLE' | 'QUARANTINE';
+                qtyChange: number;
+                qtyAfter: number;
+                reason: string;
+                note: string | null;
+                actor: string;
+                orderNumber: string | null;
+              }[];
+              total: number;
+              page: number;
+              pageSize: number;
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/admin/settings/delivery': {
     parameters: {
       query?: never;
@@ -1960,6 +3866,78 @@ export interface paths {
               price: number;
               originalPrice: number;
               inStock: boolean;
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/catalog/products/{slug}/related': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Up to 4 in-stock products like this one: same team, then league, then category (FR-03). */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          slug: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              items: {
+                /** Format: uuid */
+                id: string;
+                slug: string;
+                name: string;
+                team: {
+                  name: string;
+                  slug: string;
+                } | null;
+                league: {
+                  name: string;
+                  slug: string;
+                } | null;
+                price: number;
+                originalPrice: number;
+                onSale: boolean;
+                inStock: boolean;
+                image: {
+                  url: string;
+                  altText: string;
+                  width: number;
+                  height: number;
+                } | null;
+              }[];
             };
           };
         };

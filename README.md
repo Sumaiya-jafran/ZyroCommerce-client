@@ -4,7 +4,7 @@ The storefront and admin panel for ZyroCommerce, a jersey shop. Built with Next.
 
 Requirements are in [`docs/PRD.md`](docs/PRD.md), the source of truth. Assumptions, open questions and deviations are in [`docs/decisions.md`](docs/decisions.md).
 
-> Status: Milestone 0 (foundations). Storefront pages arrive in Milestone 3, admin pages from Milestone 5.
+> Status: Milestone 5. Storefront, cart and COD checkout are built; the admin panel has products, photos, sizes, stock and delivery fees. Admin orders and customers arrive in Milestone 6.
 
 ## Run locally
 
@@ -35,11 +35,12 @@ Playwright end-to-end tests for checkout and admin flows are added from Mileston
 
 ## Environment variables
 
-| Variable               | Where                     | Required                   | Purpose                                                                                                                             |
-| ---------------------- | ------------------------- | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_API_URL`  | Browser, inlined at build | In production (https only) | Public API origin. Defaults to `http://localhost:4000` in development                                                               |
-| `API_INTERNAL_URL`     | Server only               | No                         | API origin reachable from the Next.js server, e.g. `http://api:4000` in Docker                                                      |
-| `NEXT_PUBLIC_SITE_URL` | Inlined at build          | In production              | The storefront's public origin, for canonical links, `sitemap.xml` and product structured data. Defaults to `http://localhost:3000` |
+| Variable                | Where                     | Required                   | Purpose                                                                                                                                    |
+| ----------------------- | ------------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `NEXT_PUBLIC_API_URL`   | Browser, inlined at build | In production (https only) | Public API origin. Defaults to `http://localhost:4000` in development                                                                      |
+| `API_INTERNAL_URL`      | Server only               | No                         | API origin reachable from the Next.js server, e.g. `http://api:4000` in Docker                                                             |
+| `NEXT_PUBLIC_SITE_URL`  | Inlined at build          | In production              | The storefront's public origin, for canonical links, `sitemap.xml` and product structured data. Defaults to `http://localhost:3000`        |
+| `NEXT_PUBLIC_MEDIA_URL` | Inlined at build          | No                         | Where product photos are served from when not the API's `/media` folder (must match the API's `MEDIA_PUBLIC_URL`). Allowed in `next/image` |
 
 Never put a secret in a `NEXT_PUBLIC_` variable: it ships to every browser.
 
@@ -80,6 +81,19 @@ Storefront pages live in the `src/app/(store)` route group, which adds the shop 
 | `/admin`                                                          | Admin home (placeholder) showing the signed-in account's permissions |
 
 `browserApi` handles the API's session rules for you (`src/lib/api/session-fetch.ts`): it adds the `x-csrf-token` header to POST, PUT, PATCH and DELETE, refreshes an expired session once and retries, and shares one refresh between parallel requests. Pages that need sign-in load the session in the browser (`CustomerSessionProvider`), because the session cookies belong to the API host. The storefront and API must be on the same site (for example `shop.com` and `api.shop.com`) for the SameSite=Strict cookies to be sent.
+
+## Admin pages
+
+Signed-in admin pages live in `src/app/admin/(panel)`, wrapped by `AdminShell` (`src/components/admin/admin-shell.tsx`), which loads the staff member once and shows only the links their permissions allow. The API checks every permission again.
+
+| Page                       | Permission      | What                                                                                           |
+| -------------------------- | --------------- | ---------------------------------------------------------------------------------------------- |
+| `/admin/products`          | Manage products | Search, status filter, CSV download, new product                                               |
+| `/admin/products/[id]`     | Manage products | Details, publish/archive/duplicate, sizes, photos; stock changes and history with Manage stock |
+| `/admin/stock`             | Manage stock    | Low-stock sizes and returned units to inspect                                                  |
+| `/admin/settings/delivery` | Manage settings | Delivery fees                                                                                  |
+
+Form checks and taka-to-paisa conversion are in `src/lib/admin/forms.ts` (unit tested).
 
 ## UI components
 

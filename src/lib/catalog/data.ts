@@ -37,6 +37,16 @@ export async function getProduct(slug: string): Promise<ProductDetail | null> {
   return data;
 }
 
+/** Related products for a product page (FR-03). An empty list if they cannot be loaded. */
+export async function getRelatedProducts(slug: string): Promise<ProductPage['items']> {
+  'use cache';
+  cacheLife('minutes');
+  const { data } = await serverApi.GET('/catalog/products/{slug}/related', {
+    params: { path: { slug } },
+  });
+  return data?.items ?? [];
+}
+
 export async function getFilters(): Promise<CatalogFilters> {
   'use cache';
   cacheLife('minutes');
