@@ -32,5 +32,6 @@ jobs:
       - run: npm run build
         env:
           NEXT_PUBLIC_API_URL: https://api.example.invalid
+          NEXT_PUBLIC_SITE_URL: https://shop.example.invalid
       - name: Dependency audit
         run: npm audit --audit-level=high

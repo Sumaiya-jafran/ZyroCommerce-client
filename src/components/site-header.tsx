@@ -1,26 +1,24 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 
+import { SearchBox } from '@/components/catalog/search-box';
 import { useCustomerSession } from '@/lib/auth/use-customer-session';
 
-/** Storefront header. Hidden on admin pages, which have their own sign-in. */
+/** Storefront header (rendered by the (store) layout, so admin pages never show it). */
 export function SiteHeader() {
-  const pathname = usePathname();
-  if (pathname.startsWith('/admin')) return null;
-  return <StorefrontHeader />;
-}
-
-function StorefrontHeader() {
   const session = useCustomerSession();
   return (
     <header className="border-b">
-      <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between px-4 sm:px-6">
+      <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-6">
         <Link href="/" className="font-semibold tracking-tight">
           ZyroCommerce
         </Link>
-        <nav aria-label="Account">
+        <Link href="/shop" className="text-sm font-medium underline-offset-4 hover:underline">
+          Shop
+        </Link>
+        <SearchBox className="order-last w-full sm:order-none sm:ml-auto sm:w-64" />
+        <nav aria-label="Account" className="ml-auto sm:ml-0">
           {session.status === 'signedIn' ? (
             <Link
               href="/account"

@@ -1,0 +1,62 @@
+import 'server-only';
+
+import { cacheLife } from 'next/cache';
+
+import { serverApi } from '@/lib/api/server';
+
+import type { CatalogFilters, ProductDetail, ProductPage, ProductQuery, ShopInfo } from './types';
+
+export class CatalogUnavailableError extends Error {
+  constructor(what: string, status: number) {
+    super(`Could not load ${what} (status ${String(status)})`);
+    this.name = 'CatalogUnavailableError';
+  }
+}
+
+/**
+ * Catalogue reads for Server Components. Results are cached for about a minute per input, so a
+ * busy product page does not call the API on every view. Callers render these inside <Suspense>
+ * after `connection()`, so nothing is fetched at build time.
+ */
+export async function getProducts(query: ProductQuery): Promise<ProductPage> {
+  'use cache';
+  cacheLife('minutes');
+  const { data, response } = await serverApi.GET('/catalog/products', { params: { query } });
+  if (!data) throw new CatalogUnavailableError('products', response.status);
+  return data;
+}
+
+export async function getProduct(slug: string): Promise<ProductDetail | null> {
+  'use cache';
+  cacheLife('minutes');
+  const { data, response } = await serverApi.GET('/catalog/products/{slug}', {
+    params: { path: { slug } },
+  });
+  if (response.status === 404 || response.status === 400) return null;
+  if (!data) throw new CatalogUnavailableError('product', response.status);
+  return data;
+}
+
+export async function getFilters(): Promise<CatalogFilters> {
+  'use cache';
+  cacheLife('minutes');
+  const { data, response } = await serverApi.GET('/catalog/filters');
+  if (!data) throw new CatalogUnavailableError('filters', response.status);
+  return data;
+}
+
+export async function getShopInfo(): Promise<ShopInfo> {
+  'use cache';
+  cacheLife('minutes');
+  const { data, response } = await serverApi.GET('/shop/info');
+  if (!data) throw new CatalogUnavailableError('shop details', response.status);
+  return data;
+}
+
+export async function getSitemapProducts() {
+  'use cache';
+  cacheLife('hours');
+  const { data, response } = await serverApi.GET('/catalog/sitemap');
+  if (!data) throw new CatalogUnavailableError('sitemap', response.status);
+  return data.products;
+}

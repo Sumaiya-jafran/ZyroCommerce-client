@@ -35,10 +35,11 @@ Playwright end-to-end tests for checkout and admin flows are added from Mileston
 
 ## Environment variables
 
-| Variable              | Where                     | Required                   | Purpose                                                                        |
-| --------------------- | ------------------------- | -------------------------- | ------------------------------------------------------------------------------ |
-| `NEXT_PUBLIC_API_URL` | Browser, inlined at build | In production (https only) | Public API origin. Defaults to `http://localhost:4000` in development          |
-| `API_INTERNAL_URL`    | Server only               | No                         | API origin reachable from the Next.js server, e.g. `http://api:4000` in Docker |
+| Variable               | Where                     | Required                   | Purpose                                                                                                                             |
+| ---------------------- | ------------------------- | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_API_URL`  | Browser, inlined at build | In production (https only) | Public API origin. Defaults to `http://localhost:4000` in development                                                               |
+| `API_INTERNAL_URL`     | Server only               | No                         | API origin reachable from the Next.js server, e.g. `http://api:4000` in Docker                                                      |
+| `NEXT_PUBLIC_SITE_URL` | Inlined at build          | In production              | The storefront's public origin, for canonical links, `sitemap.xml` and product structured data. Defaults to `http://localhost:3000` |
 
 Never put a secret in a `NEXT_PUBLIC_` variable: it ships to every browser.
 
@@ -51,6 +52,18 @@ npm run api:types
 ```
 
 Use `serverApi` (`src/lib/api/server.ts`) in Server Components and `browserApi` (`src/lib/api/browser.ts`) in Client Components. Both send cookies. Hiding a button here is only for the user's convenience: the API checks every permission itself.
+
+## Storefront pages
+
+| Page                          | What it does                                                                                                                                                  |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`                           | Home: categories and popular jerseys                                                                                                                          |
+| `/shop`                       | Listing with search (`q`), filters (category, league, team, size, price in taka, in stock), sort and pages. Filters live in the URL, so results can be shared |
+| `/products/[slug]`            | Gallery, size picker with stock status (never counts), size chart, delivery fees, WhatsApp button and Product structured data                                 |
+| `/admin/settings/delivery`    | Delivery fees by district and the free-delivery amount (needs the Manage settings permission)                                                                 |
+| `/sitemap.xml`, `/robots.txt` | Built per request from the API, cached for hours                                                                                                              |
+
+Storefront pages live in the `src/app/(store)` route group, which adds the shop header; admin pages do not use it. Catalogue data is fetched on the server with `'use cache'` (about a minute) inside `<Suspense>`, so the build never calls the API. Ordering opens with the cart and checkout in M4.
 
 ## Sign-in pages
 

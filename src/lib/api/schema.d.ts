@@ -543,6 +543,111 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/admin/settings/delivery': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Delivery fees by district and the free-delivery threshold. */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              rules: {
+                /** Format: uuid */
+                id: string;
+                districtId: number | null;
+                districtName: string | null;
+                minOrderValue: number;
+                fee: number;
+              }[];
+              freeDeliveryThreshold: number | null;
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    /** Replaces the delivery fee table. One rule with no district and minimum 0 is required (the fee for all other districts). Audited. */
+    put: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': {
+            rules: {
+              districtId: number | null;
+              minOrderValue: number;
+              fee: number;
+            }[];
+            freeDeliveryThreshold: number | null;
+          };
+        };
+      };
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              rules: {
+                /** Format: uuid */
+                id: string;
+                districtId: number | null;
+                districtName: string | null;
+                minOrderValue: number;
+                fee: number;
+              }[];
+              freeDeliveryThreshold: number | null;
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/auth/csrf': {
     parameters: {
       query?: never;
@@ -945,6 +1050,309 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/catalog/filters': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Values for the shop filters: categories, leagues, teams, brands and sizes. */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              categories: {
+                name: string;
+                slug: string;
+                parentSlug: string | null;
+                productCount: number;
+              }[];
+              leagues: {
+                name: string;
+                slug: string;
+              }[];
+              teams: {
+                name: string;
+                slug: string;
+                leagueSlug: string | null;
+              }[];
+              brands: {
+                name: string;
+                slug: string;
+              }[];
+              sizes: string[];
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/catalog/products': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Published products with search, filters, sorting and pages. Prices are in paisa. */
+    get: {
+      parameters: {
+        query?: {
+          q?: string;
+          category?: string;
+          league?: string;
+          team?: string;
+          brand?: string;
+          sizes?: string;
+          minPrice?: number;
+          maxPrice?: number;
+          inStock?: 'true' | 'false';
+          sort?: 'relevance' | 'popular' | 'newest' | 'price_asc' | 'price_desc';
+          page?: number;
+          pageSize?: number;
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              items: {
+                /** Format: uuid */
+                id: string;
+                slug: string;
+                name: string;
+                team: {
+                  name: string;
+                  slug: string;
+                } | null;
+                league: {
+                  name: string;
+                  slug: string;
+                } | null;
+                price: number;
+                originalPrice: number;
+                onSale: boolean;
+                inStock: boolean;
+                image: {
+                  url: string;
+                  altText: string;
+                  width: number;
+                  height: number;
+                } | null;
+              }[];
+              total: number;
+              page: number;
+              pageSize: number;
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/catalog/products/{slug}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** One published product with its images, sizes, prices and stock status. */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          slug: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** Format: uuid */
+              id: string;
+              slug: string;
+              name: string;
+              description: string;
+              seoTitle: string | null;
+              seoDescription: string | null;
+              /** Format: date-time */
+              updatedAt: string;
+              category: {
+                name: string;
+                slug: string;
+              };
+              team: {
+                name: string;
+                slug: string;
+              } | null;
+              league: {
+                name: string;
+                slug: string;
+              } | null;
+              brand: {
+                name: string;
+                slug: string;
+              } | null;
+              images: {
+                url: string;
+                altText: string;
+                width: number;
+                height: number;
+              }[];
+              variants: {
+                /** Format: uuid */
+                id: string;
+                sku: string;
+                size: string;
+                colour: string;
+                price: number;
+                originalPrice: number;
+                /** @enum {string} */
+                stockStatus: 'IN_STOCK' | 'LOW_STOCK' | 'OUT_OF_STOCK';
+              }[];
+              sizeChart: {
+                name: string;
+                unit: string;
+                rows: {
+                  [key: string]: string | number;
+                }[];
+              } | null;
+              price: number;
+              originalPrice: number;
+              inStock: boolean;
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/catalog/sitemap': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Slugs and last-modified times of published products, for the storefront sitemap. */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              products: {
+                slug: string;
+                /** Format: date-time */
+                updatedAt: string;
+              }[];
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/health': {
     parameters: {
       query?: never;
@@ -974,6 +1382,70 @@ export interface paths {
               /** @constant */
               service: 'zyrocommerce-api';
               version: string;
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/locations': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** All divisions, districts and upazilas (city corporations flagged), for address forms. */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              divisions: {
+                id: number;
+                name: string;
+                bnName: string | null;
+              }[];
+              districts: {
+                id: number;
+                name: string;
+                bnName: string | null;
+                divisionId: number;
+              }[];
+              upazilas: {
+                id: number;
+                name: string;
+                bnName: string | null;
+                districtId: number;
+                isCityCorporation: boolean;
+              }[];
             };
           };
         };
@@ -1026,6 +1498,62 @@ export interface paths {
                 /** @enum {string} */
                 database: 'up' | 'down';
               };
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/shop/info': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Public shop details: delivery fees, free-delivery threshold, WhatsApp number. */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              rules: {
+                /** Format: uuid */
+                id: string;
+                districtId: number | null;
+                districtName: string | null;
+                minOrderValue: number;
+                fee: number;
+              }[];
+              freeDeliveryThreshold: number | null;
+              whatsappNumber: string | null;
             };
           };
         };

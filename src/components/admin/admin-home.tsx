@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
@@ -74,8 +75,18 @@ export function AdminHome() {
           ))}
         </ul>
       </section>
+      {me.permissions.includes('SETTINGS_MANAGE') ? (
+        <nav aria-label="Settings">
+          <Link
+            href="/admin/settings/delivery"
+            className="text-sm font-medium underline underline-offset-4"
+          >
+            Delivery fees
+          </Link>
+        </nav>
+      ) : null}
       <p className="text-muted-foreground text-sm">
-        Products, orders and settings arrive in later milestones.
+        Products and orders arrive in later milestones.
       </p>
       <Button variant="secondary" className="self-start" onClick={() => void signOut()}>
         Sign out
