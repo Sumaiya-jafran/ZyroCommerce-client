@@ -7,6 +7,7 @@ import { ProductGrid } from '@/components/catalog/product-card';
 import { ProductImage } from '@/components/catalog/product-image';
 import { SizeChart } from '@/components/catalog/size-chart';
 import { VariantPicker } from '@/components/catalog/variant-picker';
+import { OfferCallout } from '@/components/offers/offer-callout';
 import { getProduct, getRelatedProducts, getShopInfo } from '@/lib/catalog/data';
 import { jsonLd, summariseDelivery, whatsappHref } from '@/lib/catalog/delivery';
 import type { ProductDetail } from '@/lib/catalog/types';
@@ -122,6 +123,8 @@ async function ProductView({ params }: { params: PageProps<'/products/[slug]'>['
           ) : null}
           <h1 className="text-3xl font-semibold tracking-tight">{product.name}</h1>
         </div>
+
+        {product.offer ? <OfferCallout offer={product.offer} /> : null}
 
         <VariantPicker product={product} />
 

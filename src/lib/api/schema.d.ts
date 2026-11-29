@@ -337,6 +337,8 @@ export interface paths {
                 qty: number;
                 unitPrice: number;
                 originalUnitPrice: number;
+                discount: number;
+                offerTitle: string | null;
                 lineTotal: number;
               }[];
               subtotal: number;
@@ -761,6 +763,7 @@ export interface paths {
                 | 'REFUNDS_MANAGE'
                 | 'STAFF_MANAGE'
                 | 'SETTINGS_MANAGE'
+                | 'OFFERS_MANAGE'
               )[];
             };
           };
@@ -3352,6 +3355,710 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/admin/offers': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Offers, latest end first. Archived offers only when asked for. */
+    get: {
+      parameters: {
+        query?: {
+          status?: 'DRAFT' | 'ACTIVE' | 'ARCHIVED';
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              items: {
+                /** Format: uuid */
+                id: string;
+                title: string;
+                slug: string;
+                /** @enum {string} */
+                type: 'PERCENT_OFF' | 'BOGO' | 'BUNDLE';
+                /** @enum {string} */
+                status: 'DRAFT' | 'ACTIVE' | 'ARCHIVED';
+                /** @enum {string} */
+                state: 'DRAFT' | 'SCHEDULED' | 'LIVE' | 'ENDED' | 'ARCHIVED';
+                percentOff: number | null;
+                buyQty: number | null;
+                getQty: number | null;
+                getPercentOff: number | null;
+                bundleSize: number | null;
+                bundlePrice: number | null;
+                /** Format: date-time */
+                startsAt: string;
+                /** Format: date-time */
+                endsAt: string;
+                hasBanner: boolean;
+                productCount: number;
+              }[];
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    put?: never;
+    /** Creates an offer as a draft. */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': {
+            title: string;
+            slug?: string;
+            description?: string | null;
+            /** @enum {string} */
+            type: 'PERCENT_OFF' | 'BOGO' | 'BUNDLE';
+            percentOff?: number | null;
+            buyQty?: number | null;
+            getQty?: number | null;
+            getPercentOff?: number | null;
+            bundleSize?: (2 | 3) | null;
+            bundlePrice?: number | null;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            showInAnnouncementBar: boolean;
+            showOnHomepage: boolean;
+            announcementText?: string | null;
+            productIds: string[];
+          };
+        };
+      };
+      responses: {
+        /** @description Success */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** Format: uuid */
+              id: string;
+              title: string;
+              slug: string;
+              description: string | null;
+              /** @enum {string} */
+              type: 'PERCENT_OFF' | 'BOGO' | 'BUNDLE';
+              /** @enum {string} */
+              status: 'DRAFT' | 'ACTIVE' | 'ARCHIVED';
+              /** @enum {string} */
+              state: 'DRAFT' | 'SCHEDULED' | 'LIVE' | 'ENDED' | 'ARCHIVED';
+              percentOff: number | null;
+              buyQty: number | null;
+              getQty: number | null;
+              getPercentOff: number | null;
+              bundleSize: number | null;
+              bundlePrice: number | null;
+              /** Format: date-time */
+              startsAt: string;
+              /** Format: date-time */
+              endsAt: string;
+              banner: {
+                url: string;
+                altText: string;
+                width: number;
+                height: number;
+              } | null;
+              showInAnnouncementBar: boolean;
+              showOnHomepage: boolean;
+              announcementText: string | null;
+              /** Format: date-time */
+              updatedAt: string;
+              products: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                slug: string;
+                /** @enum {string} */
+                status: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
+                price: number;
+                image: {
+                  url: string;
+                  altText: string;
+                } | null;
+              }[];
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/offers/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** One offer with its products. */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** Format: uuid */
+              id: string;
+              title: string;
+              slug: string;
+              description: string | null;
+              /** @enum {string} */
+              type: 'PERCENT_OFF' | 'BOGO' | 'BUNDLE';
+              /** @enum {string} */
+              status: 'DRAFT' | 'ACTIVE' | 'ARCHIVED';
+              /** @enum {string} */
+              state: 'DRAFT' | 'SCHEDULED' | 'LIVE' | 'ENDED' | 'ARCHIVED';
+              percentOff: number | null;
+              buyQty: number | null;
+              getQty: number | null;
+              getPercentOff: number | null;
+              bundleSize: number | null;
+              bundlePrice: number | null;
+              /** Format: date-time */
+              startsAt: string;
+              /** Format: date-time */
+              endsAt: string;
+              banner: {
+                url: string;
+                altText: string;
+                width: number;
+                height: number;
+              } | null;
+              showInAnnouncementBar: boolean;
+              showOnHomepage: boolean;
+              announcementText: string | null;
+              /** Format: date-time */
+              updatedAt: string;
+              products: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                slug: string;
+                /** @enum {string} */
+                status: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
+                price: number;
+                image: {
+                  url: string;
+                  altText: string;
+                } | null;
+              }[];
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    /** Replaces an offer. A published offer cannot overlap another published offer on the same product. */
+    put: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': {
+            title: string;
+            slug?: string;
+            description?: string | null;
+            /** @enum {string} */
+            type: 'PERCENT_OFF' | 'BOGO' | 'BUNDLE';
+            percentOff?: number | null;
+            buyQty?: number | null;
+            getQty?: number | null;
+            getPercentOff?: number | null;
+            bundleSize?: (2 | 3) | null;
+            bundlePrice?: number | null;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            showInAnnouncementBar: boolean;
+            showOnHomepage: boolean;
+            announcementText?: string | null;
+            productIds: string[];
+          };
+        };
+      };
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** Format: uuid */
+              id: string;
+              title: string;
+              slug: string;
+              description: string | null;
+              /** @enum {string} */
+              type: 'PERCENT_OFF' | 'BOGO' | 'BUNDLE';
+              /** @enum {string} */
+              status: 'DRAFT' | 'ACTIVE' | 'ARCHIVED';
+              /** @enum {string} */
+              state: 'DRAFT' | 'SCHEDULED' | 'LIVE' | 'ENDED' | 'ARCHIVED';
+              percentOff: number | null;
+              buyQty: number | null;
+              getQty: number | null;
+              getPercentOff: number | null;
+              bundleSize: number | null;
+              bundlePrice: number | null;
+              /** Format: date-time */
+              startsAt: string;
+              /** Format: date-time */
+              endsAt: string;
+              banner: {
+                url: string;
+                altText: string;
+                width: number;
+                height: number;
+              } | null;
+              showInAnnouncementBar: boolean;
+              showOnHomepage: boolean;
+              announcementText: string | null;
+              /** Format: date-time */
+              updatedAt: string;
+              products: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                slug: string;
+                /** @enum {string} */
+                status: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
+                price: number;
+                image: {
+                  url: string;
+                  altText: string;
+                } | null;
+              }[];
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/offers/{id}/banner': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Uploads the banner (multipart field "file"). It is checked, re-encoded as WebP and resized to at most 1600 px. */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'multipart/form-data': {
+            altText: string;
+            /** Format: binary */
+            file: string;
+          };
+        };
+      };
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** Format: uuid */
+              id: string;
+              title: string;
+              slug: string;
+              description: string | null;
+              /** @enum {string} */
+              type: 'PERCENT_OFF' | 'BOGO' | 'BUNDLE';
+              /** @enum {string} */
+              status: 'DRAFT' | 'ACTIVE' | 'ARCHIVED';
+              /** @enum {string} */
+              state: 'DRAFT' | 'SCHEDULED' | 'LIVE' | 'ENDED' | 'ARCHIVED';
+              percentOff: number | null;
+              buyQty: number | null;
+              getQty: number | null;
+              getPercentOff: number | null;
+              bundleSize: number | null;
+              bundlePrice: number | null;
+              /** Format: date-time */
+              startsAt: string;
+              /** Format: date-time */
+              endsAt: string;
+              banner: {
+                url: string;
+                altText: string;
+                width: number;
+                height: number;
+              } | null;
+              showInAnnouncementBar: boolean;
+              showOnHomepage: boolean;
+              announcementText: string | null;
+              /** Format: date-time */
+              updatedAt: string;
+              products: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                slug: string;
+                /** @enum {string} */
+                status: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
+                price: number;
+                image: {
+                  url: string;
+                  altText: string;
+                } | null;
+              }[];
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    /** Removes the banner. */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** Format: uuid */
+              id: string;
+              title: string;
+              slug: string;
+              description: string | null;
+              /** @enum {string} */
+              type: 'PERCENT_OFF' | 'BOGO' | 'BUNDLE';
+              /** @enum {string} */
+              status: 'DRAFT' | 'ACTIVE' | 'ARCHIVED';
+              /** @enum {string} */
+              state: 'DRAFT' | 'SCHEDULED' | 'LIVE' | 'ENDED' | 'ARCHIVED';
+              percentOff: number | null;
+              buyQty: number | null;
+              getQty: number | null;
+              getPercentOff: number | null;
+              bundleSize: number | null;
+              bundlePrice: number | null;
+              /** Format: date-time */
+              startsAt: string;
+              /** Format: date-time */
+              endsAt: string;
+              banner: {
+                url: string;
+                altText: string;
+                width: number;
+                height: number;
+              } | null;
+              showInAnnouncementBar: boolean;
+              showOnHomepage: boolean;
+              announcementText: string | null;
+              /** Format: date-time */
+              updatedAt: string;
+              products: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                slug: string;
+                /** @enum {string} */
+                status: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
+                price: number;
+                image: {
+                  url: string;
+                  altText: string;
+                } | null;
+              }[];
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/offers/{id}/status': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Publishes (ACTIVE), returns to draft, or archives an offer. */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': {
+            /** @enum {string} */
+            status: 'DRAFT' | 'ACTIVE' | 'ARCHIVED';
+          };
+        };
+      };
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** Format: uuid */
+              id: string;
+              title: string;
+              slug: string;
+              description: string | null;
+              /** @enum {string} */
+              type: 'PERCENT_OFF' | 'BOGO' | 'BUNDLE';
+              /** @enum {string} */
+              status: 'DRAFT' | 'ACTIVE' | 'ARCHIVED';
+              /** @enum {string} */
+              state: 'DRAFT' | 'SCHEDULED' | 'LIVE' | 'ENDED' | 'ARCHIVED';
+              percentOff: number | null;
+              buyQty: number | null;
+              getQty: number | null;
+              getPercentOff: number | null;
+              bundleSize: number | null;
+              bundlePrice: number | null;
+              /** Format: date-time */
+              startsAt: string;
+              /** Format: date-time */
+              endsAt: string;
+              banner: {
+                url: string;
+                altText: string;
+                width: number;
+                height: number;
+              } | null;
+              showInAnnouncementBar: boolean;
+              showOnHomepage: boolean;
+              announcementText: string | null;
+              /** Format: date-time */
+              updatedAt: string;
+              products: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                slug: string;
+                /** @enum {string} */
+                status: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
+                price: number;
+                image: {
+                  url: string;
+                  altText: string;
+                } | null;
+              }[];
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/offers/products': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Products to add to an offer: search by name or SKU (archived ones are left out). */
+    get: {
+      parameters: {
+        query?: {
+          q?: string;
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              items: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                slug: string;
+                /** @enum {string} */
+                status: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
+                price: number;
+                image: {
+                  url: string;
+                  altText: string;
+                } | null;
+              }[];
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/admin/orders': {
     parameters: {
       query?: never;
@@ -3541,6 +4248,8 @@ export interface paths {
                 qty: number;
                 unitPrice: number;
                 originalUnitPrice: number;
+                discount: number;
+                offerTitle: string | null;
                 lineTotal: number;
               }[];
               subtotal: number;
@@ -3708,6 +4417,8 @@ export interface paths {
                 qty: number;
                 unitPrice: number;
                 originalUnitPrice: number;
+                discount: number;
+                offerTitle: string | null;
                 lineTotal: number;
               }[];
               subtotal: number;
@@ -3883,6 +4594,8 @@ export interface paths {
                 qty: number;
                 unitPrice: number;
                 originalUnitPrice: number;
+                discount: number;
+                offerTitle: string | null;
                 lineTotal: number;
               }[];
               subtotal: number;
@@ -4057,6 +4770,8 @@ export interface paths {
                 qty: number;
                 unitPrice: number;
                 originalUnitPrice: number;
+                discount: number;
+                offerTitle: string | null;
                 lineTotal: number;
               }[];
               subtotal: number;
@@ -4356,6 +5071,8 @@ export interface paths {
                 qty: number;
                 unitPrice: number;
                 originalUnitPrice: number;
+                discount: number;
+                offerTitle: string | null;
                 lineTotal: number;
               }[];
               subtotal: number;
@@ -4612,6 +5329,7 @@ export interface paths {
           content: {
             'application/json': {
               subtotal: number;
+              discountTotal: number;
               deliveryFee: number;
               total: number;
             };
@@ -5479,6 +6197,7 @@ export interface paths {
                   | 'REFUNDS_MANAGE'
                   | 'STAFF_MANAGE'
                   | 'SETTINGS_MANAGE'
+                  | 'OFFERS_MANAGE'
                 )[];
                 lastSignInAt: string | null;
                 /** Format: date-time */
@@ -5498,6 +6217,7 @@ export interface paths {
                 | 'REFUNDS_MANAGE'
                 | 'STAFF_MANAGE'
                 | 'SETTINGS_MANAGE'
+                | 'OFFERS_MANAGE'
               )[];
               presets: {
                 /** @enum {string} */
@@ -5516,6 +6236,7 @@ export interface paths {
                   | 'REFUNDS_MANAGE'
                   | 'STAFF_MANAGE'
                   | 'SETTINGS_MANAGE'
+                  | 'OFFERS_MANAGE'
                 )[];
               }[];
             };
@@ -5562,6 +6283,7 @@ export interface paths {
               | 'REFUNDS_MANAGE'
               | 'STAFF_MANAGE'
               | 'SETTINGS_MANAGE'
+              | 'OFFERS_MANAGE'
             )[];
           };
         };
@@ -5597,6 +6319,7 @@ export interface paths {
                 | 'REFUNDS_MANAGE'
                 | 'STAFF_MANAGE'
                 | 'SETTINGS_MANAGE'
+                | 'OFFERS_MANAGE'
               )[];
               lastSignInAt: string | null;
               /** Format: date-time */
@@ -5670,6 +6393,7 @@ export interface paths {
                 | 'REFUNDS_MANAGE'
                 | 'STAFF_MANAGE'
                 | 'SETTINGS_MANAGE'
+                | 'OFFERS_MANAGE'
               )[];
               lastSignInAt: string | null;
               /** Format: date-time */
@@ -5723,6 +6447,7 @@ export interface paths {
               | 'REFUNDS_MANAGE'
               | 'STAFF_MANAGE'
               | 'SETTINGS_MANAGE'
+              | 'OFFERS_MANAGE'
             )[];
           };
         };
@@ -5758,6 +6483,7 @@ export interface paths {
                 | 'REFUNDS_MANAGE'
                 | 'STAFF_MANAGE'
                 | 'SETTINGS_MANAGE'
+                | 'OFFERS_MANAGE'
               )[];
               lastSignInAt: string | null;
               /** Format: date-time */
@@ -5835,6 +6561,7 @@ export interface paths {
                 | 'REFUNDS_MANAGE'
                 | 'STAFF_MANAGE'
                 | 'SETTINGS_MANAGE'
+                | 'OFFERS_MANAGE'
               )[];
               lastSignInAt: string | null;
               /** Format: date-time */
@@ -6413,13 +7140,36 @@ export interface paths {
                 qty: number;
                 unitPrice: number;
                 originalUnitPrice: number;
+                discount: number;
                 lineTotal: number;
+                offer: {
+                  slug: string;
+                  title: string;
+                  /** @enum {string} */
+                  type: 'PERCENT_OFF' | 'BOGO' | 'BUNDLE';
+                  percentOff: number | null;
+                  buyQty: number | null;
+                  getQty: number | null;
+                  getPercentOff: number | null;
+                  bundleSize: number | null;
+                  bundlePrice: number | null;
+                  /** Format: date-time */
+                  endsAt: string;
+                } | null;
                 /** @enum {string} */
                 stockStatus: 'IN_STOCK' | 'LOW_STOCK' | 'OUT_OF_STOCK';
                 issue: ('UNAVAILABLE' | 'OUT_OF_STOCK' | 'NOT_ENOUGH_STOCK') | null;
               }[];
               itemCount: number;
               subtotal: number;
+              discountTotal: number;
+              offers: {
+                /** Format: uuid */
+                offerId: string;
+                slug: string;
+                title: string;
+                discount: number;
+              }[];
               deliveryFee: number | null;
               total: number | null;
               freeDeliveryThreshold: number | null;
@@ -6498,13 +7248,36 @@ export interface paths {
                 qty: number;
                 unitPrice: number;
                 originalUnitPrice: number;
+                discount: number;
                 lineTotal: number;
+                offer: {
+                  slug: string;
+                  title: string;
+                  /** @enum {string} */
+                  type: 'PERCENT_OFF' | 'BOGO' | 'BUNDLE';
+                  percentOff: number | null;
+                  buyQty: number | null;
+                  getQty: number | null;
+                  getPercentOff: number | null;
+                  bundleSize: number | null;
+                  bundlePrice: number | null;
+                  /** Format: date-time */
+                  endsAt: string;
+                } | null;
                 /** @enum {string} */
                 stockStatus: 'IN_STOCK' | 'LOW_STOCK' | 'OUT_OF_STOCK';
                 issue: ('UNAVAILABLE' | 'OUT_OF_STOCK' | 'NOT_ENOUGH_STOCK') | null;
               }[];
               itemCount: number;
               subtotal: number;
+              discountTotal: number;
+              offers: {
+                /** Format: uuid */
+                offerId: string;
+                slug: string;
+                title: string;
+                discount: number;
+              }[];
               deliveryFee: number | null;
               total: number | null;
               freeDeliveryThreshold: number | null;
@@ -6580,13 +7353,36 @@ export interface paths {
                 qty: number;
                 unitPrice: number;
                 originalUnitPrice: number;
+                discount: number;
                 lineTotal: number;
+                offer: {
+                  slug: string;
+                  title: string;
+                  /** @enum {string} */
+                  type: 'PERCENT_OFF' | 'BOGO' | 'BUNDLE';
+                  percentOff: number | null;
+                  buyQty: number | null;
+                  getQty: number | null;
+                  getPercentOff: number | null;
+                  bundleSize: number | null;
+                  bundlePrice: number | null;
+                  /** Format: date-time */
+                  endsAt: string;
+                } | null;
                 /** @enum {string} */
                 stockStatus: 'IN_STOCK' | 'LOW_STOCK' | 'OUT_OF_STOCK';
                 issue: ('UNAVAILABLE' | 'OUT_OF_STOCK' | 'NOT_ENOUGH_STOCK') | null;
               }[];
               itemCount: number;
               subtotal: number;
+              discountTotal: number;
+              offers: {
+                /** Format: uuid */
+                offerId: string;
+                slug: string;
+                title: string;
+                discount: number;
+              }[];
               deliveryFee: number | null;
               total: number | null;
               freeDeliveryThreshold: number | null;
@@ -6643,13 +7439,36 @@ export interface paths {
                 qty: number;
                 unitPrice: number;
                 originalUnitPrice: number;
+                discount: number;
                 lineTotal: number;
+                offer: {
+                  slug: string;
+                  title: string;
+                  /** @enum {string} */
+                  type: 'PERCENT_OFF' | 'BOGO' | 'BUNDLE';
+                  percentOff: number | null;
+                  buyQty: number | null;
+                  getQty: number | null;
+                  getPercentOff: number | null;
+                  bundleSize: number | null;
+                  bundlePrice: number | null;
+                  /** Format: date-time */
+                  endsAt: string;
+                } | null;
                 /** @enum {string} */
                 stockStatus: 'IN_STOCK' | 'LOW_STOCK' | 'OUT_OF_STOCK';
                 issue: ('UNAVAILABLE' | 'OUT_OF_STOCK' | 'NOT_ENOUGH_STOCK') | null;
               }[];
               itemCount: number;
               subtotal: number;
+              discountTotal: number;
+              offers: {
+                /** Format: uuid */
+                offerId: string;
+                slug: string;
+                title: string;
+                discount: number;
+              }[];
               deliveryFee: number | null;
               total: number | null;
               freeDeliveryThreshold: number | null;
@@ -6818,6 +7637,20 @@ export interface paths {
                   /** @enum {string} */
                   stock: 'IN_STOCK' | 'LOW_STOCK' | 'OUT_OF_STOCK';
                 }[];
+                offer: {
+                  slug: string;
+                  title: string;
+                  /** @enum {string} */
+                  type: 'PERCENT_OFF' | 'BOGO' | 'BUNDLE';
+                  percentOff: number | null;
+                  buyQty: number | null;
+                  getQty: number | null;
+                  getPercentOff: number | null;
+                  bundleSize: number | null;
+                  bundlePrice: number | null;
+                  /** Format: date-time */
+                  endsAt: string;
+                } | null;
               }[];
               total: number;
               page: number;
@@ -6922,6 +7755,20 @@ export interface paths {
               price: number;
               originalPrice: number;
               inStock: boolean;
+              offer: {
+                slug: string;
+                title: string;
+                /** @enum {string} */
+                type: 'PERCENT_OFF' | 'BOGO' | 'BUNDLE';
+                percentOff: number | null;
+                buyQty: number | null;
+                getQty: number | null;
+                getPercentOff: number | null;
+                bundleSize: number | null;
+                bundlePrice: number | null;
+                /** Format: date-time */
+                endsAt: string;
+              } | null;
             };
           };
         };
@@ -7005,6 +7852,20 @@ export interface paths {
                   /** @enum {string} */
                   stock: 'IN_STOCK' | 'LOW_STOCK' | 'OUT_OF_STOCK';
                 }[];
+                offer: {
+                  slug: string;
+                  title: string;
+                  /** @enum {string} */
+                  type: 'PERCENT_OFF' | 'BOGO' | 'BUNDLE';
+                  percentOff: number | null;
+                  buyQty: number | null;
+                  getQty: number | null;
+                  getPercentOff: number | null;
+                  bundleSize: number | null;
+                  bundlePrice: number | null;
+                  /** Format: date-time */
+                  endsAt: string;
+                } | null;
               }[];
             };
           };
@@ -7259,6 +8120,204 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/offers': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Live offers, ending soonest first, for the announcement bar and the homepage. */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              items: {
+                slug: string;
+                title: string;
+                /** @enum {string} */
+                type: 'PERCENT_OFF' | 'BOGO' | 'BUNDLE';
+                percentOff: number | null;
+                buyQty: number | null;
+                getQty: number | null;
+                getPercentOff: number | null;
+                bundleSize: number | null;
+                bundlePrice: number | null;
+                /** Format: date-time */
+                endsAt: string;
+                description: string | null;
+                /** Format: date-time */
+                startsAt: string;
+                banner: {
+                  url: string;
+                  altText: string;
+                  width: number;
+                  height: number;
+                } | null;
+                showInAnnouncementBar: boolean;
+                showOnHomepage: boolean;
+                announcementText: string | null;
+              }[];
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/offers/{slug}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** One published offer with its products (products only while it is live). */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          slug: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              offer: {
+                slug: string;
+                title: string;
+                /** @enum {string} */
+                type: 'PERCENT_OFF' | 'BOGO' | 'BUNDLE';
+                percentOff: number | null;
+                buyQty: number | null;
+                getQty: number | null;
+                getPercentOff: number | null;
+                bundleSize: number | null;
+                bundlePrice: number | null;
+                /** Format: date-time */
+                endsAt: string;
+                description: string | null;
+                /** Format: date-time */
+                startsAt: string;
+                banner: {
+                  url: string;
+                  altText: string;
+                  width: number;
+                  height: number;
+                } | null;
+                showInAnnouncementBar: boolean;
+                showOnHomepage: boolean;
+                announcementText: string | null;
+              };
+              /** @enum {string} */
+              state: 'UPCOMING' | 'LIVE' | 'ENDED';
+              products: {
+                /** Format: uuid */
+                id: string;
+                slug: string;
+                name: string;
+                team: {
+                  name: string;
+                  slug: string;
+                } | null;
+                league: {
+                  name: string;
+                  slug: string;
+                } | null;
+                price: number;
+                originalPrice: number;
+                onSale: boolean;
+                inStock: boolean;
+                image: {
+                  url: string;
+                  altText: string;
+                  width: number;
+                  height: number;
+                } | null;
+                hoverImage: {
+                  url: string;
+                  altText: string;
+                  width: number;
+                  height: number;
+                } | null;
+                sizes: {
+                  size: string;
+                  variantId: string | null;
+                  /** @enum {string} */
+                  stock: 'IN_STOCK' | 'LOW_STOCK' | 'OUT_OF_STOCK';
+                }[];
+                offer: {
+                  slug: string;
+                  title: string;
+                  /** @enum {string} */
+                  type: 'PERCENT_OFF' | 'BOGO' | 'BUNDLE';
+                  percentOff: number | null;
+                  buyQty: number | null;
+                  getQty: number | null;
+                  getPercentOff: number | null;
+                  bundleSize: number | null;
+                  bundlePrice: number | null;
+                  /** Format: date-time */
+                  endsAt: string;
+                } | null;
+              }[];
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/orders/lookup': {
     parameters: {
       query?: never;
@@ -7342,6 +8401,8 @@ export interface paths {
                 qty: number;
                 unitPrice: number;
                 originalUnitPrice: number;
+                discount: number;
+                offerTitle: string | null;
                 lineTotal: number;
               }[];
               subtotal: number;

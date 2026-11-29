@@ -49,6 +49,7 @@ const product = {
   price: 150_000,
   originalPrice: 180_000,
   inStock: true,
+  offer: null,
 } satisfies ProductDetail;
 
 describe('VariantPicker', () => {

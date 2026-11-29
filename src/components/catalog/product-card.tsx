@@ -1,6 +1,7 @@
 import Link from 'next/link';
 
 import type { ProductCard as Card } from '@/lib/catalog/types';
+import { offerLabel } from '@/lib/offers';
 
 import { Price } from './price';
 import { ProductImage } from './product-image';
@@ -21,6 +22,10 @@ export function ProductCard({ product, priority = false }: { product: Card; prio
           {!product.inStock ? (
             <span className="rounded bg-neutral-900 px-2 py-0.5 text-xs font-medium text-white">
               Sold out
+            </span>
+          ) : product.offer ? (
+            <span className="rounded bg-emerald-800 px-2 py-0.5 text-xs font-medium text-white">
+              {offerLabel(product.offer)}
             </span>
           ) : product.onSale ? (
             <span className="rounded bg-red-700 px-2 py-0.5 text-xs font-medium text-white">

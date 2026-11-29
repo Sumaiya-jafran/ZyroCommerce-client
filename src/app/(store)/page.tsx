@@ -13,7 +13,8 @@ import {
   PrintingSoon,
 } from '@/components/home/sections';
 import { TeamFinder } from '@/components/home/team-finder';
-import { getFilters, getPlaces, getProducts, getShopInfo } from '@/lib/catalog/data';
+import { OffersBand } from '@/components/offers/offer-banner';
+import { getFilters, getLiveOffers, getPlaces, getProducts, getShopInfo } from '@/lib/catalog/data';
 import { whatsappHref } from '@/lib/catalog/delivery';
 import type { ProductCard } from '@/lib/catalog/types';
 
@@ -42,12 +43,13 @@ function featuredFrom(products: ProductCard[]): FeaturedJersey | null {
 
 async function HomeContent() {
   await connection();
-  const [info, filters, newest, popular, places] = await Promise.all([
+  const [info, filters, newest, popular, places, offers] = await Promise.all([
     getShopInfo().catch(() => null),
     getFilters().catch(() => null),
     getProducts({ sort: 'newest', page: 1, pageSize: 10 }).catch(() => null),
     getProducts({ sort: 'popular', page: 1, pageSize: 4 }).catch(() => null),
     getPlaces().catch(() => null),
+    getLiveOffers().catch(() => []),
   ]);
   const whatsapp = whatsappHref(
     info?.whatsappNumber ?? null,
@@ -65,6 +67,7 @@ async function HomeContent() {
         featured={featuredFrom([...(popular?.items ?? []), ...(newest?.items ?? [])])}
         sizeRange={sizeRange}
       />
+      <OffersBand offers={offers} />
       <LeagueRow leagues={filters?.leagues ?? []} />
       <TeamFinder
         teams={filters?.teams ?? []}

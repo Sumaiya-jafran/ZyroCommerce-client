@@ -68,7 +68,14 @@ export function OrderDetails({ order }: { order: OrderView }) {
                   ({item.size}, {item.colour})
                 </span>
               </span>
-              <span className="shrink-0">{formatTaka(item.lineTotal)}</span>
+              <span className="flex shrink-0 flex-col items-end">
+                {formatTaka(item.lineTotal)}
+                {item.discount > 0 ? (
+                  <span className="text-xs text-emerald-800 dark:text-emerald-300">
+                    {item.offerTitle ?? 'Offer'}: −{formatTaka(item.discount)}
+                  </span>
+                ) : null}
+              </span>
             </li>
           ))}
         </ul>
@@ -77,6 +84,12 @@ export function OrderDetails({ order }: { order: OrderView }) {
             <dt>Items</dt>
             <dd>{formatTaka(order.subtotal)}</dd>
           </div>
+          {order.discountTotal > 0 ? (
+            <div className="flex justify-between">
+              <dt>Offer savings</dt>
+              <dd>−{formatTaka(order.discountTotal)}</dd>
+            </div>
+          ) : null}
           <div className="flex justify-between">
             <dt>Delivery</dt>
             <dd>{formatTaka(order.deliveryFee)}</dd>

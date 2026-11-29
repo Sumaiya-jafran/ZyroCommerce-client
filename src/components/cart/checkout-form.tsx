@@ -354,6 +354,14 @@ export function CheckoutForm() {
             <dt>Items</dt>
             <dd>{formatTaka(cart.subtotal)}</dd>
           </div>
+          {cart.offers.map((offer) => (
+            <div key={offer.offerId} className="flex justify-between gap-3">
+              <dt>{offer.title}</dt>
+              <dd className="text-emerald-800 dark:text-emerald-300">
+                −{formatTaka(offer.discount)}
+              </dd>
+            </div>
+          ))}
           <div className="flex justify-between">
             <dt>Delivery</dt>
             <dd>{deliveryFee === null ? 'Choose your district' : formatTaka(deliveryFee)}</dd>

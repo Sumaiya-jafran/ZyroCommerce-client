@@ -11,6 +11,7 @@ import { GENERIC_ERROR } from '@/lib/auth/messages';
 import { LINE_ISSUE_TEXT, type CartLine } from '@/lib/cart/types';
 import { useCart } from '@/lib/cart/use-cart';
 import { formatTaka } from '@/lib/money';
+import { offerHowTo, offerLabel } from '@/lib/offers';
 
 export function CartView() {
   const { cart, status, setQty, remove } = useCart();
@@ -72,6 +73,25 @@ export function CartView() {
           <span>Items ({cart.itemCount})</span>
           <span className="font-medium">{formatTaka(cart.subtotal)}</span>
         </div>
+        {cart.offers.map((offer) => (
+          <div key={offer.offerId} className="flex justify-between gap-3 text-sm">
+            <Link
+              href={`/offers/${offer.slug}`}
+              className="text-emerald-800 hover:underline dark:text-emerald-300"
+            >
+              {offer.title}
+            </Link>
+            <span className="font-medium text-emerald-800 dark:text-emerald-300">
+              −{formatTaka(offer.discount)}
+            </span>
+          </div>
+        ))}
+        {cart.discountTotal > 0 ? (
+          <div className="flex justify-between border-t pt-3 text-sm">
+            <span>After offers</span>
+            <span className="font-semibold">{formatTaka(cart.subtotal - cart.discountTotal)}</span>
+          </div>
+        ) : null}
         <p className="text-muted-foreground text-sm">
           Delivery is added at checkout, based on your district.
         </p>
@@ -131,6 +151,19 @@ function Line({
           Size {line.size} · {line.colour}
         </p>
         <Price price={line.unitPrice} originalPrice={line.originalUnitPrice} className="text-sm" />
+        {line.offer && !line.issue ? (
+          <p className="text-sm">
+            <Link
+              href={`/offers/${line.offer.slug}`}
+              className="rounded bg-emerald-50 px-1.5 py-0.5 font-medium text-emerald-900 hover:underline dark:bg-emerald-950 dark:text-emerald-200"
+            >
+              {offerLabel(line.offer)}
+            </Link>{' '}
+            <span className="text-muted-foreground">
+              {line.discount > 0 ? `You save ${formatTaka(line.discount)}` : offerHowTo(line.offer)}
+            </span>
+          </p>
+        ) : null}
         {line.issue ? (
           <p className="text-sm text-red-700 dark:text-red-400">{LINE_ISSUE_TEXT[line.issue]}</p>
         ) : line.stockStatus === 'LOW_STOCK' ? (
@@ -159,7 +192,14 @@ function Line({
           </Button>
         </div>
       </div>
-      <p className="shrink-0 text-sm font-medium">{formatTaka(line.lineTotal)}</p>
+      <p className="flex shrink-0 flex-col items-end text-sm font-medium">
+        {line.discount > 0 ? (
+          <span className="text-muted-foreground text-xs font-normal line-through">
+            {formatTaka(line.lineTotal + line.discount)}
+          </span>
+        ) : null}
+        {formatTaka(line.lineTotal)}
+      </p>
     </li>
   );
 }

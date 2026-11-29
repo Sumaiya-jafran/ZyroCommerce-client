@@ -6,6 +6,7 @@ import Link from 'next/link';
 import type { ProductCard } from '@/lib/catalog/types';
 import { fallbackImage, percentOff, STOCK_COLOUR, stockSummary } from '@/lib/catalog/home';
 import { formatTaka } from '@/lib/money';
+import { offerLabel } from '@/lib/offers';
 
 import { HangerIcon } from './icons';
 import { JerseyImage } from './jersey-image';
@@ -26,6 +27,11 @@ function Price({ p, showOff = false }: { p: ProductCard; showOff?: boolean }) {
       ) : null}
     </span>
   );
+}
+
+/** "50% off", "Buy 1 get 1 free"…: the product's live offer (A-97). */
+function OfferTag({ p }: { p: ProductCard }) {
+  return p.offer ? <span className="offer-tag">{offerLabel(p.offer)}</span> : null;
 }
 
 function StockLine({ p, short = false }: { p: ProductCard; short?: boolean }) {
@@ -68,7 +74,7 @@ export function HangingJersey({ p, whatsapp }: { p: ProductCard; whatsapp: strin
             alt={p.image?.altText ?? p.name}
             sizes="(max-width: 720px) 68vw, 290px"
           />
-          {oos ? <span className="oos-tag">Sold out</span> : null}
+          {oos ? <span className="oos-tag">Sold out</span> : <OfferTag p={p} />}
           <span className="stag">
             <span className="lab" style={{ fontSize: 10, color: '#5A5C63' }}>
               {p.league?.name ?? 'Jersey'}
@@ -106,7 +112,8 @@ export function BestSellerCard({
   whatsapp,
 }: {
   p: ProductCard;
-  rank: number;
+  /** Best-seller position; left out on offer pages. */
+  rank?: number;
   whatsapp: string | null;
 }) {
   const oos = !p.inStock;
@@ -114,9 +121,11 @@ export function BestSellerCard({
   return (
     <motion.article className={cn('pc', oos && 'oos')} variants={riseChild}>
       <Link href={`/products/${p.slug}`} className="pimg" aria-label={p.name}>
-        <span className="rank" aria-label={`Rank ${String(rank)}`}>
-          #{rank}
-        </span>
+        {rank !== undefined ? (
+          <span className="rank" aria-label={`Rank ${String(rank)}`}>
+            #{rank}
+          </span>
+        ) : null}
         <span className="pimg-in">
           <JerseyImage
             src={img}
@@ -129,7 +138,7 @@ export function BestSellerCard({
             <JerseyImage src={p.hoverImage.url} alt="" sizes="(max-width: 1100px) 50vw, 25vw" />
           </span>
         ) : null}
-        {oos ? <span className="oos-tag">Sold out</span> : null}
+        {oos ? <span className="oos-tag">Sold out</span> : <OfferTag p={p} />}
       </Link>
       <span className="pc-nm">{p.name}</span>
       <div className="meta">

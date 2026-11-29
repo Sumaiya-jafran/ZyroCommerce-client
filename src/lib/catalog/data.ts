@@ -4,6 +4,8 @@ import { cacheLife } from 'next/cache';
 
 import { serverApi } from '@/lib/api/server';
 
+import type { OfferPage, PublicOffer } from '@/lib/offers';
+
 import type { CatalogFilters, ProductDetail, ProductPage, ProductQuery, ShopInfo } from './types';
 
 export class CatalogUnavailableError extends Error {
@@ -81,4 +83,23 @@ export async function getPlaces() {
     divisions: data.divisions.map((d) => ({ id: d.id, name: d.name })),
     districts: data.districts.map((d) => ({ id: d.id, name: d.name, divisionId: d.divisionId })),
   };
+}
+
+/** Live offers for the announcement bar and homepage (A-97). Empty if they cannot be loaded. */
+export async function getLiveOffers(): Promise<PublicOffer[]> {
+  'use cache';
+  cacheLife('minutes');
+  const { data } = await serverApi.GET('/offers');
+  return data?.items ?? [];
+}
+
+export async function getOfferPage(slug: string): Promise<OfferPage | null> {
+  'use cache';
+  cacheLife('minutes');
+  const { data, response } = await serverApi.GET('/offers/{slug}', {
+    params: { path: { slug } },
+  });
+  if (response.status === 404 || response.status === 400) return null;
+  if (!data) throw new CatalogUnavailableError('offer', response.status);
+  return data;
 }

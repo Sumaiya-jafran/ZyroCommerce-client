@@ -108,6 +108,11 @@ export function OrderInvoice({ orderId }: { orderId: string }) {
                   <span className="text-muted-foreground block text-xs">
                     {item.size} · {item.colour} · {item.sku}
                   </span>
+                  {item.discount > 0 ? (
+                    <span className="block text-xs">
+                      {item.offerTitle ?? 'Offer'}: −{formatTaka(item.discount)}
+                    </span>
+                  ) : null}
                 </td>
                 <td className="py-2 text-right">{item.qty}</td>
                 <td className="py-2 text-right">{formatTaka(item.unitPrice)}</td>
@@ -122,6 +127,14 @@ export function OrderInvoice({ orderId }: { orderId: string }) {
               </th>
               <td className="pt-2 text-right">{formatTaka(order.subtotal)}</td>
             </tr>
+            {order.discountTotal > 0 ? (
+              <tr>
+                <th scope="row" colSpan={3} className="text-right font-normal">
+                  Offer discount
+                </th>
+                <td className="text-right">−{formatTaka(order.discountTotal)}</td>
+              </tr>
+            ) : null}
             <tr>
               <th scope="row" colSpan={3} className="text-right font-normal">
                 Delivery

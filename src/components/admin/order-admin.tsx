@@ -268,6 +268,11 @@ export function OrderAdmin({ orderId }: { orderId: string }) {
                 <span className="text-muted-foreground block text-xs">
                   {item.size} · {item.colour} · <span className="font-mono">{item.sku}</span>
                 </span>
+                {item.discount > 0 ? (
+                  <span className="block text-xs text-emerald-800 dark:text-emerald-300">
+                    {item.offerTitle ?? 'Offer'}: −{formatTaka(item.discount)}
+                  </span>
+                ) : null}
               </span>
               <span className="text-right whitespace-nowrap">
                 {item.qty} × {formatTaka(item.unitPrice)}
@@ -279,6 +284,12 @@ export function OrderAdmin({ orderId }: { orderId: string }) {
         <dl className="mt-3 grid grid-cols-[1fr_auto] gap-1 border-t pt-3 text-sm">
           <dt>Subtotal</dt>
           <dd className="text-right">{formatTaka(order.subtotal)}</dd>
+          {order.discountTotal > 0 ? (
+            <>
+              <dt>Offer discount</dt>
+              <dd className="text-right">−{formatTaka(order.discountTotal)}</dd>
+            </>
+          ) : null}
           <dt>Delivery</dt>
           <dd className="text-right">{formatTaka(order.deliveryFee)}</dd>
           <dt className="font-semibold">Total (COD)</dt>

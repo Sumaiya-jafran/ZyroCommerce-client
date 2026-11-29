@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import { connection } from 'next/server';
 
-import { getFilters, getShopInfo } from '@/lib/catalog/data';
+import { OfferBar } from '@/components/offers/offer-bar';
+import { getFilters, getLiveOffers, getShopInfo } from '@/lib/catalog/data';
 import { whatsappHref } from '@/lib/catalog/delivery';
 import type { CatalogFilters, ShopInfo } from '@/lib/catalog/types';
 
@@ -36,7 +37,13 @@ export async function StoreHeaderSection() {
     teams: filters?.teams ?? [],
     leagues: filters?.leagues ?? [],
   };
-  return <StoreHeader data={data} />;
+  const offers = (await getLiveOffers().catch(() => [])).filter((o) => o.showInAnnouncementBar);
+  return (
+    <>
+      {offers.length > 0 ? <OfferBar offers={offers} /> : null}
+      <StoreHeader data={data} />
+    </>
+  );
 }
 
 export async function StoreFooterSection() {

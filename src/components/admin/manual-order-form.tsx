@@ -50,6 +50,7 @@ export function ManualOrderForm() {
   const [hits, setHits] = useState<VariantHit[] | null>(null);
   const [quote, setQuote] = useState<{
     subtotal: number;
+    discountTotal: number;
     deliveryFee: number;
     total: number;
   } | null>(null);
@@ -305,6 +306,12 @@ export function ManualOrderForm() {
           <dl className="grid grid-cols-[1fr_auto] gap-1 text-sm">
             <dt>Items</dt>
             <dd className="text-right">{formatTaka(shownQuote.subtotal)}</dd>
+            {shownQuote.discountTotal > 0 ? (
+              <>
+                <dt>Offer discount</dt>
+                <dd className="text-right">−{formatTaka(shownQuote.discountTotal)}</dd>
+              </>
+            ) : null}
             <dt>Delivery</dt>
             <dd className="text-right">{formatTaka(shownQuote.deliveryFee)}</dd>
             <dt className="text-base font-semibold">Customer pays on delivery</dt>
