@@ -25,6 +25,7 @@ import { formatTaka } from '@/lib/money';
 import { NoPermission, useAdmin } from './admin-shell';
 import { SelectField, TextField } from './field';
 import { OrderStatusBadge } from './order-list';
+import { OrderShipping } from './order-shipping';
 
 type Message = { tone: 'error' | 'success'; text: string } | null;
 type Result = { data?: AdminOrder; error?: unknown };
@@ -78,6 +79,16 @@ export function OrderAdmin({ orderId }: { orderId: string }) {
       setBusy(false);
     }
     return false;
+  }
+
+  async function reload() {
+    const { data } = await browserApi.GET('/admin/orders/{id}', {
+      params: { path: { id: orderId } },
+    });
+    if (data) {
+      setOrder(data);
+      setMessage(null); // the delivery panel shows its own result
+    }
   }
 
   const id = order.id;
@@ -168,6 +179,12 @@ export function OrderAdmin({ orderId }: { orderId: string }) {
           </Button>
         </section>
       ) : null}
+
+      <OrderShipping
+        order={order}
+        canShip={can('ORDERS_UPDATE') && can('COURIERS_MANAGE')}
+        onChanged={reload}
+      />
 
       <div className="grid gap-6 md:grid-cols-2">
         <section

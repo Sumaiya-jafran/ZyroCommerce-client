@@ -4,7 +4,7 @@ The storefront and admin panel for ZyroCommerce, a jersey shop. Built with Next.
 
 Requirements are in [`docs/PRD.md`](docs/PRD.md), the source of truth. Assumptions, open questions and deviations are in [`docs/decisions.md`](docs/decisions.md).
 
-> Status: Milestone 6. Storefront, cart and COD checkout are built; the admin panel has orders (phone checks, bulk changes, invoices, manual orders, cash and refunds), customers, products, photos, stock and delivery fees. Courier booking arrives in Milestone 7.
+> Status: Milestone 7. Storefront, cart and COD checkout are built; the admin panel has orders (phone checks, bulk changes, invoices, manual orders, cash and refunds, courier booking and tracking ids), customers, products, photos, stock and delivery fees. Staff, settings, reports and the audit log arrive in Milestone 8.
 
 ## Run locally
 
@@ -63,7 +63,7 @@ Use `serverApi` (`src/lib/api/server.ts`) in Server Components and `browserApi` 
 | `/products/[slug]`              | Gallery, size picker with stock status (never counts), size chart, delivery fees, WhatsApp button and Product structured data                                 |
 | `/cart`                         | Cart with quantity changes and problem lines (sold out, not enough stock)                                                                                     |
 | `/checkout`                     | Guest or signed-in Cash on Delivery checkout with division, district and upazila pickers; delivery fee and total come from the API                            |
-| `/orders/track`                 | Confirmation and tracking: by the emailed link (secret in the URL fragment) or by order number and phone                                                      |
+| `/orders/track`                 | Confirmation and tracking: by the emailed link (secret in the URL fragment) or by order number and phone; shows the courier and tracking id once booked       |
 | `/account/orders/[orderNumber]` | A signed-in customer's order                                                                                                                                  |
 | `/admin/settings/delivery`      | Delivery fees by district and the free-delivery amount (needs the Manage settings permission)                                                                 |
 | `/sitemap.xml`, `/robots.txt`   | Built per request from the API, cached for hours                                                                                                              |
@@ -86,16 +86,16 @@ Storefront pages live in the `src/app/(store)` route group, which adds the shop 
 
 Signed-in admin pages live in `src/app/admin/(panel)`, wrapped by `AdminShell` (`src/components/admin/admin-shell.tsx`), which loads the staff member once and shows only the links their permissions allow. The API checks every permission again.
 
-| Page                                        | Permission           | What                                                                                           |
-| ------------------------------------------- | -------------------- | ---------------------------------------------------------------------------------------------- |
-| `/admin/orders`                             | View orders          | Search, status filter, phone-check queue, bulk status change                                   |
-| `/admin/orders/[id]`                        | View orders          | Details, next step, phone check, cash received, refunds, history; `/invoice` prints            |
-| `/admin/orders/new`                         | Create manual orders | Phone and walk-in orders priced by the API                                                     |
-| `/admin/customers`, `/admin/customers/[id]` | View customers       | Order history, notes, block and unblock                                                        |
-| `/admin/products`                           | Manage products      | Search, status filter, CSV download, new product                                               |
-| `/admin/products/[id]`                      | Manage products      | Details, publish/archive/duplicate, sizes, photos; stock changes and history with Manage stock |
-| `/admin/stock`                              | Manage stock         | Low-stock sizes and returned units to inspect                                                  |
-| `/admin/settings/delivery`                  | Manage settings      | Delivery fees                                                                                  |
+| Page                                        | Permission           | What                                                                                                             |
+| ------------------------------------------- | -------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `/admin/orders`                             | View orders          | Search, status filter, phone-check queue, bulk status change                                                     |
+| `/admin/orders/[id]`                        | View orders          | Details, next step, phone check, delivery (book courier, tracking id), cash, refunds, history; `/invoice` prints |
+| `/admin/orders/new`                         | Create manual orders | Phone and walk-in orders priced by the API                                                                       |
+| `/admin/customers`, `/admin/customers/[id]` | View customers       | Order history, notes, block and unblock                                                                          |
+| `/admin/products`                           | Manage products      | Search, status filter, CSV download, new product                                                                 |
+| `/admin/products/[id]`                      | Manage products      | Details, publish/archive/duplicate, sizes, photos; stock changes and history with Manage stock                   |
+| `/admin/stock`                              | Manage stock         | Low-stock sizes and returned units to inspect                                                                    |
+| `/admin/settings/delivery`                  | Manage settings      | Delivery fees                                                                                                    |
 
 Form checks and taka-to-paisa conversion are in `src/lib/admin/forms.ts` (unit tested).
 

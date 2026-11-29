@@ -203,3 +203,76 @@ export const dhakaDateTime = new Intl.DateTimeFormat('en-GB', {
   timeStyle: 'short',
   timeZone: 'Asia/Dhaka',
 });
+
+export type Shipment = AdminOrder['shipments'][number];
+export type CourierList = Json<paths['/admin/couriers']['get']['responses'][200]>;
+export type CourierOption = CourierList['items'][number];
+export type TrackingStatus = Json<
+  paths['/admin/shipments/{id}/mock-event']['post']['requestBody']
+>['status'];
+
+/** Words for the courier's tracking status (the API's own values). */
+export const TRACKING_TEXT: Record<string, string> = {
+  BOOKED: 'Booked, waiting for pickup',
+  PICKED_UP: 'Picked up',
+  IN_TRANSIT: 'On the way',
+  OUT_FOR_DELIVERY: 'Out for delivery',
+  DELIVERED: 'Delivered',
+  DELIVERY_FAILED: 'Delivery failed',
+  RETURNED: 'Returned to the shop',
+  CANCELLED: 'Cancelled by the courier',
+};
+
+export const BOOKING_TEXT: Record<Shipment['bookingStatus'], string> = {
+  NOT_BOOKED: 'Not booked',
+  QUEUED: 'Courier unreachable, retrying',
+  BOOKED: 'Booked',
+  FAILED: 'Booking failed',
+  CANCELLED: 'Cancelled',
+};
+
+/** Statuses the test courier can act out, in the order a parcel goes through them. */
+export const SIMULATE_STATUSES: TrackingStatus[] = [
+  'PICKED_UP',
+  'IN_TRANSIT',
+  'OUT_FOR_DELIVERY',
+  'DELIVERED',
+  'DELIVERY_FAILED',
+  'RETURNED',
+];
+
+/** The booking that counts now: queued or booked. Failed and cancelled ones are history. */
+export function activeShipment(shipments: readonly Shipment[]): Shipment | null {
+  return (
+    shipments.find((s) => s.bookingStatus === 'QUEUED' || s.bookingStatus === 'BOOKED') ?? null
+  );
+}
+
+/** Courier booking is for confirmed or packing orders without a live booking (server rule). */
+export function canBookCourier(order: Pick<AdminOrder, 'status' | 'shipments'>): boolean {
+  return (
+    (order.status === 'CONFIRMED' || order.status === 'PROCESSING') &&
+    activeShipment(order.shipments) === null
+  );
+}
+
+/** A tracking id can be typed in until a parcel is booked, and also for a shipped or failed order. */
+export function canEnterTracking(order: Pick<AdminOrder, 'status' | 'shipments'>): boolean {
+  return (
+    ['CONFIRMED', 'PROCESSING', 'SHIPPED', 'FAILED'].includes(order.status) &&
+    !order.shipments.some((s) => s.bookingStatus === 'BOOKED')
+  );
+}
+
+export function buildManualTrackingBody(
+  carrierName: string,
+  trackingCode: string,
+  markShipped: boolean,
+): Result<{ carrierName: string; trackingCode: string; markShipped: boolean }> {
+  const carrier = carrierName.trim();
+  const code = trackingCode.trim();
+  if (carrier.length < 2 || carrier.length > 60) return { error: 'Enter the courier’s name.' };
+  if (code.length < 3 || code.length > 60)
+    return { error: 'Enter the tracking id (3 to 60 characters).' };
+  return { body: { carrierName: carrier, trackingCode: code, markShipped } };
+}

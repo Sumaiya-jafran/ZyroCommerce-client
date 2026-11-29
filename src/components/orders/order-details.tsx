@@ -24,6 +24,18 @@ export const PAYMENT_STATUS_TEXT: Record<OrderView['paymentStatus'], string> = {
   PARTIALLY_REFUNDED: 'Partly refunded',
 };
 
+/** The courier's latest news, in the shopper's words. */
+export const PARCEL_STATUS_TEXT: Record<string, string> = {
+  BOOKED: 'Waiting for the courier to pick it up',
+  PICKED_UP: 'Picked up by the courier',
+  IN_TRANSIT: 'On the way',
+  OUT_FOR_DELIVERY: 'Out for delivery today',
+  DELIVERED: 'Delivered',
+  DELIVERY_FAILED: 'The courier could not deliver it',
+  RETURNED: 'Returned to the shop',
+  CANCELLED: 'Courier booking cancelled',
+};
+
 const dateFormat = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
 
 export function OrderDetails({ order }: { order: OrderView }) {
@@ -78,6 +90,28 @@ export function OrderDetails({ order }: { order: OrderView }) {
           </div>
         </dl>
       </section>
+
+      {order.shipment ? (
+        <section aria-labelledby="parcel-heading" className="rounded-lg border p-4 text-sm">
+          <h2 id="parcel-heading" className="mb-2 font-medium">
+            Your parcel
+          </h2>
+          <p>
+            {order.shipment.carrier}
+            {order.shipment.trackingCode ? (
+              <>
+                {' '}
+                · Tracking id <span className="font-mono">{order.shipment.trackingCode}</span>
+              </>
+            ) : null}
+          </p>
+          {order.shipment.trackingStatus ? (
+            <p className="text-muted-foreground">
+              {PARCEL_STATUS_TEXT[order.shipment.trackingStatus] ?? order.shipment.trackingStatus}
+            </p>
+          ) : null}
+        </section>
+      ) : null}
 
       <section aria-labelledby="delivery-to-heading" className="text-sm">
         <h2 id="delivery-to-heading" className="mb-2 font-medium">

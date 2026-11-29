@@ -343,6 +343,11 @@ export interface paths {
               deliveryFee: number;
               discountTotal: number;
               total: number;
+              shipment: {
+                carrier: string;
+                trackingCode: string | null;
+                trackingStatus: string | null;
+              } | null;
               timeline: {
                 /** @enum {string} */
                 status:
@@ -2558,6 +2563,58 @@ export interface paths {
     };
     trace?: never;
   };
+  '/admin/couriers': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Couriers that can be booked. Only the test courier exists until one is set up (Q-03). */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              items: {
+                /** @enum {string} */
+                provider: 'MOCK' | 'PATHAO' | 'STEADFAST' | 'REDX';
+                label: string;
+                canSimulate: boolean;
+              }[];
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/admin/customers': {
     parameters: {
       query?: never;
@@ -3437,6 +3494,24 @@ export interface paths {
                 at: string;
                 by: string;
               }[];
+              shipments: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                courier: 'MOCK' | 'PATHAO' | 'STEADFAST' | 'REDX' | 'MANUAL';
+                carrier: string;
+                /** @enum {string} */
+                bookingStatus: 'NOT_BOOKED' | 'QUEUED' | 'BOOKED' | 'FAILED' | 'CANCELLED';
+                consignmentId: string | null;
+                trackingCode: string | null;
+                trackingStatus: string | null;
+                rawStatus: string | null;
+                codAmount: number;
+                bookedAt: string | null;
+                lastSyncedAt: string | null;
+                /** Format: date-time */
+                createdAt: string;
+              }[];
               timeline: {
                 /** Format: date-time */
                 at: string;
@@ -3585,6 +3660,24 @@ export interface paths {
                 /** Format: date-time */
                 at: string;
                 by: string;
+              }[];
+              shipments: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                courier: 'MOCK' | 'PATHAO' | 'STEADFAST' | 'REDX' | 'MANUAL';
+                carrier: string;
+                /** @enum {string} */
+                bookingStatus: 'NOT_BOOKED' | 'QUEUED' | 'BOOKED' | 'FAILED' | 'CANCELLED';
+                consignmentId: string | null;
+                trackingCode: string | null;
+                trackingStatus: string | null;
+                rawStatus: string | null;
+                codAmount: number;
+                bookedAt: string | null;
+                lastSyncedAt: string | null;
+                /** Format: date-time */
+                createdAt: string;
               }[];
               timeline: {
                 /** Format: date-time */
@@ -3743,6 +3836,24 @@ export interface paths {
                 at: string;
                 by: string;
               }[];
+              shipments: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                courier: 'MOCK' | 'PATHAO' | 'STEADFAST' | 'REDX' | 'MANUAL';
+                carrier: string;
+                /** @enum {string} */
+                bookingStatus: 'NOT_BOOKED' | 'QUEUED' | 'BOOKED' | 'FAILED' | 'CANCELLED';
+                consignmentId: string | null;
+                trackingCode: string | null;
+                trackingStatus: string | null;
+                rawStatus: string | null;
+                codAmount: number;
+                bookedAt: string | null;
+                lastSyncedAt: string | null;
+                /** Format: date-time */
+                createdAt: string;
+              }[];
               timeline: {
                 /** Format: date-time */
                 at: string;
@@ -3899,6 +4010,24 @@ export interface paths {
                 at: string;
                 by: string;
               }[];
+              shipments: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                courier: 'MOCK' | 'PATHAO' | 'STEADFAST' | 'REDX' | 'MANUAL';
+                carrier: string;
+                /** @enum {string} */
+                bookingStatus: 'NOT_BOOKED' | 'QUEUED' | 'BOOKED' | 'FAILED' | 'CANCELLED';
+                consignmentId: string | null;
+                trackingCode: string | null;
+                trackingStatus: string | null;
+                rawStatus: string | null;
+                codAmount: number;
+                bookedAt: string | null;
+                lastSyncedAt: string | null;
+                /** Format: date-time */
+                createdAt: string;
+              }[];
               timeline: {
                 /** Format: date-time */
                 at: string;
@@ -3908,6 +4037,121 @@ export interface paths {
                 note: string | null;
                 by: string;
               }[];
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/orders/{id}/shipments': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Book the parcel with a courier (FR-12). If the courier cannot be reached the booking is queued and retried; queued is then true. */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': {
+            /** @enum {string} */
+            courier: 'MOCK' | 'PATHAO' | 'STEADFAST' | 'REDX';
+          };
+        };
+      };
+      responses: {
+        /** @description Success */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              queued: boolean;
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/orders/{id}/shipments/manual': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Enter a tracking id by hand (the fallback when the courier API is down or another courier is used). Cancels queued bookings; marks the order shipped unless markShipped is false. */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': {
+            carrierName: string;
+            trackingCode: string;
+            /** @default true */
+            markShipped?: boolean;
+          };
+        };
+      };
+      responses: {
+        /** @description Success */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** @constant */
+              ok: true;
             };
           };
         };
@@ -4063,6 +4307,24 @@ export interface paths {
                 /** Format: date-time */
                 at: string;
                 by: string;
+              }[];
+              shipments: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                courier: 'MOCK' | 'PATHAO' | 'STEADFAST' | 'REDX' | 'MANUAL';
+                carrier: string;
+                /** @enum {string} */
+                bookingStatus: 'NOT_BOOKED' | 'QUEUED' | 'BOOKED' | 'FAILED' | 'CANCELLED';
+                consignmentId: string | null;
+                trackingCode: string | null;
+                trackingStatus: string | null;
+                rawStatus: string | null;
+                codAmount: number;
+                bookedAt: string | null;
+                lastSyncedAt: string | null;
+                /** Format: date-time */
+                createdAt: string;
               }[];
               timeline: {
                 /** Format: date-time */
@@ -4456,6 +4718,71 @@ export interface paths {
       };
     };
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/shipments/{id}/mock-event': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Test courier only: apply a courier status update to this shipment as if its webhook had arrived. */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': {
+            /** @enum {string} */
+            status:
+              | 'BOOKED'
+              | 'PICKED_UP'
+              | 'IN_TRANSIT'
+              | 'OUT_FOR_DELIVERY'
+              | 'DELIVERED'
+              | 'DELIVERY_FAILED'
+              | 'RETURNED'
+              | 'CANCELLED';
+          };
+        };
+      };
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** @enum {string} */
+              outcome: 'processed' | 'duplicate' | 'ignored';
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
     delete?: never;
     options?: never;
     head?: never;
@@ -5812,6 +6139,11 @@ export interface paths {
               deliveryFee: number;
               discountTotal: number;
               total: number;
+              shipment: {
+                carrier: string;
+                trackingCode: string | null;
+                trackingStatus: string | null;
+              } | null;
               timeline: {
                 /** @enum {string} */
                 status:
@@ -5949,6 +6281,60 @@ export interface paths {
     };
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/webhooks/courier/{provider}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Status updates from a courier. Verified by signature, stored once per event id and processed once; repeats are answered 200 and change nothing. */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          provider: string;
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': unknown;
+        };
+      };
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** @enum {string} */
+              outcome: 'processed' | 'duplicate' | 'ignored';
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
     delete?: never;
     options?: never;
     head?: never;
