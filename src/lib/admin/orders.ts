@@ -221,6 +221,7 @@ export const TRACKING_TEXT: Record<string, string> = {
   DELIVERY_FAILED: 'Delivery failed',
   RETURNED: 'Returned to the shop',
   CANCELLED: 'Cancelled by the courier',
+  NEEDS_ATTENTION: 'Courier needs attention (on hold, partly delivered or unclear)',
 };
 
 export const BOOKING_TEXT: Record<Shipment['bookingStatus'], string> = {

@@ -4,7 +4,7 @@ The storefront and admin panel for ZyroCommerce, a jersey shop. Built with Next.
 
 Requirements are in [`docs/PRD.md`](docs/PRD.md), the source of truth. Assumptions, open questions and deviations are in [`docs/decisions.md`](docs/decisions.md).
 
-> Status: Milestone 9 (hardening). All MVP milestones are built. Storefront, cart and COD checkout are built; the admin panel has orders (phone checks, bulk changes, invoices, manual orders, cash and refunds, courier booking and tracking ids), customers, products, photos, stock, reports with CSV, staff and permissions, settings, delivery fees and the audit log. Open launch questions are in `docs/decisions.md`.
+> Status: Milestone 9 (hardening). All MVP milestones are built. Storefront, cart and COD checkout are built; the admin panel has orders (phone checks, bulk changes, invoices, manual orders, cash and refunds, courier booking and tracking ids), customers, products, photos, stock, reports with CSV, staff and permissions, settings, delivery fees and the audit log. Steadfast courier booking and Sentry error tracking are ready and switch on with their credentials. Open launch questions are in `docs/decisions.md`.
 
 ## Run locally
 
@@ -46,12 +46,13 @@ Without the admin variables the admin tests are skipped. Checkout allows 10 orde
 
 ## Environment variables
 
-| Variable                | Where                     | Required                   | Purpose                                                                                                                                    |
-| ----------------------- | ------------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `NEXT_PUBLIC_API_URL`   | Browser, inlined at build | In production (https only) | Public API origin. Defaults to `http://localhost:4000` in development                                                                      |
-| `API_INTERNAL_URL`      | Server only               | No                         | API origin reachable from the Next.js server, e.g. `http://api:4000` in Docker                                                             |
-| `NEXT_PUBLIC_SITE_URL`  | Inlined at build          | In production              | The storefront's public origin, for canonical links, `sitemap.xml` and product structured data. Defaults to `http://localhost:3000`        |
-| `NEXT_PUBLIC_MEDIA_URL` | Inlined at build          | No                         | Where product photos are served from when not the API's `/media` folder (must match the API's `MEDIA_PUBLIC_URL`). Allowed in `next/image` |
+| Variable                 | Where                     | Required                   | Purpose                                                                                                                                                                                                      |
+| ------------------------ | ------------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `NEXT_PUBLIC_API_URL`    | Browser, inlined at build | In production (https only) | Public API origin. Defaults to `http://localhost:4000` in development                                                                                                                                        |
+| `API_INTERNAL_URL`       | Server only               | No                         | API origin reachable from the Next.js server, e.g. `http://api:4000` in Docker                                                                                                                               |
+| `NEXT_PUBLIC_SITE_URL`   | Inlined at build          | In production              | The storefront's public origin, for canonical links, `sitemap.xml` and product structured data. Defaults to `http://localhost:3000`                                                                          |
+| `NEXT_PUBLIC_MEDIA_URL`  | Inlined at build          | No                         | Where product photos are served from when not the API's `/media` folder (must match the API's `MEDIA_PUBLIC_URL`; for Cloudinary `https://res.cloudinary.com/<cloud>/image/upload`). Allowed in `next/image` |
+| `NEXT_PUBLIC_SENTRY_DSN` | Inlined at build          | No                         | Sentry error tracking (D-10); off when empty, and then none of the SDK is shipped. Its ingest host is added to the CSP                                                                                       |
 
 Never put a secret in a `NEXT_PUBLIC_` variable: it ships to every browser.
 

@@ -4138,7 +4138,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** Book the parcel with a courier (FR-12). If the courier cannot be reached the booking is queued and retried; queued is then true. */
+    /** Book the parcel with a courier (FR-12). If the courier cannot be reached the booking is queued and retried (queued true). If it refuses the parcel the booking is marked failed (failed true). Real couriers need courier mode live (409 COURIER_SANDBOX). */
     post: {
       parameters: {
         query?: never;
@@ -4165,6 +4165,7 @@ export interface paths {
           content: {
             'application/json': {
               queued: boolean;
+              failed: boolean;
             };
           };
         };
@@ -5395,7 +5396,8 @@ export interface paths {
               | 'DELIVERED'
               | 'DELIVERY_FAILED'
               | 'RETURNED'
-              | 'CANCELLED';
+              | 'CANCELLED'
+              | 'NEEDS_ATTENTION';
           };
         };
       };

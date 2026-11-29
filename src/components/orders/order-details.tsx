@@ -34,6 +34,7 @@ export const PARCEL_STATUS_TEXT: Record<string, string> = {
   DELIVERY_FAILED: 'The courier could not deliver it',
   RETURNED: 'Returned to the shop',
   CANCELLED: 'Courier booking cancelled',
+  NEEDS_ATTENTION: 'With the courier; we will update you soon',
 };
 
 const dateFormat = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' });

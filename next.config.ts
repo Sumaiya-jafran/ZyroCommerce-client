@@ -3,6 +3,8 @@ import type { NextConfig } from 'next';
 const origin = (url: string | undefined) => (url ? new URL(url).origin : null);
 const apiOrigin = origin(process.env.NEXT_PUBLIC_API_URL) ?? 'http://localhost:4000';
 const mediaOrigin = origin(process.env.NEXT_PUBLIC_MEDIA_URL);
+/** Sentry's ingest host comes from the DSN (Q-34); nothing is added when Sentry is off. */
+const sentryOrigin = origin(process.env.NEXT_PUBLIC_SENTRY_DSN);
 const isProduction = process.env.NODE_ENV === 'production';
 /** HTTPS-only rules apply when the site itself is served over https (never on localhost). */
 const isHttps = (process.env.NEXT_PUBLIC_SITE_URL ?? '').startsWith('https://');
@@ -10,7 +12,7 @@ const isHttps = (process.env.NEXT_PUBLIC_SITE_URL ?? '').startsWith('https://');
 /**
  * Content Security Policy. Scripts and styles may only come from this site; Next.js needs inline
  * bootstrap scripts, and a nonce would make every page dynamic, so 'unsafe-inline' stays for
- * scripts (A-85). The API and photo hosts are the only other places the page talks to.
+ * scripts (A-85). The API, photo and (when on) Sentry hosts are the only other places the page talks to.
  */
 const csp = [
   "default-src 'self'",
@@ -18,7 +20,7 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   ['img-src', "'self'", 'data:', 'blob:', apiOrigin, mediaOrigin].filter(Boolean).join(' '),
   "font-src 'self' data:",
-  `connect-src 'self' ${apiOrigin}`,
+  ['connect-src', "'self'", apiOrigin, sentryOrigin].filter(Boolean).join(' '),
   "frame-ancestors 'none'",
   "base-uri 'self'",
   `form-action 'self' ${apiOrigin}`,

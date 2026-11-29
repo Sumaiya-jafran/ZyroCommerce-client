@@ -107,12 +107,17 @@ export function OrderShipping({
       }
       await onChanged();
       setMessage(
-        data.queued
+        data.failed
           ? {
-              tone: 'success',
-              text: 'The courier could not be reached. The booking is queued and will be retried; you can keep packing.',
+              tone: 'error',
+              text: 'The courier refused this parcel. Check the address and phone, or enter a tracking id by hand.',
             }
-          : { tone: 'success', text: 'Parcel booked with the courier.' },
+          : data.queued
+            ? {
+                tone: 'success',
+                text: 'The courier could not be reached. The booking is queued and will be retried; you can keep packing.',
+              }
+            : { tone: 'success', text: 'Parcel booked with the courier.' },
       );
     } catch {
       setMessage({ tone: 'error', text: apiMessage(null) });
