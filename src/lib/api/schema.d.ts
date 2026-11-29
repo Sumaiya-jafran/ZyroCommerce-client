@@ -2558,6 +2558,404 @@ export interface paths {
     };
     trace?: never;
   };
+  '/admin/customers': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Customers, most recently active first. Search by name, or by phone or email with full access. */
+    get: {
+      parameters: {
+        query?: {
+          q?: string;
+          blocked?: 'true' | 'false';
+          page?: number;
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              items: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                phone: string | null;
+                email: string | null;
+                orderCount: number;
+                totalSpent: number;
+                lastOrderAt: string | null;
+                blocked: boolean;
+              }[];
+              total: number;
+              page: number;
+              pageSize: number;
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/customers/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** One customer with order history and staff notes. */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              phone: string | null;
+              email: string | null;
+              hasAccount: boolean;
+              /** Format: date-time */
+              createdAt: string;
+              blocked: boolean;
+              blockedAt: string | null;
+              blockedReason: string | null;
+              orderCount: number;
+              totalSpent: number;
+              orders: {
+                /** Format: uuid */
+                id: string;
+                orderNumber: string;
+                /** Format: date-time */
+                placedAt: string;
+                status: string;
+                paymentStatus: string;
+                total: number;
+                channel: string;
+              }[];
+              notes: {
+                /** Format: uuid */
+                id: string;
+                body: string;
+                /** Format: date-time */
+                at: string;
+                by: string;
+              }[];
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/customers/{id}/block': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Blocks the customer’s phone (and email if asked) from ordering online. Open orders are not changed. Audited. */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': {
+            reason: string;
+            /** @default false */
+            includeEmail?: boolean;
+          };
+        };
+      };
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              phone: string | null;
+              email: string | null;
+              hasAccount: boolean;
+              /** Format: date-time */
+              createdAt: string;
+              blocked: boolean;
+              blockedAt: string | null;
+              blockedReason: string | null;
+              orderCount: number;
+              totalSpent: number;
+              orders: {
+                /** Format: uuid */
+                id: string;
+                orderNumber: string;
+                /** Format: date-time */
+                placedAt: string;
+                status: string;
+                paymentStatus: string;
+                total: number;
+                channel: string;
+              }[];
+              notes: {
+                /** Format: uuid */
+                id: string;
+                body: string;
+                /** Format: date-time */
+                at: string;
+                by: string;
+              }[];
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/customers/{id}/notes': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Adds a staff note to a customer. */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': {
+            body: string;
+          };
+        };
+      };
+      responses: {
+        /** @description Success */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              phone: string | null;
+              email: string | null;
+              hasAccount: boolean;
+              /** Format: date-time */
+              createdAt: string;
+              blocked: boolean;
+              blockedAt: string | null;
+              blockedReason: string | null;
+              orderCount: number;
+              totalSpent: number;
+              orders: {
+                /** Format: uuid */
+                id: string;
+                orderNumber: string;
+                /** Format: date-time */
+                placedAt: string;
+                status: string;
+                paymentStatus: string;
+                total: number;
+                channel: string;
+              }[];
+              notes: {
+                /** Format: uuid */
+                id: string;
+                body: string;
+                /** Format: date-time */
+                at: string;
+                by: string;
+              }[];
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/customers/{id}/unblock': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Removes the customer’s block. Audited. */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              phone: string | null;
+              email: string | null;
+              hasAccount: boolean;
+              /** Format: date-time */
+              createdAt: string;
+              blocked: boolean;
+              blockedAt: string | null;
+              blockedReason: string | null;
+              orderCount: number;
+              totalSpent: number;
+              orders: {
+                /** Format: uuid */
+                id: string;
+                orderNumber: string;
+                /** Format: date-time */
+                placedAt: string;
+                status: string;
+                paymentStatus: string;
+                total: number;
+                channel: string;
+              }[];
+              notes: {
+                /** Format: uuid */
+                id: string;
+                body: string;
+                /** Format: date-time */
+                at: string;
+                by: string;
+              }[];
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/admin/inventory/attention': {
     parameters: {
       query?: never;
@@ -2803,6 +3201,1140 @@ export interface paths {
               total: number;
               page: number;
               pageSize: number;
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/orders': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Orders, newest first. Search by order number, name or (with full customer access) phone. queue=phone-confirm lists risky orders to call, oldest first. */
+    get: {
+      parameters: {
+        query?: {
+          q?: string;
+          status?:
+            | 'PENDING'
+            | 'CONFIRMED'
+            | 'PROCESSING'
+            | 'SHIPPED'
+            | 'DELIVERED'
+            | 'CANCELLED'
+            | 'RETURNED'
+            | 'FAILED'
+            | 'ON_HOLD';
+          queue?: 'phone-confirm';
+          page?: number;
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              items: {
+                /** Format: uuid */
+                id: string;
+                orderNumber: string;
+                /** Format: date-time */
+                placedAt: string;
+                /** @enum {string} */
+                status:
+                  | 'PENDING'
+                  | 'CONFIRMED'
+                  | 'PROCESSING'
+                  | 'SHIPPED'
+                  | 'DELIVERED'
+                  | 'CANCELLED'
+                  | 'RETURNED'
+                  | 'FAILED'
+                  | 'ON_HOLD';
+                /** @enum {string} */
+                paymentStatus:
+                  | 'UNPAID'
+                  | 'PENDING'
+                  | 'PAID'
+                  | 'FAILED'
+                  | 'REFUNDED'
+                  | 'PARTIALLY_REFUNDED';
+                /** @enum {string} */
+                channel: 'STOREFRONT' | 'MANUAL_PHONE' | 'MANUAL_WALK_IN';
+                customerName: string;
+                customerPhone: string | null;
+                district: string;
+                total: number;
+                itemCount: number;
+                riskScore: number;
+                awaitingPhoneCheck: boolean;
+              }[];
+              total: number;
+              page: number;
+              pageSize: number;
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/orders/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** One order with items, payment, risk and its full timeline. */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** Format: uuid */
+              id: string;
+              orderNumber: string;
+              /** @enum {string} */
+              channel: 'STOREFRONT' | 'MANUAL_PHONE' | 'MANUAL_WALK_IN';
+              /** Format: date-time */
+              placedAt: string;
+              /** @enum {string} */
+              status:
+                | 'PENDING'
+                | 'CONFIRMED'
+                | 'PROCESSING'
+                | 'SHIPPED'
+                | 'DELIVERED'
+                | 'CANCELLED'
+                | 'RETURNED'
+                | 'FAILED'
+                | 'ON_HOLD';
+              /** @enum {string} */
+              paymentStatus:
+                | 'UNPAID'
+                | 'PENDING'
+                | 'PAID'
+                | 'FAILED'
+                | 'REFUNDED'
+                | 'PARTIALLY_REFUNDED';
+              /** @enum {string} */
+              paymentMethod: 'COD' | 'ONLINE';
+              nextStatuses: (
+                | 'PENDING'
+                | 'CONFIRMED'
+                | 'PROCESSING'
+                | 'SHIPPED'
+                | 'DELIVERED'
+                | 'CANCELLED'
+                | 'RETURNED'
+                | 'FAILED'
+                | 'ON_HOLD'
+              )[];
+              returnWindowOpen: boolean;
+              /** Format: uuid */
+              customerId: string;
+              contactVisible: boolean;
+              customer: {
+                name: string;
+                phone: string | null;
+                email: string | null;
+              };
+              address: {
+                division: string;
+                district: string;
+                upazila: string | null;
+                line: string | null;
+                deliveryInstructions: string | null;
+              };
+              items: {
+                productName: string;
+                productSlug: string;
+                sku: string;
+                size: string;
+                colour: string;
+                imageUrl: string | null;
+                qty: number;
+                unitPrice: number;
+                originalUnitPrice: number;
+                lineTotal: number;
+              }[];
+              subtotal: number;
+              deliveryFee: number;
+              discountTotal: number;
+              total: number;
+              paidAmount: number;
+              refundedAmount: number;
+              risk: {
+                score: number;
+                reasons: string[];
+                needsPhoneConfirm: boolean;
+                phoneConfirmedAt: string | null;
+                phoneConfirmedBy: string | null;
+              };
+              createdBy: string | null;
+              cancelReason: string | null;
+              refunds: {
+                amount: number;
+                reason: string;
+                method: string;
+                /** Format: date-time */
+                at: string;
+                by: string;
+              }[];
+              timeline: {
+                /** Format: date-time */
+                at: string;
+                /** @enum {string} */
+                kind: 'status' | 'payment' | 'activity';
+                text: string;
+                note: string | null;
+                by: string;
+              }[];
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/orders/{id}/cash-received': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Records the COD cash for a delivered order and marks it paid. Audited. */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** Format: uuid */
+              id: string;
+              orderNumber: string;
+              /** @enum {string} */
+              channel: 'STOREFRONT' | 'MANUAL_PHONE' | 'MANUAL_WALK_IN';
+              /** Format: date-time */
+              placedAt: string;
+              /** @enum {string} */
+              status:
+                | 'PENDING'
+                | 'CONFIRMED'
+                | 'PROCESSING'
+                | 'SHIPPED'
+                | 'DELIVERED'
+                | 'CANCELLED'
+                | 'RETURNED'
+                | 'FAILED'
+                | 'ON_HOLD';
+              /** @enum {string} */
+              paymentStatus:
+                | 'UNPAID'
+                | 'PENDING'
+                | 'PAID'
+                | 'FAILED'
+                | 'REFUNDED'
+                | 'PARTIALLY_REFUNDED';
+              /** @enum {string} */
+              paymentMethod: 'COD' | 'ONLINE';
+              nextStatuses: (
+                | 'PENDING'
+                | 'CONFIRMED'
+                | 'PROCESSING'
+                | 'SHIPPED'
+                | 'DELIVERED'
+                | 'CANCELLED'
+                | 'RETURNED'
+                | 'FAILED'
+                | 'ON_HOLD'
+              )[];
+              returnWindowOpen: boolean;
+              /** Format: uuid */
+              customerId: string;
+              contactVisible: boolean;
+              customer: {
+                name: string;
+                phone: string | null;
+                email: string | null;
+              };
+              address: {
+                division: string;
+                district: string;
+                upazila: string | null;
+                line: string | null;
+                deliveryInstructions: string | null;
+              };
+              items: {
+                productName: string;
+                productSlug: string;
+                sku: string;
+                size: string;
+                colour: string;
+                imageUrl: string | null;
+                qty: number;
+                unitPrice: number;
+                originalUnitPrice: number;
+                lineTotal: number;
+              }[];
+              subtotal: number;
+              deliveryFee: number;
+              discountTotal: number;
+              total: number;
+              paidAmount: number;
+              refundedAmount: number;
+              risk: {
+                score: number;
+                reasons: string[];
+                needsPhoneConfirm: boolean;
+                phoneConfirmedAt: string | null;
+                phoneConfirmedBy: string | null;
+              };
+              createdBy: string | null;
+              cancelReason: string | null;
+              refunds: {
+                amount: number;
+                reason: string;
+                method: string;
+                /** Format: date-time */
+                at: string;
+                by: string;
+              }[];
+              timeline: {
+                /** Format: date-time */
+                at: string;
+                /** @enum {string} */
+                kind: 'status' | 'payment' | 'activity';
+                text: string;
+                note: string | null;
+                by: string;
+              }[];
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/orders/{id}/phone-check': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Result of calling a risky order’s customer: CONFIRMED (and confirm the order), NO_ANSWER, or REJECTED (cancels). */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': {
+            /** @enum {string} */
+            result: 'CONFIRMED' | 'NO_ANSWER' | 'REJECTED';
+            note?: string;
+            /** @default true */
+            confirmOrder?: boolean;
+          };
+        };
+      };
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** Format: uuid */
+              id: string;
+              orderNumber: string;
+              /** @enum {string} */
+              channel: 'STOREFRONT' | 'MANUAL_PHONE' | 'MANUAL_WALK_IN';
+              /** Format: date-time */
+              placedAt: string;
+              /** @enum {string} */
+              status:
+                | 'PENDING'
+                | 'CONFIRMED'
+                | 'PROCESSING'
+                | 'SHIPPED'
+                | 'DELIVERED'
+                | 'CANCELLED'
+                | 'RETURNED'
+                | 'FAILED'
+                | 'ON_HOLD';
+              /** @enum {string} */
+              paymentStatus:
+                | 'UNPAID'
+                | 'PENDING'
+                | 'PAID'
+                | 'FAILED'
+                | 'REFUNDED'
+                | 'PARTIALLY_REFUNDED';
+              /** @enum {string} */
+              paymentMethod: 'COD' | 'ONLINE';
+              nextStatuses: (
+                | 'PENDING'
+                | 'CONFIRMED'
+                | 'PROCESSING'
+                | 'SHIPPED'
+                | 'DELIVERED'
+                | 'CANCELLED'
+                | 'RETURNED'
+                | 'FAILED'
+                | 'ON_HOLD'
+              )[];
+              returnWindowOpen: boolean;
+              /** Format: uuid */
+              customerId: string;
+              contactVisible: boolean;
+              customer: {
+                name: string;
+                phone: string | null;
+                email: string | null;
+              };
+              address: {
+                division: string;
+                district: string;
+                upazila: string | null;
+                line: string | null;
+                deliveryInstructions: string | null;
+              };
+              items: {
+                productName: string;
+                productSlug: string;
+                sku: string;
+                size: string;
+                colour: string;
+                imageUrl: string | null;
+                qty: number;
+                unitPrice: number;
+                originalUnitPrice: number;
+                lineTotal: number;
+              }[];
+              subtotal: number;
+              deliveryFee: number;
+              discountTotal: number;
+              total: number;
+              paidAmount: number;
+              refundedAmount: number;
+              risk: {
+                score: number;
+                reasons: string[];
+                needsPhoneConfirm: boolean;
+                phoneConfirmedAt: string | null;
+                phoneConfirmedBy: string | null;
+              };
+              createdBy: string | null;
+              cancelReason: string | null;
+              refunds: {
+                amount: number;
+                reason: string;
+                method: string;
+                /** Format: date-time */
+                at: string;
+                by: string;
+              }[];
+              timeline: {
+                /** Format: date-time */
+                at: string;
+                /** @enum {string} */
+                kind: 'status' | 'payment' | 'activity';
+                text: string;
+                note: string | null;
+                by: string;
+              }[];
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/orders/{id}/refunds': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Records money given back for a paid order (never more than was paid). Audited. */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': {
+            amount: number;
+            reason: string;
+            /** @enum {string} */
+            method: 'cash' | 'bkash' | 'nagad' | 'bank';
+          };
+        };
+      };
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** Format: uuid */
+              id: string;
+              orderNumber: string;
+              /** @enum {string} */
+              channel: 'STOREFRONT' | 'MANUAL_PHONE' | 'MANUAL_WALK_IN';
+              /** Format: date-time */
+              placedAt: string;
+              /** @enum {string} */
+              status:
+                | 'PENDING'
+                | 'CONFIRMED'
+                | 'PROCESSING'
+                | 'SHIPPED'
+                | 'DELIVERED'
+                | 'CANCELLED'
+                | 'RETURNED'
+                | 'FAILED'
+                | 'ON_HOLD';
+              /** @enum {string} */
+              paymentStatus:
+                | 'UNPAID'
+                | 'PENDING'
+                | 'PAID'
+                | 'FAILED'
+                | 'REFUNDED'
+                | 'PARTIALLY_REFUNDED';
+              /** @enum {string} */
+              paymentMethod: 'COD' | 'ONLINE';
+              nextStatuses: (
+                | 'PENDING'
+                | 'CONFIRMED'
+                | 'PROCESSING'
+                | 'SHIPPED'
+                | 'DELIVERED'
+                | 'CANCELLED'
+                | 'RETURNED'
+                | 'FAILED'
+                | 'ON_HOLD'
+              )[];
+              returnWindowOpen: boolean;
+              /** Format: uuid */
+              customerId: string;
+              contactVisible: boolean;
+              customer: {
+                name: string;
+                phone: string | null;
+                email: string | null;
+              };
+              address: {
+                division: string;
+                district: string;
+                upazila: string | null;
+                line: string | null;
+                deliveryInstructions: string | null;
+              };
+              items: {
+                productName: string;
+                productSlug: string;
+                sku: string;
+                size: string;
+                colour: string;
+                imageUrl: string | null;
+                qty: number;
+                unitPrice: number;
+                originalUnitPrice: number;
+                lineTotal: number;
+              }[];
+              subtotal: number;
+              deliveryFee: number;
+              discountTotal: number;
+              total: number;
+              paidAmount: number;
+              refundedAmount: number;
+              risk: {
+                score: number;
+                reasons: string[];
+                needsPhoneConfirm: boolean;
+                phoneConfirmedAt: string | null;
+                phoneConfirmedBy: string | null;
+              };
+              createdBy: string | null;
+              cancelReason: string | null;
+              refunds: {
+                amount: number;
+                reason: string;
+                method: string;
+                /** Format: date-time */
+                at: string;
+                by: string;
+              }[];
+              timeline: {
+                /** Format: date-time */
+                at: string;
+                /** @enum {string} */
+                kind: 'status' | 'payment' | 'activity';
+                text: string;
+                note: string | null;
+                by: string;
+              }[];
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/orders/{id}/status': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Changes the order status. Cancelling needs a reason. Audited. */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': {
+            /** @enum {string} */
+            to:
+              | 'PENDING'
+              | 'CONFIRMED'
+              | 'PROCESSING'
+              | 'SHIPPED'
+              | 'DELIVERED'
+              | 'CANCELLED'
+              | 'RETURNED'
+              | 'FAILED'
+              | 'ON_HOLD';
+            note?: string;
+            cancelReason?: string;
+          };
+        };
+      };
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** Format: uuid */
+              id: string;
+              orderNumber: string;
+              /** @enum {string} */
+              channel: 'STOREFRONT' | 'MANUAL_PHONE' | 'MANUAL_WALK_IN';
+              /** Format: date-time */
+              placedAt: string;
+              /** @enum {string} */
+              status:
+                | 'PENDING'
+                | 'CONFIRMED'
+                | 'PROCESSING'
+                | 'SHIPPED'
+                | 'DELIVERED'
+                | 'CANCELLED'
+                | 'RETURNED'
+                | 'FAILED'
+                | 'ON_HOLD';
+              /** @enum {string} */
+              paymentStatus:
+                | 'UNPAID'
+                | 'PENDING'
+                | 'PAID'
+                | 'FAILED'
+                | 'REFUNDED'
+                | 'PARTIALLY_REFUNDED';
+              /** @enum {string} */
+              paymentMethod: 'COD' | 'ONLINE';
+              nextStatuses: (
+                | 'PENDING'
+                | 'CONFIRMED'
+                | 'PROCESSING'
+                | 'SHIPPED'
+                | 'DELIVERED'
+                | 'CANCELLED'
+                | 'RETURNED'
+                | 'FAILED'
+                | 'ON_HOLD'
+              )[];
+              returnWindowOpen: boolean;
+              /** Format: uuid */
+              customerId: string;
+              contactVisible: boolean;
+              customer: {
+                name: string;
+                phone: string | null;
+                email: string | null;
+              };
+              address: {
+                division: string;
+                district: string;
+                upazila: string | null;
+                line: string | null;
+                deliveryInstructions: string | null;
+              };
+              items: {
+                productName: string;
+                productSlug: string;
+                sku: string;
+                size: string;
+                colour: string;
+                imageUrl: string | null;
+                qty: number;
+                unitPrice: number;
+                originalUnitPrice: number;
+                lineTotal: number;
+              }[];
+              subtotal: number;
+              deliveryFee: number;
+              discountTotal: number;
+              total: number;
+              paidAmount: number;
+              refundedAmount: number;
+              risk: {
+                score: number;
+                reasons: string[];
+                needsPhoneConfirm: boolean;
+                phoneConfirmedAt: string | null;
+                phoneConfirmedBy: string | null;
+              };
+              createdBy: string | null;
+              cancelReason: string | null;
+              refunds: {
+                amount: number;
+                reason: string;
+                method: string;
+                /** Format: date-time */
+                at: string;
+                by: string;
+              }[];
+              timeline: {
+                /** Format: date-time */
+                at: string;
+                /** @enum {string} */
+                kind: 'status' | 'payment' | 'activity';
+                text: string;
+                note: string | null;
+                by: string;
+              }[];
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/orders/bulk-status': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Moves up to 100 orders to one status (A-18). Each order is checked on its own; the result lists failures. */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': {
+            /** @enum {string} */
+            to:
+              | 'PENDING'
+              | 'CONFIRMED'
+              | 'PROCESSING'
+              | 'SHIPPED'
+              | 'DELIVERED'
+              | 'CANCELLED'
+              | 'RETURNED'
+              | 'FAILED'
+              | 'ON_HOLD';
+            note?: string;
+            cancelReason?: string;
+            orderIds: string[];
+          };
+        };
+      };
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              results: {
+                /** Format: uuid */
+                orderId: string;
+                orderNumber: string | null;
+                ok: boolean;
+                code: string | null;
+                message: string | null;
+              }[];
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/orders/manual': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** A phone or walk-in order (FR-11). Priced on the server; send the total shown as expectedTotal. Repeats with the same idempotencyKey return the first order. */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            idempotencyKey: string;
+            /** @enum {string} */
+            channel: 'MANUAL_PHONE' | 'MANUAL_WALK_IN';
+            name: string;
+            phone: string;
+            /** Format: email */
+            email?: string;
+            upazilaId: number;
+            addressLine: string;
+            deliveryInstructions?: string;
+            items: {
+              /** Format: uuid */
+              variantId: string;
+              qty: number;
+            }[];
+            expectedTotal: number;
+          };
+        };
+      };
+      responses: {
+        /** @description Success */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** Format: uuid */
+              id: string;
+              orderNumber: string;
+              total: number;
+              replayed: boolean;
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/orders/manual/quote': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Prices a manual order without creating it, so staff can read the total out. */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': {
+            upazilaId: number;
+            items: {
+              /** Format: uuid */
+              variantId: string;
+              qty: number;
+            }[];
+          };
+        };
+      };
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              subtotal: number;
+              deliveryFee: number;
+              total: number;
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/orders/variant-search': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Sizes on sale, by product name or SKU, for a manual order. */
+    get: {
+      parameters: {
+        query: {
+          q: string;
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              items: {
+                /** Format: uuid */
+                variantId: string;
+                productName: string;
+                sku: string;
+                size: string;
+                colour: string;
+                price: number;
+                stockQty: number;
+              }[];
             };
           };
         };

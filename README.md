@@ -4,7 +4,7 @@ The storefront and admin panel for ZyroCommerce, a jersey shop. Built with Next.
 
 Requirements are in [`docs/PRD.md`](docs/PRD.md), the source of truth. Assumptions, open questions and deviations are in [`docs/decisions.md`](docs/decisions.md).
 
-> Status: Milestone 5. Storefront, cart and COD checkout are built; the admin panel has products, photos, sizes, stock and delivery fees. Admin orders and customers arrive in Milestone 6.
+> Status: Milestone 6. Storefront, cart and COD checkout are built; the admin panel has orders (phone checks, bulk changes, invoices, manual orders, cash and refunds), customers, products, photos, stock and delivery fees. Courier booking arrives in Milestone 7.
 
 ## Run locally
 
@@ -86,12 +86,16 @@ Storefront pages live in the `src/app/(store)` route group, which adds the shop 
 
 Signed-in admin pages live in `src/app/admin/(panel)`, wrapped by `AdminShell` (`src/components/admin/admin-shell.tsx`), which loads the staff member once and shows only the links their permissions allow. The API checks every permission again.
 
-| Page                       | Permission      | What                                                                                           |
-| -------------------------- | --------------- | ---------------------------------------------------------------------------------------------- |
-| `/admin/products`          | Manage products | Search, status filter, CSV download, new product                                               |
-| `/admin/products/[id]`     | Manage products | Details, publish/archive/duplicate, sizes, photos; stock changes and history with Manage stock |
-| `/admin/stock`             | Manage stock    | Low-stock sizes and returned units to inspect                                                  |
-| `/admin/settings/delivery` | Manage settings | Delivery fees                                                                                  |
+| Page                                        | Permission           | What                                                                                           |
+| ------------------------------------------- | -------------------- | ---------------------------------------------------------------------------------------------- |
+| `/admin/orders`                             | View orders          | Search, status filter, phone-check queue, bulk status change                                   |
+| `/admin/orders/[id]`                        | View orders          | Details, next step, phone check, cash received, refunds, history; `/invoice` prints            |
+| `/admin/orders/new`                         | Create manual orders | Phone and walk-in orders priced by the API                                                     |
+| `/admin/customers`, `/admin/customers/[id]` | View customers       | Order history, notes, block and unblock                                                        |
+| `/admin/products`                           | Manage products      | Search, status filter, CSV download, new product                                               |
+| `/admin/products/[id]`                      | Manage products      | Details, publish/archive/duplicate, sizes, photos; stock changes and history with Manage stock |
+| `/admin/stock`                              | Manage stock         | Low-stock sizes and returned units to inspect                                                  |
+| `/admin/settings/delivery`                  | Manage settings      | Delivery fees                                                                                  |
 
 Form checks and taka-to-paisa conversion are in `src/lib/admin/forms.ts` (unit tested).
 

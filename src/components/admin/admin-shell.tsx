@@ -31,6 +31,8 @@ export function useAdmin(): AdminContext {
 
 const LINKS = [
   { href: '/admin', label: 'Home', permission: null },
+  { href: '/admin/orders', label: 'Orders', permission: 'ORDERS_VIEW' },
+  { href: '/admin/customers', label: 'Customers', permission: 'CUSTOMERS_VIEW_LIMITED' },
   { href: '/admin/products', label: 'Products', permission: 'PRODUCTS_MANAGE' },
   { href: '/admin/stock', label: 'Stock', permission: 'STOCK_MANAGE' },
   { href: '/admin/settings/delivery', label: 'Delivery fees', permission: 'SETTINGS_MANAGE' },
@@ -85,7 +87,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
   return (
     <Context.Provider value={{ me, can }}>
-      <header className="bg-background border-b">
+      <header className="bg-background border-b print:hidden">
         <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-6">
           <Link href="/admin" className="font-semibold">
             ZyroCommerce admin

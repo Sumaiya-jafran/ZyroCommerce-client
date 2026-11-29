@@ -22,6 +22,24 @@ const PERMISSION_LABELS: Record<string, string> = {
 
 const SHORTCUTS = [
   {
+    href: '/admin/orders',
+    label: 'Orders',
+    text: 'Confirm, pack and ship orders',
+    permission: 'ORDERS_VIEW',
+  },
+  {
+    href: '/admin/orders?queue=phone-confirm',
+    label: 'Phone checks',
+    text: 'Risky orders to call first',
+    permission: 'ORDERS_UPDATE',
+  },
+  {
+    href: '/admin/customers',
+    label: 'Customers',
+    text: 'Order history, notes, blocking',
+    permission: 'CUSTOMERS_VIEW_LIMITED',
+  },
+  {
     href: '/admin/products',
     label: 'Products',
     text: 'Add, edit and publish jerseys',
@@ -55,7 +73,7 @@ export function AdminHome() {
         <h2 className="text-xl font-semibold">{me.user.name}</h2>
       </div>
       {shortcuts.length > 0 ? (
-        <ul className="grid gap-3 sm:grid-cols-3">
+        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {shortcuts.map((s) => (
             <li key={s.href}>
               <Link
@@ -79,9 +97,6 @@ export function AdminHome() {
           ))}
         </ul>
       </section>
-      <p className="text-muted-foreground text-sm">
-        Orders and customers arrive in the next milestone.
-      </p>
     </div>
   );
 }
