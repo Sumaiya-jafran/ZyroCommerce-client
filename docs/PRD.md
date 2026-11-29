@@ -1,0 +1,360 @@
+Jersey Shop Platform: Product Requirements Document (PRD)
+Nov 29, 2026 · @Sumaiya Ahmed
+A production e-commerce store for a jersey shop, with a full admin panel, delivered as a real ZeroBoolean client project.
+Overview and goals
+A production online store for a jersey shop. It has a public storefront and an admin panel that lets the shop owner run the business without a developer. The project is also a flagship showcase for ZeroBoolean, so code quality, security, and documentation are held to production standard.
+• Goal 1: Customers can find the right jersey by team, league, size, and print option, and check out with a payment method they trust.
+• Goal 2: The shop owner manages products, sizes, stock, orders, couriers, and promotions from one panel.
+• Goal 3: The store is secure, fast on mobile networks, and ready to be cloned for the next client.
+Users and roles
+Role
+Who
+Access
+Visitor
+Anyone browsing without an account
+Browse, search, view products, cart, guest checkout
+Customer
+Registered shopper (Google or email login)
+Everything a visitor can do, plus order history, addresses, wishlist, reviews
+Admin
+Shop owner
+Full access, including staff accounts, settings, and payment configuration
+Staff
+Shop employee, created by the admin
+Access set by the permission matrix below
+Staff permissions use predefined roles with fixed permissions for the MVP. The admin can switch each permission on or off per staff account; there is no custom role builder in the MVP.
+Permission
+Admin
+Order staff
+Inventory staff
+Manage products
+Yes
+No
+Yes
+Manage stock
+Yes
+No
+Yes
+View orders
+Yes
+Yes
+Yes
+Update orders
+Yes
+Yes
+No
+Create manual orders
+Yes
+Yes
+No
+View customer details
+Yes
+Yes
+Limited
+Manage couriers
+Yes
+Yes
+No
+Reports
+Yes
+Limited
+Limited
+Manage staff
+Yes
+No
+No
+Settings and payment configuration
+Yes
+No
+No
+Every permission is checked on the server for each API route, not only hidden in the interface.
+Scope and phases
+The MVP covers what a shop needs to take real orders safely. Features that depend on third-party access or add polish move to later releases.
+Phase
+Contents
+Exit condition
+MVP
+Storefront with search, filters, sorting, and out-of-stock handling; size and colour variants with per-variant stock; guest checkout and customer login with Google or email link; Cash on Delivery; order and payment lifecycle; stock reservation; admin products, orders, manual orders, customers, staff permissions, settings, basic reports, CSV export, and audit log; one courier integration plus manual tracking-ID entry; WhatsApp click-to-chat button; basic fraud control (phone confirmation and block list)
+Test orders pass end to end on staging, and the client signs off
+Release 2
+Additional courier providers, custom name and number printing, coupons, product reviews with moderation, wishlist, bulk order actions, CSV product import
+Client uses the admin for two weeks without support
+Release 3
+Email and SMS campaigns, multi-branch inventory, advanced analytics
+Client requests it and the scope is signed
+Later
+Bangladeshi online payment gateway (provider chosen later)
+Client chooses a provider and the merchant account is approved
+Online payment is not in the launch scope. It is added in a later release, once the client chooses a Bangladeshi gateway and its merchant account is approved. The launch runs on Cash on Delivery only.
+Out of scope for all phases unless signed separately: a multi-vendor marketplace, native mobile apps, and a warehouse management system.
+Functional requirements (MVP)
+ID
+Area
+Requirement
+Priority
+FR-01
+Catalogue
+Products by category, league, and brand; search with autocomplete; sort by newest, price low to high, price high to low, and popularity
+P0
+FR-02
+Catalogue
+Filters by team, league, size, colour, category, price, and availability; paginated listing
+P0
+FR-03
+Catalogue
+Product page with ordered image gallery, size chart, variant selector, stock status, sale and original price, and related products
+P0
+FR-04
+Catalogue
+Out-of-stock variants are shown as unavailable, with a WhatsApp enquiry option; they are not hidden
+P0
+FR-05
+Cart
+Cart kept for guests and customers; prices and stock re-checked at checkout
+P0
+FR-06
+Checkout
+Guest checkout without an account; collects name, phone, optional email, division, district, upazila or thana, address, and optional delivery instructions
+P0
+FR-07
+Checkout
+Server validates stock, prices, delivery fee, and coupons before creating the order; a repeated submit creates one order (idempotency key)
+P0
+FR-08
+Payment
+Cash on Delivery at launch; when online payment is added later, an order is marked paid only after a verified server webhook, never from the return URL
+P0
+FR-09
+Account
+Google or email login; order history with live status; saved addresses; sessions can be revoked
+P0
+FR-10
+Admin orders
+Order list with search by order number, phone, and name; status changes; bulk status updates; printable invoices
+P0
+FR-11
+Admin orders
+Manual orders for phone and walk-in customers
+P0
+FR-12
+Couriers
+One courier at launch behind a shared interface: book shipment, save consignment ID, receive status updates; manual tracking-ID entry as fallback; a courier outage never blocks order processing
+P0
+FR-13
+Admin products
+Create, edit, duplicate, publish, unpublish, and archive (no hard delete); images with sort order and primary image; variants with SKU, price, and stock; CSV export
+P0
+FR-14
+Inventory
+Stock per variant with an inventory movement for every change; low-stock threshold; adjustments need a reason
+P0
+FR-15
+Customers
+Customer list with order history and notes; block and unblock; phone confirmation queue for risky orders
+P0
+FR-16
+Settings
+Shop profile; delivery charges by district and order value; free-delivery threshold; payment methods on or off; notification preferences; staff accounts
+P0
+FR-17
+Reports
+KPI cards (orders, revenue, pending orders, low stock); sales, top products, and stock-out reports for a date range; CSV export
+P0
+FR-18
+Audit
+Changes to price, stock, order status, refunds, discounts, and permissions are logged with actor and time; staff activity history
+P0
+FR-19
+Storefront
+WhatsApp click-to-chat button on product pages and the order confirmation page (plain wa.me link)
+P0
+FR-20
+Storefront
+Delivery, return, privacy, and terms pages
+P0
+P0 means required for the MVP.
+Order and payment lifecycle
+Order status and payment status are two independent state machines. Neither field is derived from the other.
+• Order status: PENDING → CONFIRMED → PROCESSING → SHIPPED → DELIVERED. Exception states: CANCELLED, RETURNED, FAILED, ON_HOLD.
+• Payment status: UNPAID → PAID. Other states: PENDING, FAILED, REFUNDED, PARTIALLY_REFUNDED.
+• A COD order can be confirmed while its payment is UNPAID. It becomes PAID when delivery is confirmed and cash is received, which records a PaymentTransaction.
+• An online order stays unpaid until a verified webhook arrives. A customer returning from the gateway does not mark the order paid.
+• An order can have several payment attempts. Each attempt is its own PaymentTransaction; a failed attempt never overwrites a successful one.
+• Cancelling an order and refunding a payment are separate operations. A refund is a Refund record linked to a PaymentTransaction.
+Inventory rules
+• Stock is tracked per variant (SKU), for example Argentina Home, size M, blue.
+• Stock can never go below zero. The database enforces this, not only the application.
+• Checkout validates stock on the server.
+• Reservation is atomic (a single conditional update), so two simultaneous checkouts cannot sell the last jersey twice.
+• Online orders hold a reservation for a configured window (for example 15 minutes) and release it if payment is not completed.
+• COD stock is reserved when the order is confirmed, or at creation if the shop chooses that policy (open question).
+• Cancelled or expired orders release their reserved stock.
+• Returned stock is not sellable until an admin confirms its condition.
+• Every change creates an InventoryMovement with quantity, reason, and actor.
+Guest checkout
+• A guest can order without an account.
+• Phone number is the primary contact for Bangladesh orders. Email is optional for guests.
+• The order stores its own customer snapshot (name, phone, email, address). It never depends on live User or Address rows, because guests have no account and customers may edit addresses later.
+• Guests look up an order with the order number and phone number, or with a secure link sent in the confirmation message. Order IDs are never predictable.
+Integrations
+System
+Purpose
+Status
+Cash on Delivery
+Launch payment method
+Built in-house; no provider
+Bangladeshi online gateway (later)
+Card and mobile wallet payments
+Not in launch scope. Provider chosen later. The payment interface is designed now so a gateway can be added without changing order code.
+Courier (one at launch)
+Booking, consignment ID, and status updates
+First of Pathao, Steadfast, or RedX with verified API access and a sandbox. Others follow in Release 2 behind the same interface. Manual tracking-ID entry is the fallback.
+Google login
+Customer and admin login
+OAuth 2.0; consent screen and quotas to be checked before launch
+Resend
+Order confirmations and login links
+Free plan allows 100 emails a day; a paid plan is likely at launch volume
+WhatsApp
+Click-to-chat order button
+Plain wa.me link; no WhatsApp Business API in the MVP
+Every integration has a sandbox switch in the admin settings. Every webhook is verified by signature, stored as a WebhookEvent, and processed idempotently, so a retried callback never changes an order twice. A payment or courier outage queues the work and never stops the shop from taking orders.
+Technical stack and architecture
+• Front end: Next.js with React, Tailwind CSS, shadcn/ui components, and Framer Motion for transitions.
+• API: Node.js with Express, TypeScript, and input validation on every route.
+• Data: PostgreSQL for orders, products, and users, with Prisma as the ORM; Redis for carts, sessions, and rate limits.
+• Auth: Google OAuth for customers; a separate admin login with shorter sessions.
+• Email and jobs: Resend for transactional email; a background worker for courier sync and webhook retries.
+• Hosting: to be decided with the client (a VPS or a managed platform); the choice is listed under open questions.
+The front end never touches the database directly. Every change goes through the API, so the rules live in one place.
+Non-functional requirements
+• Authentication and sessions: short-lived access tokens with rotating refresh tokens stored as records, so sessions can be revoked. Sessions expire after inactivity. Admin sessions expire sooner.
+• CSRF protection on every cookie-authenticated request; SameSite cookies; HTTPS only.
+• Passwords and reset tokens: passwords are hashed with a modern algorithm; reset tokens are single-use and expire within 30 minutes.
+• Authorisation: the server checks permissions on every route. Refunds, discounts, price changes, and stock adjustments require the matching permission and are audit-logged.
+• Pricing: the server calculates all prices, discounts, and delivery fees. The client never sends a trusted price.
+• Uploads: images are checked for type and size, re-encoded, and resized. Maximum file size is set in settings.
+• Privacy: logs never contain phone numbers, addresses, or payment data. Data deletion and export requests are handled by a documented manual process in the MVP.
+• Admin 2FA is recommended for Release 2; it is not required for the MVP.
+• Rate limits on login, OTP or link requests, checkout, and lead forms.
+• Secrets in environment variables; dependency audit in CI.
+• Performance: Lighthouse performance score of 85 or higher on mobile for home, category, and product pages, measured on staging before launch. Product images served in modern formats at the right size.
+• Reliability: daily database backups kept 14 days, with a restore test each quarter. Order creation and webhook handling are idempotent.
+• SEO: server-rendered product pages, unique titles and descriptions, product structured data, sitemap, and clean product URLs.
+• Accessibility: WCAG 2.1 AA for contrast, keyboard use, and form labels, including the size selector.
+• Observability: error tracking, request logs without personal data, and an uptime check.
+• Maintainability: TypeScript throughout; automated tests for checkout, price calculation, stock reservation, and order and payment status changes; a README and environment template so the project can be cloned for the next client.
+Data model
+Entity
+Key fields
+Relations and notes
+User
+id, name, email, google_id, role, created_at
+Customers and staff; has many Sessions, Addresses, Orders
+Session
+id, user_id, refresh_token_hash, expires_at, revoked_at
+Enables revocation
+PasswordReset
+id, user_id, token_hash, expires_at, used_at
+Single-use tokens
+StaffPermission
+id, user_id, permission, granted_by, granted_at
+One row per permission per staff account
+Address
+id, user_id, division, district, upazila, line, phone
+Copied into the order at checkout
+Category
+id, name, slug, parent_id
+Hierarchy allowed for reuse
+Product
+id, name, slug, description, category_id, league, brand, status (draft, published, archived), sale_price, original_price
+Archived, never hard-deleted
+ProductImage
+id, product_id, url, alt_text, sort_order, is_primary
+Ordered gallery
+ProductVariant
+id, product_id, size, colour, sku (unique), price, stock_qty (never below zero)
+Stock is per variant
+Cart and CartItem
+cart id, user_id or guest_token, updated_at; variant_id, qty
+Kept for guests and customers
+StockReservation
+id, variant_id, order_id, qty, expires_at, status
+Atomic; released on cancel or expiry
+InventoryMovement
+id, variant_id, qty_change, reason, actor_id, order_id, created_at
+Every stock change, including returns and damage
+Order
+id, order_number, user_id (nullable), customer snapshot (name, phone, email, address fields, delivery instructions), order_status, subtotal, delivery_fee, discount, total, placed_at
+Snapshot never depends on live User or Address rows
+OrderItem
+id, order_id, variant_id, product_name, sku, size, colour, unit_price, discount, qty, print_text (nullable), line_total
+Copies purchase-time data
+OrderStatusEvent
+id, order_id, from_status, to_status, actor_id, created_at
+Append-only timeline
+PaymentTransaction
+id, order_id, method, gateway_reference, amount, status, created_at
+One order can have several attempts
+WebhookEvent
+id, provider, external_event_id (unique), payload_hash, processed_at
+Idempotency for gateway and courier callbacks
+Refund
+id, payment_transaction_id, amount, reason, gateway_reference, actor_id
+Separate from cancellation
+Shipment
+id, order_id, courier, consignment_id, booking_status, tracking_status, booked_at
+Manual entry allowed as fallback
+Coupon and CouponUsage
+coupon: code, percent_off, limits; usage: coupon_id, order_id, user_id or guest snapshot
+Usage limits enforced per customer
+AuditLog
+id, actor_id, entity, entity_id, change, created_at
+Append-only; written on every admin change
+Review (Release 2)
+id, product_id, user_id, rating, body, status
+Moderated before publishing
+Money is stored as integers in the smallest unit (paisa). Prices and discounts are copied into OrderItem at purchase time, so later changes never alter past orders. Deleting a product is an archive, so order history stays complete.
+Milestones
+Each gate is a written sign-off. Calendar dates are set once the scope is signed and the client confirms its content deadline.
+Risks and mitigations
+Risk
+Likelihood
+Impact
+Mitigation
+Client content (photos, sizes, prices) arrives late
+High
+High
+Content deadline in the signed scope; launch with a sample catalogue of 30 products if needed
+Client expects online payment at launch
+High
+High
+Confirm the COD-only launch in the signed scope; the gateway is added in a later release
+Courier API access or sandbox unavailable
+Medium
+Medium
+Launch with one courier or manual booking and tracking-ID entry; the shared interface keeps the next courier small
+Fake or repeated orders
+Medium
+Medium
+Risk score per order, phone confirmation queue, block list in the admin panel
+Stock out of sync between admin and store
+Medium
+High
+Atomic reservations with database limits; inventory movements for every change; nightly reconciliation report
+Duplicate orders from double submit or webhook retry
+Medium
+High
+Idempotency keys on checkout; WebhookEvent deduplication
+Google login or email delivery fails at launch
+Low
+High
+Monitor sign-in errors; email code login as fallback; watch the Resend daily limit
+Scope creep from custom print requests
+High
+Medium
+Release 2 scope signed separately; change requests need a written estimate
+Budget pressure on a larger MVP
+Medium
+High
+Reduced MVP scope above; each Release 2 item is priced separately

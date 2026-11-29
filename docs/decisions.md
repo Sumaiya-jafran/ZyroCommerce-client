@@ -1,0 +1,103 @@
+# Decisions, assumptions, and open questions
+
+This log sits next to `docs/PRD.md`. The repo copy of `docs/PRD.md` is the source of truth for requirements. An identical copy of this file lives in both ZyroCommerce repositories (client and server).
+
+## Working rules
+
+- Any change to requirements updates `docs/PRD.md` and this file in the same commit as the code that depends on it.
+- If a requirement and the code disagree, work stops and the question goes to Sumaiya Ahmed before anything changes.
+- Each entry has an ID, a date, and a status (Open, Assumed, Decided, Superseded).
+- "Assumed (default)" means the default proposed in the Step 1 plan, accepted when Sumaiya said to continue with the plan on 2026-11-29. Any of them can still be changed; each is reversible.
+
+## Deviations from the PRD
+
+| ID | Date | Deviation | Status |
+|----|------|-----------|--------|
+| DEV-01 | 2026-11-29 | `docs/PRD.md` was created from a copy of the PRD pasted into chat, not from an export of the source doc. No file was attached. It matches the pasted text exactly, but it cannot be confirmed byte-for-byte against the source doc. | Open: needs a source doc export to verify |
+| DEV-02 | 2026-11-29 | Every table in the PRD (roles, permission matrix, phases, functional requirements, integrations, data model, risks) lost its formatting in the paste. Each cell appears on its own line. The text was kept as is, with no reformatting, to honour the "no edits" rule. | Open: replace with a clean export when available |
+| DEV-03 | 2026-11-29 | The Milestones section has its intro paragraph but no milestone table. The table was not in the pasted text. | Open: needs the milestone table |
+| DEV-04 | 2026-11-29 | The architecture and milestone diagrams were not in the pasted text and could not be exported. `docs/diagrams/README.md` lists them instead. | Open: needs SVG or PNG exports |
+| DEV-05 | 2026-11-29 | A single trailing newline was added at the end of `docs/PRD.md` so the file ends cleanly for git. No other bytes were added or changed. | Assumed |
+| DEV-06 | 2026-11-29 | League, Team and Brand are lookup tables instead of text fields on Product, so catalogue filters cannot split one team into two spellings. | Assumed (default) |
+| DEV-07 | 2026-11-29 | The PRD and the build brief list Redis for carts, sessions, rate limits and reservation timers. Carts, sessions, reservation expiry and the job queue live in PostgreSQL instead; Redis holds rate limits and short-lived caches only. Reason: the Upstash Redis free tier allows 500K commands a month (upstash.com/pricing/redis, read 2026-11-29). See D-05. | Decided |
+| DEV-08 | 2026-11-29 | The PRD gives a price on both Product (`sale_price`, `original_price`) and ProductVariant (`price`). Product holds the original and sale price; a variant price, when set, overrides both for that variant. See D-04. | Decided |
+
+## Open questions
+
+| ID | Question | PRD reference | Status |
+|----|----------|---------------|--------|
+| Q-01 | Is COD stock reserved when the order is confirmed or when it is created? | Inventory rules | Decided: at creation (D-03) |
+| Q-02 | Hosting: VPS or a managed platform? | Technical stack | Open; needed before M9 |
+| Q-03 | Which courier ships first: Pathao, Steadfast, or RedX? | Integrations, FR-12 | Open; mock adapter until chosen (A-20) |
+| Q-04 | Customer email login: magic link, one-time code, or password? | Scope, NFR, Data model, Risks | Assumed (default): magic link only (A-08) |
+| Q-05 | How do admin and staff log in? | Technical stack, Integrations | Assumed (default): email and password (A-09) |
+| Q-06 | What does "Limited" mean in the permission matrix? | Permission matrix | Assumed (default) (A-11) |
+| Q-07 | Are staff presets templates that set default toggles? | Users and roles | Assumed (default): yes (A-12) |
+| Q-08 | Is coupon validation in the MVP? | Scope, FR-07 | Assumed (default): no (A-07) |
+| Q-09 | Is bulk status update in the MVP? | Scope, FR-10 | Assumed (default): bulk status change only (A-18) |
+| Q-10 | Are wishlist and reviews in the MVP? | Users and roles, Scope | Assumed: Release 2 |
+| Q-11 | Is `print_text` only a placeholder in the MVP? | Goals, Scope, Data model | Assumed (default): placeholder fields, no UI |
+| Q-12 | Where is an order's payment status stored? | Order and payment lifecycle | Assumed (default): `paymentStatus` column on Order, changed only by the payment state machine |
+| Q-13 | May missing fields and entities be added? | FR-07, FR-15, FR-16, FR-14 | Assumed (default): yes, per the Step 1 schema draft |
+| Q-14 | Is phone stored on the user? | Data model | Assumed: optional `phone` on User |
+| Q-15 | Which store is authoritative for session revocation? | NFR, Technical stack | Decided: PostgreSQL `Session` table (D-05) |
+| Q-16 | Are fixed-amount coupons needed? | Data model | Open; Release 2 |
+| Q-17 | Allowed order and payment transitions; meaning of `FAILED` | Order and payment lifecycle | Assumed (default): Step 1 transition tables; `FAILED` = delivery attempt failed (A-13) |
+| Q-18 | Public order number format | Guest checkout | Assumed (default): `ZC-` plus 8 random Crockford base32 characters |
+| Q-19 | Link to the source doc; milestone table and diagram exports | Milestones, diagrams | Open |
+| Q-20 | Session lengths, inactivity timeouts, upload size default | NFR | Assumed (default) (A-10) |
+| Q-21 | Who can record refunds? The matrix has no row for it. | NFR Authorisation | Assumed (default): `REFUNDS_MANAGE`, admin only by default |
+| Q-22 | Product price or variant price? | Data model | Decided (D-04) |
+| Q-23 | Carts, sessions, timers and jobs in Postgres instead of Redis? | Technical stack | Decided (D-05) |
+| Q-24 | Delivery fee rules and amounts | FR-16 | Open for amounts; rule shape assumed (A-15) |
+| Q-25 | Minimum and maximum order quantities | PRD silent | Assumed (default) (A-16) |
+| Q-26 | Return window | FR-20 | Assumed (default): 7 days after delivery, a setting; policy text needed from the client |
+| Q-27 | Production image storage | NFR Uploads | Assumed (default): S3-compatible bucket behind an interface; local disk in dev |
+| Q-28 | Source for the division, district and upazila list | FR-06 | Open: dataset and licence to be named before seeding |
+| Q-29 | Is `docker compose up` in the server repo the one command? | Build brief | Assumed (default): yes |
+| Q-30 | Is email required for guest checkout? | FR-06, Guest checkout | Assumed (default): optional (A-14) |
+| Q-31 | Risk score rules and queue threshold | FR-15, Risks | Assumed (default) (A-17) |
+| Q-32 | When does an unconfirmed COD order release its stock? | Inventory rules | Assumed (default): auto-cancel after 48 hours, configurable (A-19) |
+| Q-33 | Storefront language | PRD silent | Assumed (default): English only for MVP |
+| Q-34 | Error tracking and uptime vendor | NFR Observability | Open; interface with a no-op adapter until chosen |
+
+## Assumptions
+
+These hold until Sumaiya confirms or changes them. Each one is recorded here so it can be reversed.
+
+| ID | Date | Assumption | Status |
+|----|------|------------|--------|
+| A-01 | 2026-11-29 | The MVP launches with Cash on Delivery only. The payment interface is built so a gateway can be added later, but no gateway code is written. | Assumed (stated in PRD) |
+| A-02 | 2026-11-29 | Only P0 functional requirements (FR-01 to FR-20) are built for the MVP. Release 2 and later items are not built until their scope is signed. | Assumed (stated in PRD) |
+| A-03 | 2026-11-29 | Where the PRD lists a feature in both the MVP and Release 2 (Q-08 to Q-11), no work starts on it until the question is answered. | Superseded by A-07, A-18 and Q-10, Q-11 defaults |
+| A-04 | 2026-11-29 | Money is stored as integers in paisa throughout the API and database, and the client never sends a trusted price. | Assumed (stated in PRD) |
+| A-05 | 2026-11-29 | The client repo is the Next.js front end and the server repo is the Express API with Prisma, as the PRD's stack section describes. | Assumed |
+| A-06 | 2026-11-29 | Missing schema fields from Q-13 are not added until each is confirmed. | Superseded: Q-13 default accepted |
+| A-07 | 2026-11-29 | No coupons in the MVP. The pricing engine has a discount step that returns 0; `discountTotal` and `discount` fields exist as placeholders. No Coupon tables yet. | Assumed (default) |
+| A-08 | 2026-11-29 | Customers log in with Google or a single-use email magic link valid for 15 minutes. Customers have no passwords. | Assumed (default) |
+| A-09 | 2026-11-29 | Admin and staff log in with email and password (argon2id). Reset tokens are single-use and expire in 30 minutes. Google is not used for admin login. | Assumed (default) |
+| A-10 | 2026-11-29 | Customer sessions: 15-minute access token, refresh idle timeout 30 days, absolute 90 days. Admin sessions: 5-minute access token, idle 30 minutes, absolute 12 hours. Default upload limit 5 MB, a setting. | Assumed (default) |
+| A-11 | 2026-11-29 | "Limited" customer details = name and order history, no phone or address. "Limited" reports = KPI cards and stock reports, no revenue figures. | Assumed (default) |
+| A-12 | 2026-11-29 | Staff presets (order staff, inventory staff) fill the permission toggles; the admin can switch any toggle per account. | Assumed (default) |
+| A-13 | 2026-11-29 | Order and payment transitions follow the tables in the Step 1 plan. Order `FAILED` means a delivery attempt failed; it can go back to `SHIPPED` or on to `RETURNED`. | Assumed (default) |
+| A-14 | 2026-11-29 | Email is optional for guest checkout. Without one, the secure lookup link is shown on the confirmation page only. | Assumed (default) |
+| A-15 | 2026-11-29 | Delivery fees: one rule per district plus a default rule, each with an optional minimum order value, and a free-delivery threshold. Amounts come from the client. | Assumed (default) |
+| A-16 | 2026-11-29 | Order quantity: minimum 1; maximum 5 per variant and 20 items per order, both settings. | Assumed (default) |
+| A-17 | 2026-11-29 | Risk score adds points for a first order from a phone, a total above a set value, 3 or more orders from one phone in 24 hours, and a name or address mismatch with earlier orders. A blocked phone or email is rejected at checkout. A score of 50 or more goes to the phone-confirmation queue. | Assumed (default) |
+| A-18 | 2026-11-29 | Bulk order status change is in the MVP (FR-10); other bulk order actions wait for Release 2. | Assumed (default) |
+| A-19 | 2026-11-29 | PENDING or ON_HOLD COD orders not confirmed within 48 hours are cancelled automatically and release their stock. The window is a setting. | Assumed (default) |
+| A-20 | 2026-11-29 | Couriers run on a mock adapter until a provider is chosen and credentials are supplied. No live courier API is called without them. | Assumed (stated in build brief) |
+| A-21 | 2026-11-29 | Tooling versions (both repos): Node 22, TypeScript 5.9.3 (openapi-typescript 7.13 requires TypeScript 5, and typescript-eslint 8.74 supports below 6.1), ESLint 9.39, Express 5.3, zod 4.6, Prisma 7.10.1 with `@prisma/adapter-pg` (Prisma 8 is still a release candidate), Next.js 16.4, React 19.3, Tailwind CSS 4.3, Vitest 5.1. Exact versions are pinned in each `package.json`. | Assumed |
+| A-22 | 2026-11-29 | The Prisma CLI depends on `effect` 3.20.0, which `npm audit` flags as high severity (GHSA-7589-6fvf-x4pw). The server `package.json` overrides it to 3.22.5 (same major version) so the audit passes. Remove the override when Prisma ships a fixed version. | Assumed |
+| A-23 | 2026-11-29 | shadcn/ui is configured by hand (`components.json`, theme tokens, `cn`, Button copied from the official registry) because the `shadcn init` command could not reach ui.shadcn.com from the build environment. Later components can be added with `npx shadcn add`. | Assumed |
+| A-24 | 2026-11-29 | Fonts are Geist, served from the `geist` npm package (local files), so builds do not download fonts from Google at build time. | Assumed |
+
+## Decisions
+
+| ID | Date | Decision | Made by |
+|----|------|----------|---------|
+| D-01 | 2026-11-29 | `docs/PRD.md` in the repo is the source of truth for requirements. Requirement changes update `docs/PRD.md` and `docs/decisions.md` in the same commit as dependent code. | Sumaiya Ahmed |
+| D-02 | 2026-11-29 | The product is named **ZyroCommerce**. It is used in code, package names, the README, UI copy and the order-number prefix (`ZC-`). `docs/PRD.md` keeps its original title, "Jersey Shop Platform", unchanged, because it must stay byte-for-byte with the source doc. Read "Jersey Shop Platform" in the PRD as ZyroCommerce. | Sumaiya Ahmed |
+| D-03 | 2026-11-29 | COD stock is reserved when the order is created (answers Q-01). The policy is stored as a setting so it can be switched to "at confirmation" later. | Sumaiya Ahmed |
+| D-04 | 2026-11-29 | A variant price, when set, overrides the product's original and sale price for that variant (answers Q-22). | Sumaiya Ahmed |
+| D-05 | 2026-11-29 | Carts, sessions, reservation expiry and the job queue live in PostgreSQL; Redis (Upstash) is used only for rate limits and short-lived caches (answers Q-23 and Q-15). | Sumaiya Ahmed |
