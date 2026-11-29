@@ -1,0 +1,8 @@
+# docs/PRD.md must stay byte-for-byte with the source doc (decisions.md D-01, DEV-05)
+docs/
+.next/
+out/
+coverage/
+package-lock.json
+next-env.d.ts
+AGENTS.md

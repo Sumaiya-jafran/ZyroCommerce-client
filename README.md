@@ -1,0 +1,67 @@
+# ZyroCommerce Client
+
+The storefront and admin panel for ZyroCommerce, a jersey shop. Built with Next.js (App Router), React, TypeScript, Tailwind CSS, shadcn/ui and Framer Motion. All data and every rule live in the API: [ZyroCommerce-server](https://github.com/Sumaiya-jafran/ZyroCommerce-server).
+
+Requirements are in [`docs/PRD.md`](docs/PRD.md), the source of truth. Assumptions, open questions and deviations are in [`docs/decisions.md`](docs/decisions.md).
+
+> Status: Milestone 0 (foundations). Storefront pages arrive in Milestone 3, admin pages from Milestone 5.
+
+## Run locally
+
+The one-command stack (database, API and this app) runs from the server repo: see its README. Check out both repositories side by side, then run `docker compose up --build` in `ZyroCommerce-server`.
+
+To work on this app alone with the API already running on port 4000:
+
+```bash
+cp .env.example .env.local
+npm install
+npm run dev        # http://localhost:3000
+```
+
+## Scripts
+
+| Script                            | What it does                                                                            |
+| --------------------------------- | --------------------------------------------------------------------------------------- |
+| `npm run dev`                     | Development server                                                                      |
+| `npm run build` / `npm start`     | Production build (standalone output) and serve                                          |
+| `npm run lint`                    | ESLint (Next.js rules), zero warnings allowed                                           |
+| `npm run format` / `format:check` | Prettier with Tailwind class sorting                                                    |
+| `npm run typecheck`               | Generate route types, then `tsc --noEmit`                                               |
+| `npm test`                        | Vitest with Testing Library (jsdom)                                                     |
+| `npm run check`                   | Lint, typecheck and tests together                                                      |
+| `npm run api:types`               | Regenerate `src/lib/api/schema.d.ts` from `../ZyroCommerce-server/openapi/openapi.json` |
+
+Playwright end-to-end tests for checkout and admin flows are added from Milestone 4.
+
+## Environment variables
+
+| Variable              | Where                     | Required                   | Purpose                                                                        |
+| --------------------- | ------------------------- | -------------------------- | ------------------------------------------------------------------------------ |
+| `NEXT_PUBLIC_API_URL` | Browser, inlined at build | In production (https only) | Public API origin. Defaults to `http://localhost:4000` in development          |
+| `API_INTERNAL_URL`    | Server only               | No                         | API origin reachable from the Next.js server, e.g. `http://api:4000` in Docker |
+
+Never put a secret in a `NEXT_PUBLIC_` variable: it ships to every browser.
+
+## Talking to the API
+
+`src/lib/api/schema.d.ts` is generated from the API's OpenAPI document, so request and response types always match the server's zod schemas. After an API change:
+
+```bash
+npm run api:types
+```
+
+Use `serverApi` (`src/lib/api/server.ts`) in Server Components and `browserApi` (`src/lib/api/browser.ts`) in Client Components. Both send cookies. Hiding a button here is only for the user's convenience: the API checks every permission itself.
+
+## UI components
+
+shadcn/ui components live in `src/components/ui` and are owned by this repo. Add more with:
+
+```bash
+npx shadcn@4.23.1 add <component>
+```
+
+`components.json` holds the shadcn settings. Theme tokens are CSS variables in `src/app/globals.css`.
+
+## Next.js version note
+
+This project uses Next.js 16.4 with Cache Components enabled. `AGENTS.md` (written by Next.js) points to the version-matched docs in `node_modules/next/dist/docs/`; read those before relying on older Next.js knowledge.
