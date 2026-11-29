@@ -2,23 +2,9 @@
 
 import Link from 'next/link';
 
-import { useAdmin } from './admin-shell';
+import { PERMISSION_TEXT, type Permission } from '@/lib/admin/staff';
 
-const PERMISSION_LABELS: Record<string, string> = {
-  PRODUCTS_MANAGE: 'Manage products',
-  STOCK_MANAGE: 'Manage stock',
-  ORDERS_VIEW: 'View orders',
-  ORDERS_UPDATE: 'Update orders',
-  ORDERS_CREATE_MANUAL: 'Create manual orders',
-  CUSTOMERS_VIEW_FULL: 'View customers (full)',
-  CUSTOMERS_VIEW_LIMITED: 'View customers (limited)',
-  COURIERS_MANAGE: 'Manage couriers',
-  REPORTS_FULL: 'Reports (full)',
-  REPORTS_LIMITED: 'Reports (limited)',
-  REFUNDS_MANAGE: 'Record refunds',
-  STAFF_MANAGE: 'Manage staff',
-  SETTINGS_MANAGE: 'Manage settings',
-};
+import { useAdmin } from './admin-shell';
 
 const SHORTCUTS = [
   {
@@ -50,6 +36,30 @@ const SHORTCUTS = [
     label: 'Stock',
     text: 'Low stock and returned units',
     permission: 'STOCK_MANAGE',
+  },
+  {
+    href: '/admin/reports',
+    label: 'Reports',
+    text: 'Sales, best sellers and stock-outs',
+    permission: 'REPORTS_LIMITED',
+  },
+  {
+    href: '/admin/staff',
+    label: 'Staff',
+    text: 'Accounts and permissions',
+    permission: 'STAFF_MANAGE',
+  },
+  {
+    href: '/admin/audit',
+    label: 'Audit log',
+    text: 'Who changed what, and when',
+    permission: 'STAFF_MANAGE',
+  },
+  {
+    href: '/admin/settings',
+    label: 'Settings',
+    text: 'Shop details, payments, notifications',
+    permission: 'SETTINGS_MANAGE',
   },
   {
     href: '/admin/settings/delivery',
@@ -93,7 +103,7 @@ export function AdminHome() {
         </h3>
         <ul className="grid gap-1 text-sm sm:grid-cols-2">
           {me.permissions.map((p) => (
-            <li key={p}>{PERMISSION_LABELS[p] ?? p}</li>
+            <li key={p}>{PERMISSION_TEXT[p as Permission] ?? p}</li>
           ))}
         </ul>
       </section>

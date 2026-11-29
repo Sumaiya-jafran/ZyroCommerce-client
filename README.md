@@ -4,7 +4,7 @@ The storefront and admin panel for ZyroCommerce, a jersey shop. Built with Next.
 
 Requirements are in [`docs/PRD.md`](docs/PRD.md), the source of truth. Assumptions, open questions and deviations are in [`docs/decisions.md`](docs/decisions.md).
 
-> Status: Milestone 7. Storefront, cart and COD checkout are built; the admin panel has orders (phone checks, bulk changes, invoices, manual orders, cash and refunds, courier booking and tracking ids), customers, products, photos, stock and delivery fees. Staff, settings, reports and the audit log arrive in Milestone 8.
+> Status: Milestone 8. Storefront, cart and COD checkout are built; the admin panel has orders (phone checks, bulk changes, invoices, manual orders, cash and refunds, courier booking and tracking ids), customers, products, photos, stock, reports with CSV, staff and permissions, settings, delivery fees and the audit log. Hardening comes in Milestone 9.
 
 ## Run locally
 
@@ -95,6 +95,10 @@ Signed-in admin pages live in `src/app/admin/(panel)`, wrapped by `AdminShell` (
 | `/admin/products`                           | Manage products      | Search, status filter, CSV download, new product                                                                 |
 | `/admin/products/[id]`                      | Manage products      | Details, publish/archive/duplicate, sizes, photos; stock changes and history with Manage stock                   |
 | `/admin/stock`                              | Manage stock         | Low-stock sizes and returned units to inspect                                                                    |
+| `/admin/reports`                            | Reports              | KPI cards, sales by day, best sellers, stock-outs, CSV downloads                                                 |
+| `/admin/staff`, `/admin/staff/[id]`         | Manage staff         | Invite staff, switch permissions, switch accounts off, activity                                                  |
+| `/admin/audit`                              | Manage staff         | Audit log with filters kept in the URL                                                                           |
+| `/admin/settings`                           | Manage settings      | Shop details, Cash on Delivery, notifications, order rules, courier mode                                         |
 | `/admin/settings/delivery`                  | Manage settings      | Delivery fees                                                                                                    |
 
 Form checks and taka-to-paisa conversion are in `src/lib/admin/forms.ts` (unit tested).

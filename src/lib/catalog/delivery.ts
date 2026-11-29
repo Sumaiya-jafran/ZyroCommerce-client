@@ -1,7 +1,9 @@
 import type { ShopInfo } from './types';
 
 /** Short delivery-fee lines for product pages, e.g. "Dhaka: ৳80" and "Rest of Bangladesh: ৳130". */
-export function summariseDelivery(info: ShopInfo): { label: string; fee: number }[] {
+export function summariseDelivery(
+  info: Pick<ShopInfo, 'rules'> & Partial<ShopInfo>,
+): { label: string; fee: number }[] {
   const lowestFee = new Map<string, number>();
   for (const rule of info.rules) {
     if (rule.minOrderValue !== 0) continue;

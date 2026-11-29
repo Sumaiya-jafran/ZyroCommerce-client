@@ -540,6 +540,78 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/admin/audit': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Audit entries, newest first, filtered by area (action prefix such as "order" or "variant.stock"), record, person and Bangladesh dates. */
+    get: {
+      parameters: {
+        query?: {
+          action?: string;
+          entity?: string;
+          entityId?: string;
+          actorId?: string;
+          from?: string;
+          to?: string;
+          page?: number;
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              items: {
+                /** Format: uuid */
+                id: string;
+                /** Format: date-time */
+                at: string;
+                /** @enum {string} */
+                actorType: 'CUSTOMER' | 'STAFF' | 'SYSTEM' | 'COURIER' | 'GATEWAY';
+                actorId: string | null;
+                actorName: string | null;
+                action: string;
+                entity: string;
+                entityId: string;
+                before: unknown;
+                after: unknown;
+              }[];
+              total: number;
+              page: number;
+              pageSize: number;
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/admin/auth/login': {
     parameters: {
       query?: never;
@@ -4619,6 +4691,445 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/admin/reports/kpis': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** KPI cards: orders, sales (full access only), open orders, low and sold-out sizes. */
+    get: {
+      parameters: {
+        query?: {
+          from?: string;
+          to?: string;
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              from: string;
+              to: string;
+              ordersPlaced: number;
+              ordersCancelled: number;
+              openOrders: number;
+              awaitingPhoneCheck: number;
+              lowStockSizes: number;
+              outOfStockSizes: number;
+              sales: number | null;
+              averageOrderValue: number | null;
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/reports/orders.csv': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Orders placed in the range as CSV. Phone and address only with full customer access. */
+    get: {
+      parameters: {
+        query?: {
+          from?: string;
+          to?: string;
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description CSV file */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'text/csv': string;
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/reports/sales': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Sales per day: orders, items, sales and delivery fees (cancelled and returned orders left out). */
+    get: {
+      parameters: {
+        query?: {
+          from?: string;
+          to?: string;
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              from: string;
+              to: string;
+              days: {
+                day: string;
+                orders: number;
+                units: number;
+                sales: number;
+                deliveryFees: number;
+                cancelled: number;
+              }[];
+              totals: {
+                orders: number;
+                units: number;
+                sales: number;
+                deliveryFees: number;
+                cancelled: number;
+              };
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/reports/sales.csv': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Sales per day as CSV (taka). */
+    get: {
+      parameters: {
+        query?: {
+          from?: string;
+          to?: string;
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description CSV file */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'text/csv': string;
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/reports/stock': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Stock-out report: sold-out and low sizes of products on sale, with items sold in the range. */
+    get: {
+      parameters: {
+        query?: {
+          from?: string;
+          to?: string;
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              from: string;
+              to: string;
+              items: {
+                /** Format: uuid */
+                variantId: string;
+                /** Format: uuid */
+                productId: string;
+                productName: string;
+                sku: string;
+                size: string;
+                colour: string;
+                stockQty: number;
+                lowStockThreshold: number;
+                soldInRange: number;
+              }[];
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/reports/stock.csv': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Stock-out report as CSV. */
+    get: {
+      parameters: {
+        query?: {
+          from?: string;
+          to?: string;
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description CSV file */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'text/csv': string;
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/reports/top-products': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** The 20 best-selling products by items sold. */
+    get: {
+      parameters: {
+        query?: {
+          from?: string;
+          to?: string;
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              from: string;
+              to: string;
+              items: {
+                productSlug: string;
+                productName: string;
+                units: number;
+                sales: number;
+                orders: number;
+              }[];
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/reports/top-products.csv': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Best sellers as CSV (taka). */
+    get: {
+      parameters: {
+        query?: {
+          from?: string;
+          to?: string;
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description CSV file */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'text/csv': string;
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/admin/settings/delivery': {
     parameters: {
       query?: never;
@@ -4724,6 +5235,135 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/admin/settings/general': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Shop profile, payment methods, notifications, order rules, uploads and the courier sandbox switch. */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              'shop.name': string;
+              'shop.contactPhone': string | null;
+              'shop.contactEmail': string | null;
+              'shop.address': string | null;
+              'shop.whatsappNumber': string | null;
+              'payments.codEnabled': boolean;
+              'notifications.customerOrderEmail': boolean;
+              'notifications.newOrderEmail': string | null;
+              'order.maxQtyPerVariant': number;
+              'order.maxItemsPerOrder': number;
+              'orders.autoCancelHours': number;
+              'orders.returnWindowDays': number;
+              'risk.highValueThreshold': number | null;
+              'uploads.maxImageBytes': number;
+              /** @enum {string} */
+              'courier.mode': 'sandbox' | 'live';
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Changes the given general settings. One audit entry lists every changed value. */
+    patch: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': {
+            'shop.name'?: string;
+            'shop.contactPhone'?: string | null;
+            'shop.contactEmail'?: string | null;
+            'shop.address'?: string | null;
+            'shop.whatsappNumber'?: string | null;
+            'payments.codEnabled'?: boolean;
+            'notifications.customerOrderEmail'?: boolean;
+            'notifications.newOrderEmail'?: string | null;
+            'order.maxQtyPerVariant'?: number;
+            'order.maxItemsPerOrder'?: number;
+            'orders.autoCancelHours'?: number;
+            'orders.returnWindowDays'?: number;
+            'risk.highValueThreshold'?: number | null;
+            'uploads.maxImageBytes'?: number;
+            /** @enum {string} */
+            'courier.mode'?: 'sandbox' | 'live';
+          };
+        };
+      };
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              'shop.name': string;
+              'shop.contactPhone': string | null;
+              'shop.contactEmail': string | null;
+              'shop.address': string | null;
+              'shop.whatsappNumber': string | null;
+              'payments.codEnabled': boolean;
+              'notifications.customerOrderEmail': boolean;
+              'notifications.newOrderEmail': string | null;
+              'order.maxQtyPerVariant': number;
+              'order.maxItemsPerOrder': number;
+              'orders.autoCancelHours': number;
+              'orders.returnWindowDays': number;
+              'risk.highValueThreshold': number | null;
+              'uploads.maxImageBytes': number;
+              /** @enum {string} */
+              'courier.mode': 'sandbox' | 'live';
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    trace?: never;
+  };
   '/admin/shipments/{id}/mock-event': {
     parameters: {
       query?: never;
@@ -4769,6 +5409,546 @@ export interface paths {
             'application/json': {
               /** @enum {string} */
               outcome: 'processed' | 'duplicate' | 'ignored';
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/staff': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Admin and staff accounts, with each preset’s starting permissions. */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              items: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                email: string;
+                /** @enum {string} */
+                role: 'ADMIN' | 'STAFF';
+                preset: ('ORDER_STAFF' | 'INVENTORY_STAFF') | null;
+                isActive: boolean;
+                passwordSet: boolean;
+                permissions: (
+                  | 'PRODUCTS_MANAGE'
+                  | 'STOCK_MANAGE'
+                  | 'ORDERS_VIEW'
+                  | 'ORDERS_UPDATE'
+                  | 'ORDERS_CREATE_MANUAL'
+                  | 'CUSTOMERS_VIEW_FULL'
+                  | 'CUSTOMERS_VIEW_LIMITED'
+                  | 'COURIERS_MANAGE'
+                  | 'REPORTS_FULL'
+                  | 'REPORTS_LIMITED'
+                  | 'REFUNDS_MANAGE'
+                  | 'STAFF_MANAGE'
+                  | 'SETTINGS_MANAGE'
+                )[];
+                lastSignInAt: string | null;
+                /** Format: date-time */
+                createdAt: string;
+              }[];
+              permissions: (
+                | 'PRODUCTS_MANAGE'
+                | 'STOCK_MANAGE'
+                | 'ORDERS_VIEW'
+                | 'ORDERS_UPDATE'
+                | 'ORDERS_CREATE_MANUAL'
+                | 'CUSTOMERS_VIEW_FULL'
+                | 'CUSTOMERS_VIEW_LIMITED'
+                | 'COURIERS_MANAGE'
+                | 'REPORTS_FULL'
+                | 'REPORTS_LIMITED'
+                | 'REFUNDS_MANAGE'
+                | 'STAFF_MANAGE'
+                | 'SETTINGS_MANAGE'
+              )[];
+              presets: {
+                /** @enum {string} */
+                preset: 'ORDER_STAFF' | 'INVENTORY_STAFF';
+                permissions: (
+                  | 'PRODUCTS_MANAGE'
+                  | 'STOCK_MANAGE'
+                  | 'ORDERS_VIEW'
+                  | 'ORDERS_UPDATE'
+                  | 'ORDERS_CREATE_MANUAL'
+                  | 'CUSTOMERS_VIEW_FULL'
+                  | 'CUSTOMERS_VIEW_LIMITED'
+                  | 'COURIERS_MANAGE'
+                  | 'REPORTS_FULL'
+                  | 'REPORTS_LIMITED'
+                  | 'REFUNDS_MANAGE'
+                  | 'STAFF_MANAGE'
+                  | 'SETTINGS_MANAGE'
+                )[];
+              }[];
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    put?: never;
+    /** Creates a staff account and emails a link to choose a password. Permissions default to the preset’s. Audited. */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': {
+            name: string;
+            email: string;
+            /** @enum {string} */
+            preset: 'ORDER_STAFF' | 'INVENTORY_STAFF';
+            permissions?: (
+              | 'PRODUCTS_MANAGE'
+              | 'STOCK_MANAGE'
+              | 'ORDERS_VIEW'
+              | 'ORDERS_UPDATE'
+              | 'ORDERS_CREATE_MANUAL'
+              | 'CUSTOMERS_VIEW_FULL'
+              | 'CUSTOMERS_VIEW_LIMITED'
+              | 'COURIERS_MANAGE'
+              | 'REPORTS_FULL'
+              | 'REPORTS_LIMITED'
+              | 'REFUNDS_MANAGE'
+              | 'STAFF_MANAGE'
+              | 'SETTINGS_MANAGE'
+            )[];
+          };
+        };
+      };
+      responses: {
+        /** @description Success */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              email: string;
+              /** @enum {string} */
+              role: 'ADMIN' | 'STAFF';
+              preset: ('ORDER_STAFF' | 'INVENTORY_STAFF') | null;
+              isActive: boolean;
+              passwordSet: boolean;
+              permissions: (
+                | 'PRODUCTS_MANAGE'
+                | 'STOCK_MANAGE'
+                | 'ORDERS_VIEW'
+                | 'ORDERS_UPDATE'
+                | 'ORDERS_CREATE_MANUAL'
+                | 'CUSTOMERS_VIEW_FULL'
+                | 'CUSTOMERS_VIEW_LIMITED'
+                | 'COURIERS_MANAGE'
+                | 'REPORTS_FULL'
+                | 'REPORTS_LIMITED'
+                | 'REFUNDS_MANAGE'
+                | 'STAFF_MANAGE'
+                | 'SETTINGS_MANAGE'
+              )[];
+              lastSignInAt: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/staff/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** One account. */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              email: string;
+              /** @enum {string} */
+              role: 'ADMIN' | 'STAFF';
+              preset: ('ORDER_STAFF' | 'INVENTORY_STAFF') | null;
+              isActive: boolean;
+              passwordSet: boolean;
+              permissions: (
+                | 'PRODUCTS_MANAGE'
+                | 'STOCK_MANAGE'
+                | 'ORDERS_VIEW'
+                | 'ORDERS_UPDATE'
+                | 'ORDERS_CREATE_MANUAL'
+                | 'CUSTOMERS_VIEW_FULL'
+                | 'CUSTOMERS_VIEW_LIMITED'
+                | 'COURIERS_MANAGE'
+                | 'REPORTS_FULL'
+                | 'REPORTS_LIMITED'
+                | 'REFUNDS_MANAGE'
+                | 'STAFF_MANAGE'
+                | 'SETTINGS_MANAGE'
+              )[];
+              lastSignInAt: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Renames a staff account, changes its preset, or sets its permissions (the full list). Applies on the next request. Audited. */
+    patch: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': {
+            name?: string;
+            /** @enum {string} */
+            preset?: 'ORDER_STAFF' | 'INVENTORY_STAFF';
+            permissions?: (
+              | 'PRODUCTS_MANAGE'
+              | 'STOCK_MANAGE'
+              | 'ORDERS_VIEW'
+              | 'ORDERS_UPDATE'
+              | 'ORDERS_CREATE_MANUAL'
+              | 'CUSTOMERS_VIEW_FULL'
+              | 'CUSTOMERS_VIEW_LIMITED'
+              | 'COURIERS_MANAGE'
+              | 'REPORTS_FULL'
+              | 'REPORTS_LIMITED'
+              | 'REFUNDS_MANAGE'
+              | 'STAFF_MANAGE'
+              | 'SETTINGS_MANAGE'
+            )[];
+          };
+        };
+      };
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              email: string;
+              /** @enum {string} */
+              role: 'ADMIN' | 'STAFF';
+              preset: ('ORDER_STAFF' | 'INVENTORY_STAFF') | null;
+              isActive: boolean;
+              passwordSet: boolean;
+              permissions: (
+                | 'PRODUCTS_MANAGE'
+                | 'STOCK_MANAGE'
+                | 'ORDERS_VIEW'
+                | 'ORDERS_UPDATE'
+                | 'ORDERS_CREATE_MANUAL'
+                | 'CUSTOMERS_VIEW_FULL'
+                | 'CUSTOMERS_VIEW_LIMITED'
+                | 'COURIERS_MANAGE'
+                | 'REPORTS_FULL'
+                | 'REPORTS_LIMITED'
+                | 'REFUNDS_MANAGE'
+                | 'STAFF_MANAGE'
+                | 'SETTINGS_MANAGE'
+              )[];
+              lastSignInAt: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    trace?: never;
+  };
+  '/admin/staff/{id}/active': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Switches an account off (signed out everywhere at once) or on. You cannot switch yourself off, and one admin must stay active. Audited. */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': {
+            active: boolean;
+          };
+        };
+      };
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              email: string;
+              /** @enum {string} */
+              role: 'ADMIN' | 'STAFF';
+              preset: ('ORDER_STAFF' | 'INVENTORY_STAFF') | null;
+              isActive: boolean;
+              passwordSet: boolean;
+              permissions: (
+                | 'PRODUCTS_MANAGE'
+                | 'STOCK_MANAGE'
+                | 'ORDERS_VIEW'
+                | 'ORDERS_UPDATE'
+                | 'ORDERS_CREATE_MANUAL'
+                | 'CUSTOMERS_VIEW_FULL'
+                | 'CUSTOMERS_VIEW_LIMITED'
+                | 'COURIERS_MANAGE'
+                | 'REPORTS_FULL'
+                | 'REPORTS_LIMITED'
+                | 'REFUNDS_MANAGE'
+                | 'STAFF_MANAGE'
+                | 'SETTINGS_MANAGE'
+              )[];
+              lastSignInAt: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/staff/{id}/activity': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Staff activity history (FR-18): what this person changed, newest first. */
+    get: {
+      parameters: {
+        query?: {
+          page?: number;
+        };
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              items: {
+                /** Format: uuid */
+                id: string;
+                action: string;
+                entity: string;
+                entityId: string;
+                /** Format: date-time */
+                createdAt: string;
+              }[];
+              total: number;
+              page: number;
+              pageSize: number;
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/staff/{id}/invite': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Emails a new link to choose a password; earlier links stop working. */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** @constant */
+              ok: true;
             };
           };
         };
@@ -6238,7 +7418,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** Public shop details: delivery fees, free-delivery threshold, WhatsApp number. */
+    /** Public shop details: delivery fees, free-delivery threshold, WhatsApp number, contact details and whether checkout is open. */
     get: {
       parameters: {
         query?: never;
@@ -6265,6 +7445,11 @@ export interface paths {
               }[];
               freeDeliveryThreshold: number | null;
               whatsappNumber: string | null;
+              shopName: string;
+              contactPhone: string | null;
+              contactEmail: string | null;
+              address: string | null;
+              checkoutOpen: boolean;
             };
           };
         };

@@ -35,7 +35,10 @@ const LINKS = [
   { href: '/admin/customers', label: 'Customers', permission: 'CUSTOMERS_VIEW_LIMITED' },
   { href: '/admin/products', label: 'Products', permission: 'PRODUCTS_MANAGE' },
   { href: '/admin/stock', label: 'Stock', permission: 'STOCK_MANAGE' },
-  { href: '/admin/settings/delivery', label: 'Delivery fees', permission: 'SETTINGS_MANAGE' },
+  { href: '/admin/reports', label: 'Reports', permission: 'REPORTS_LIMITED' },
+  { href: '/admin/staff', label: 'Staff', permission: 'STAFF_MANAGE' },
+  { href: '/admin/audit', label: 'Audit log', permission: 'STAFF_MANAGE' },
+  { href: '/admin/settings', label: 'Settings', permission: 'SETTINGS_MANAGE' },
 ] as const;
 
 /**
