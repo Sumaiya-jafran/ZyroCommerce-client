@@ -36,6 +36,7 @@ const LINKS = [
   { href: '/admin/products', label: 'Products', permission: 'PRODUCTS_MANAGE' },
   { href: '/admin/stock', label: 'Stock', permission: 'STOCK_MANAGE' },
   { href: '/admin/offers', label: 'Offers', permission: 'OFFERS_MANAGE' },
+  { href: '/admin/coupons', label: 'Coupons', permission: 'OFFERS_MANAGE' },
   { href: '/admin/reports', label: 'Reports', permission: 'REPORTS_LIMITED' },
   { href: '/admin/staff', label: 'Staff', permission: 'STAFF_MANAGE' },
   { href: '/admin/audit', label: 'Audit log', permission: 'STAFF_MANAGE' },

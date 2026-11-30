@@ -16,6 +16,9 @@ interface CartContextValue {
   add: (variantId: string, qty: number) => Promise<Result>;
   setQty: (variantId: string, qty: number) => Promise<Result>;
   remove: (variantId: string) => Promise<Result>;
+  /** Puts a coupon code on the cart (one per order). */
+  applyCoupon: (code: string) => Promise<Result>;
+  removeCoupon: () => Promise<Result>;
   reload: () => void;
 }
 
@@ -83,6 +86,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         ),
       remove: (variantId) =>
         apply(browserApi.DELETE('/cart/items/{variantId}', { params: { path: { variantId } } })),
+      applyCoupon: (code) => apply(browserApi.PUT('/cart/coupon', { body: { code } })),
+      removeCoupon: () => apply(browserApi.DELETE('/cart/coupon')),
       reload: () => {
         setVersion((v) => v + 1);
       },

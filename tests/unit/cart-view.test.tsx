@@ -6,12 +6,16 @@ import type { Cart } from '@/lib/cart/types';
 const state: { cart: Cart | null } = { cart: null };
 const setQty = vi.fn();
 const remove = vi.fn();
+const applyCoupon = vi.fn();
+const removeCoupon = vi.fn();
 vi.mock('@/lib/cart/use-cart', () => ({
   useCart: () => ({
     cart: state.cart,
     status: 'ready',
     setQty: (...a: unknown[]) => setQty(...a) as unknown,
     remove: (...a: unknown[]) => remove(...a) as unknown,
+    applyCoupon: (...a: unknown[]) => applyCoupon(...a) as unknown,
+    removeCoupon: () => removeCoupon() as unknown,
   }),
 }));
 
@@ -41,6 +45,7 @@ const cart = (overrides: Partial<Cart> = {}): Cart => ({
   subtotal: 300_000,
   discountTotal: 0,
   offers: [],
+  coupon: null,
   deliveryFee: null,
   total: null,
   freeDeliveryThreshold: null,
@@ -52,6 +57,8 @@ const cart = (overrides: Partial<Cart> = {}): Cart => ({
 beforeEach(() => {
   setQty.mockReset().mockResolvedValue({ ok: true });
   remove.mockReset().mockResolvedValue({ ok: true });
+  applyCoupon.mockReset().mockResolvedValue({ ok: true });
+  removeCoupon.mockReset().mockResolvedValue({ ok: true });
 });
 
 describe('CartView', () => {
@@ -98,5 +105,33 @@ describe('CartView', () => {
     render(<CartView />);
     fireEvent.change(screen.getByRole('combobox', { name: 'Qty' }), { target: { value: '5' } });
     expect(await screen.findByText('We do not have that many in stock')).toBeInTheDocument();
+  });
+
+  it('applies a discount code and shows why a code cannot be used', async () => {
+    applyCoupon.mockResolvedValueOnce({ ok: false, message: 'This code is not valid' });
+    state.cart = cart();
+    const { rerender } = render(<CartView />);
+    fireEvent.change(screen.getByLabelText('Discount code'), { target: { value: 'nope1' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('This code is not valid');
+    expect(applyCoupon).toHaveBeenCalledWith('nope1');
+
+    state.cart = cart({
+      canCheckout: false,
+      coupon: {
+        code: 'WINTER10',
+        discount: 0,
+        problem: 'MIN_ORDER',
+        message: 'Add ৳500 more to use this code',
+        shortBy: 50_000,
+      },
+    });
+    rerender(<CartView />);
+    expect(screen.getByText('Add ৳500 more to use this code')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Checkout' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Remove code' }));
+    await waitFor(() => {
+      expect(removeCoupon).toHaveBeenCalled();
+    });
   });
 });

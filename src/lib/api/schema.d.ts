@@ -344,6 +344,10 @@ export interface paths {
               subtotal: number;
               deliveryFee: number;
               discountTotal: number;
+              coupon: {
+                code: string;
+                discount: number;
+              } | null;
               total: number;
               shipment: {
                 carrier: string;
@@ -2638,6 +2642,373 @@ export interface paths {
     };
     trace?: never;
   };
+  '/admin/coupons': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Coupons, newest first, with how often each was used. */
+    get: {
+      parameters: {
+        query?: {
+          q?: string;
+          status?: 'ACTIVE' | 'DISABLED';
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              items: {
+                /** Format: uuid */
+                id: string;
+                code: string;
+                description: string | null;
+                /** @enum {string} */
+                type: 'PERCENT' | 'FIXED';
+                /** @enum {string} */
+                status: 'ACTIVE' | 'DISABLED';
+                /** @enum {string} */
+                state: 'DISABLED' | 'SCHEDULED' | 'ACTIVE' | 'EXPIRED' | 'USED_UP';
+                percentOff: number | null;
+                amountOff: number | null;
+                maxDiscount: number | null;
+                minOrder: number;
+                /** Format: date-time */
+                startsAt: string;
+                endsAt: string | null;
+                usageLimit: number | null;
+                perCustomerLimit: number | null;
+                usedCount: number;
+                discountGiven: number;
+                /** Format: date-time */
+                updatedAt: string;
+              }[];
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    put?: never;
+    /** Creates a coupon. Codes are stored in capitals and must be unique. */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': {
+            code: string;
+            description?: string | null;
+            /** @enum {string} */
+            type: 'PERCENT' | 'FIXED';
+            percentOff?: number | null;
+            amountOff?: number | null;
+            maxDiscount?: number | null;
+            minOrder: number;
+            /** Format: date-time */
+            startsAt: string;
+            endsAt?: string | null;
+            usageLimit?: number | null;
+            perCustomerLimit?: number | null;
+          };
+        };
+      };
+      responses: {
+        /** @description Success */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** Format: uuid */
+              id: string;
+              code: string;
+              description: string | null;
+              /** @enum {string} */
+              type: 'PERCENT' | 'FIXED';
+              /** @enum {string} */
+              status: 'ACTIVE' | 'DISABLED';
+              /** @enum {string} */
+              state: 'DISABLED' | 'SCHEDULED' | 'ACTIVE' | 'EXPIRED' | 'USED_UP';
+              percentOff: number | null;
+              amountOff: number | null;
+              maxDiscount: number | null;
+              minOrder: number;
+              /** Format: date-time */
+              startsAt: string;
+              endsAt: string | null;
+              usageLimit: number | null;
+              perCustomerLimit: number | null;
+              usedCount: number;
+              discountGiven: number;
+              /** Format: date-time */
+              updatedAt: string;
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/coupons/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** One coupon with its use so far. */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** Format: uuid */
+              id: string;
+              code: string;
+              description: string | null;
+              /** @enum {string} */
+              type: 'PERCENT' | 'FIXED';
+              /** @enum {string} */
+              status: 'ACTIVE' | 'DISABLED';
+              /** @enum {string} */
+              state: 'DISABLED' | 'SCHEDULED' | 'ACTIVE' | 'EXPIRED' | 'USED_UP';
+              percentOff: number | null;
+              amountOff: number | null;
+              maxDiscount: number | null;
+              minOrder: number;
+              /** Format: date-time */
+              startsAt: string;
+              endsAt: string | null;
+              usageLimit: number | null;
+              perCustomerLimit: number | null;
+              usedCount: number;
+              discountGiven: number;
+              /** Format: date-time */
+              updatedAt: string;
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    /** Replaces a coupon. A code already used on orders cannot be renamed. */
+    put: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': {
+            code: string;
+            description?: string | null;
+            /** @enum {string} */
+            type: 'PERCENT' | 'FIXED';
+            percentOff?: number | null;
+            amountOff?: number | null;
+            maxDiscount?: number | null;
+            minOrder: number;
+            /** Format: date-time */
+            startsAt: string;
+            endsAt?: string | null;
+            usageLimit?: number | null;
+            perCustomerLimit?: number | null;
+          };
+        };
+      };
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** Format: uuid */
+              id: string;
+              code: string;
+              description: string | null;
+              /** @enum {string} */
+              type: 'PERCENT' | 'FIXED';
+              /** @enum {string} */
+              status: 'ACTIVE' | 'DISABLED';
+              /** @enum {string} */
+              state: 'DISABLED' | 'SCHEDULED' | 'ACTIVE' | 'EXPIRED' | 'USED_UP';
+              percentOff: number | null;
+              amountOff: number | null;
+              maxDiscount: number | null;
+              minOrder: number;
+              /** Format: date-time */
+              startsAt: string;
+              endsAt: string | null;
+              usageLimit: number | null;
+              perCustomerLimit: number | null;
+              usedCount: number;
+              discountGiven: number;
+              /** Format: date-time */
+              updatedAt: string;
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/coupons/{id}/status': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Switches a coupon on (ACTIVE) or off (DISABLED). */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': {
+            /** @enum {string} */
+            status: 'ACTIVE' | 'DISABLED';
+          };
+        };
+      };
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** Format: uuid */
+              id: string;
+              code: string;
+              description: string | null;
+              /** @enum {string} */
+              type: 'PERCENT' | 'FIXED';
+              /** @enum {string} */
+              status: 'ACTIVE' | 'DISABLED';
+              /** @enum {string} */
+              state: 'DISABLED' | 'SCHEDULED' | 'ACTIVE' | 'EXPIRED' | 'USED_UP';
+              percentOff: number | null;
+              amountOff: number | null;
+              maxDiscount: number | null;
+              minOrder: number;
+              /** Format: date-time */
+              startsAt: string;
+              endsAt: string | null;
+              usageLimit: number | null;
+              perCustomerLimit: number | null;
+              usedCount: number;
+              discountGiven: number;
+              /** Format: date-time */
+              updatedAt: string;
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/admin/couriers': {
     parameters: {
       query?: never;
@@ -4255,6 +4626,10 @@ export interface paths {
               subtotal: number;
               deliveryFee: number;
               discountTotal: number;
+              coupon: {
+                code: string;
+                discount: number;
+              } | null;
               total: number;
               paidAmount: number;
               refundedAmount: number;
@@ -4424,6 +4799,10 @@ export interface paths {
               subtotal: number;
               deliveryFee: number;
               discountTotal: number;
+              coupon: {
+                code: string;
+                discount: number;
+              } | null;
               total: number;
               paidAmount: number;
               refundedAmount: number;
@@ -4601,6 +4980,10 @@ export interface paths {
               subtotal: number;
               deliveryFee: number;
               discountTotal: number;
+              coupon: {
+                code: string;
+                discount: number;
+              } | null;
               total: number;
               paidAmount: number;
               refundedAmount: number;
@@ -4777,6 +5160,10 @@ export interface paths {
               subtotal: number;
               deliveryFee: number;
               discountTotal: number;
+              coupon: {
+                code: string;
+                discount: number;
+              } | null;
               total: number;
               paidAmount: number;
               refundedAmount: number;
@@ -5078,6 +5465,10 @@ export interface paths {
               subtotal: number;
               deliveryFee: number;
               discountTotal: number;
+              coupon: {
+                code: string;
+                discount: number;
+              } | null;
               total: number;
               paidAmount: number;
               refundedAmount: number;
@@ -7170,6 +7561,22 @@ export interface paths {
                 title: string;
                 discount: number;
               }[];
+              coupon: {
+                code: string;
+                discount: number;
+                problem:
+                  | (
+                      | 'NOT_VALID'
+                      | 'NOT_STARTED'
+                      | 'EXPIRED'
+                      | 'USED_UP'
+                      | 'ALREADY_USED'
+                      | 'MIN_ORDER'
+                    )
+                  | null;
+                message: string | null;
+                shortBy: number | null;
+              } | null;
               deliveryFee: number | null;
               total: number | null;
               freeDeliveryThreshold: number | null;
@@ -7195,6 +7602,224 @@ export interface paths {
     put?: never;
     post?: never;
     delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/cart/coupon': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Puts a coupon code on the cart (one per order). Unknown or switched-off codes get the same answer. */
+    put: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': {
+            code: string;
+          };
+        };
+      };
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              lines: {
+                /** Format: uuid */
+                variantId: string;
+                productName: string;
+                productSlug: string;
+                size: string;
+                colour: string;
+                image: {
+                  url: string;
+                  altText: string;
+                } | null;
+                qty: number;
+                unitPrice: number;
+                originalUnitPrice: number;
+                discount: number;
+                lineTotal: number;
+                offer: {
+                  slug: string;
+                  title: string;
+                  /** @enum {string} */
+                  type: 'PERCENT_OFF' | 'BOGO' | 'BUNDLE';
+                  percentOff: number | null;
+                  buyQty: number | null;
+                  getQty: number | null;
+                  getPercentOff: number | null;
+                  bundleSize: number | null;
+                  bundlePrice: number | null;
+                  /** Format: date-time */
+                  endsAt: string;
+                } | null;
+                /** @enum {string} */
+                stockStatus: 'IN_STOCK' | 'LOW_STOCK' | 'OUT_OF_STOCK';
+                issue: ('UNAVAILABLE' | 'OUT_OF_STOCK' | 'NOT_ENOUGH_STOCK') | null;
+              }[];
+              itemCount: number;
+              subtotal: number;
+              discountTotal: number;
+              offers: {
+                /** Format: uuid */
+                offerId: string;
+                slug: string;
+                title: string;
+                discount: number;
+              }[];
+              coupon: {
+                code: string;
+                discount: number;
+                problem:
+                  | (
+                      | 'NOT_VALID'
+                      | 'NOT_STARTED'
+                      | 'EXPIRED'
+                      | 'USED_UP'
+                      | 'ALREADY_USED'
+                      | 'MIN_ORDER'
+                    )
+                  | null;
+                message: string | null;
+                shortBy: number | null;
+              } | null;
+              deliveryFee: number | null;
+              total: number | null;
+              freeDeliveryThreshold: number | null;
+              limits: {
+                maxQtyPerVariant: number;
+                maxItemsPerOrder: number;
+              };
+              canCheckout: boolean;
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    post?: never;
+    /** Takes the coupon code off the cart. */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              lines: {
+                /** Format: uuid */
+                variantId: string;
+                productName: string;
+                productSlug: string;
+                size: string;
+                colour: string;
+                image: {
+                  url: string;
+                  altText: string;
+                } | null;
+                qty: number;
+                unitPrice: number;
+                originalUnitPrice: number;
+                discount: number;
+                lineTotal: number;
+                offer: {
+                  slug: string;
+                  title: string;
+                  /** @enum {string} */
+                  type: 'PERCENT_OFF' | 'BOGO' | 'BUNDLE';
+                  percentOff: number | null;
+                  buyQty: number | null;
+                  getQty: number | null;
+                  getPercentOff: number | null;
+                  bundleSize: number | null;
+                  bundlePrice: number | null;
+                  /** Format: date-time */
+                  endsAt: string;
+                } | null;
+                /** @enum {string} */
+                stockStatus: 'IN_STOCK' | 'LOW_STOCK' | 'OUT_OF_STOCK';
+                issue: ('UNAVAILABLE' | 'OUT_OF_STOCK' | 'NOT_ENOUGH_STOCK') | null;
+              }[];
+              itemCount: number;
+              subtotal: number;
+              discountTotal: number;
+              offers: {
+                /** Format: uuid */
+                offerId: string;
+                slug: string;
+                title: string;
+                discount: number;
+              }[];
+              coupon: {
+                code: string;
+                discount: number;
+                problem:
+                  | (
+                      | 'NOT_VALID'
+                      | 'NOT_STARTED'
+                      | 'EXPIRED'
+                      | 'USED_UP'
+                      | 'ALREADY_USED'
+                      | 'MIN_ORDER'
+                    )
+                  | null;
+                message: string | null;
+                shortBy: number | null;
+              } | null;
+              deliveryFee: number | null;
+              total: number | null;
+              freeDeliveryThreshold: number | null;
+              limits: {
+                maxQtyPerVariant: number;
+                maxItemsPerOrder: number;
+              };
+              canCheckout: boolean;
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
     options?: never;
     head?: never;
     patch?: never;
@@ -7278,6 +7903,22 @@ export interface paths {
                 title: string;
                 discount: number;
               }[];
+              coupon: {
+                code: string;
+                discount: number;
+                problem:
+                  | (
+                      | 'NOT_VALID'
+                      | 'NOT_STARTED'
+                      | 'EXPIRED'
+                      | 'USED_UP'
+                      | 'ALREADY_USED'
+                      | 'MIN_ORDER'
+                    )
+                  | null;
+                message: string | null;
+                shortBy: number | null;
+              } | null;
               deliveryFee: number | null;
               total: number | null;
               freeDeliveryThreshold: number | null;
@@ -7383,6 +8024,22 @@ export interface paths {
                 title: string;
                 discount: number;
               }[];
+              coupon: {
+                code: string;
+                discount: number;
+                problem:
+                  | (
+                      | 'NOT_VALID'
+                      | 'NOT_STARTED'
+                      | 'EXPIRED'
+                      | 'USED_UP'
+                      | 'ALREADY_USED'
+                      | 'MIN_ORDER'
+                    )
+                  | null;
+                message: string | null;
+                shortBy: number | null;
+              } | null;
               deliveryFee: number | null;
               total: number | null;
               freeDeliveryThreshold: number | null;
@@ -7469,6 +8126,22 @@ export interface paths {
                 title: string;
                 discount: number;
               }[];
+              coupon: {
+                code: string;
+                discount: number;
+                problem:
+                  | (
+                      | 'NOT_VALID'
+                      | 'NOT_STARTED'
+                      | 'EXPIRED'
+                      | 'USED_UP'
+                      | 'ALREADY_USED'
+                      | 'MIN_ORDER'
+                    )
+                  | null;
+                message: string | null;
+                shortBy: number | null;
+              } | null;
               deliveryFee: number | null;
               total: number | null;
               freeDeliveryThreshold: number | null;
@@ -8408,6 +9081,10 @@ export interface paths {
               subtotal: number;
               deliveryFee: number;
               discountTotal: number;
+              coupon: {
+                code: string;
+                discount: number;
+              } | null;
               total: number;
               shipment: {
                 carrier: string;

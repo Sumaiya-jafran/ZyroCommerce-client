@@ -284,10 +284,18 @@ export function OrderAdmin({ orderId }: { orderId: string }) {
         <dl className="mt-3 grid grid-cols-[1fr_auto] gap-1 border-t pt-3 text-sm">
           <dt>Subtotal</dt>
           <dd className="text-right">{formatTaka(order.subtotal)}</dd>
-          {order.discountTotal > 0 ? (
+          {order.discountTotal - (order.coupon?.discount ?? 0) > 0 ? (
             <>
               <dt>Offer discount</dt>
-              <dd className="text-right">−{formatTaka(order.discountTotal)}</dd>
+              <dd className="text-right">
+                −{formatTaka(order.discountTotal - (order.coupon?.discount ?? 0))}
+              </dd>
+            </>
+          ) : null}
+          {order.coupon ? (
+            <>
+              <dt>Code {order.coupon.code}</dt>
+              <dd className="text-right">−{formatTaka(order.coupon.discount)}</dd>
             </>
           ) : null}
           <dt>Delivery</dt>

@@ -84,10 +84,16 @@ export function OrderDetails({ order }: { order: OrderView }) {
             <dt>Items</dt>
             <dd>{formatTaka(order.subtotal)}</dd>
           </div>
-          {order.discountTotal > 0 ? (
+          {order.discountTotal - (order.coupon?.discount ?? 0) > 0 ? (
             <div className="flex justify-between">
               <dt>Offer savings</dt>
-              <dd>−{formatTaka(order.discountTotal)}</dd>
+              <dd>−{formatTaka(order.discountTotal - (order.coupon?.discount ?? 0))}</dd>
+            </div>
+          ) : null}
+          {order.coupon ? (
+            <div className="flex justify-between">
+              <dt>Code {order.coupon.code}</dt>
+              <dd>−{formatTaka(order.coupon.discount)}</dd>
             </div>
           ) : null}
           <div className="flex justify-between">

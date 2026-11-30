@@ -16,6 +16,7 @@ import { useCart } from '@/lib/cart/use-cart';
 import { formatTaka } from '@/lib/money';
 
 import { LocationFields, type LocationChoice } from './address-fields';
+import { CouponBox } from './coupon-box';
 
 interface Fields {
   name: string;
@@ -98,7 +99,9 @@ export function CheckoutForm() {
   }, [session]);
 
   // Ask the API for the delivery fee and total whenever the district or cart changes.
-  const cartKey = cart ? cart.lines.map((l) => `${l.variantId}:${String(l.qty)}`).join(',') : '';
+  const cartKey = cart
+    ? `${cart.lines.map((l) => `${l.variantId}:${String(l.qty)}`).join(',')}|${cart.coupon?.code ?? ''}`
+    : '';
   useEffect(() => {
     if (location.districtId === '' || cartKey === '') return;
     let cancelled = false;
@@ -127,6 +130,15 @@ export function CheckoutForm() {
         <Button asChild>
           <Link href="/shop">Shop jerseys</Link>
         </Button>
+      </div>
+    );
+  }
+  if (!cart.canCheckout && cart.coupon?.problem) {
+    // Only the code is in the way: let the shopper fix or remove it here.
+    return (
+      <div className="flex max-w-md flex-col gap-4">
+        <FormMessage tone="error">Your discount code cannot be used on this order.</FormMessage>
+        <CouponBox />
       </div>
     );
   }
@@ -180,7 +192,12 @@ export function CheckoutForm() {
       }
       keyRef.current = null;
       const code = codeOf(apiError);
-      if (code === 'PRICE_CHANGED' || code === 'OUT_OF_STOCK' || code === 'ITEM_UNAVAILABLE') {
+      if (
+        code === 'PRICE_CHANGED' ||
+        code === 'OUT_OF_STOCK' ||
+        code === 'ITEM_UNAVAILABLE' ||
+        code?.startsWith('COUPON_')
+      ) {
         reloadCart();
         setQuote(null);
       }
@@ -362,6 +379,14 @@ export function CheckoutForm() {
               </dd>
             </div>
           ))}
+          {cart.coupon && cart.coupon.discount > 0 ? (
+            <div className="flex justify-between gap-3">
+              <dt>Code {cart.coupon.code}</dt>
+              <dd className="text-emerald-800 dark:text-emerald-300">
+                −{formatTaka(cart.coupon.discount)}
+              </dd>
+            </div>
+          ) : null}
           <div className="flex justify-between">
             <dt>Delivery</dt>
             <dd>{deliveryFee === null ? 'Choose your district' : formatTaka(deliveryFee)}</dd>
@@ -371,6 +396,7 @@ export function CheckoutForm() {
             <dd aria-live="polite">{total === null ? '–' : formatTaka(total)}</dd>
           </div>
         </dl>
+        <CouponBox className="border-t pt-3" />
         {error ? <FormMessage tone="error">{error}</FormMessage> : null}
         <Button type="submit" className="h-11" disabled={submitting || total === null}>
           {submitting ? 'Placing order…' : 'Place order'}

@@ -127,12 +127,22 @@ export function OrderInvoice({ orderId }: { orderId: string }) {
               </th>
               <td className="pt-2 text-right">{formatTaka(order.subtotal)}</td>
             </tr>
-            {order.discountTotal > 0 ? (
+            {order.discountTotal - (order.coupon?.discount ?? 0) > 0 ? (
               <tr>
                 <th scope="row" colSpan={3} className="text-right font-normal">
                   Offer discount
                 </th>
-                <td className="text-right">−{formatTaka(order.discountTotal)}</td>
+                <td className="text-right">
+                  −{formatTaka(order.discountTotal - (order.coupon?.discount ?? 0))}
+                </td>
+              </tr>
+            ) : null}
+            {order.coupon ? (
+              <tr>
+                <th scope="row" colSpan={3} className="text-right font-normal">
+                  Code {order.coupon.code}
+                </th>
+                <td className="text-right">−{formatTaka(order.coupon.discount)}</td>
               </tr>
             ) : null}
             <tr>

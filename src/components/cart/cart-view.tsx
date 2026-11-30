@@ -13,6 +13,8 @@ import { useCart } from '@/lib/cart/use-cart';
 import { formatTaka } from '@/lib/money';
 import { offerHowTo, offerLabel } from '@/lib/offers';
 
+import { CouponBox } from './coupon-box';
+
 export function CartView() {
   const { cart, status, setQty, remove } = useCart();
   const [error, setError] = useState<string | null>(null);
@@ -86,9 +88,10 @@ export function CartView() {
             </span>
           </div>
         ))}
+        <CouponBox className="border-t pt-3" />
         {cart.discountTotal > 0 ? (
           <div className="flex justify-between border-t pt-3 text-sm">
-            <span>After offers</span>
+            <span>After discounts</span>
             <span className="font-semibold">{formatTaka(cart.subtotal - cart.discountTotal)}</span>
           </div>
         ) : null}
