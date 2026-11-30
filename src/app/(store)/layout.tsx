@@ -1,3 +1,4 @@
+import type { Viewport } from 'next';
 import { Anton, Big_Shoulders, Manrope } from 'next/font/google';
 import { Suspense } from 'react';
 
@@ -26,6 +27,9 @@ const anton = Anton({
   variable: '--font-anton',
   display: 'swap',
 });
+
+/** Lets the phone tab bar pad itself clear of the home indicator (env(safe-area-inset-bottom)). */
+export const viewport: Viewport = { viewportFit: 'cover' };
 
 /** Storefront pages share the shop header, footer and cart; admin pages have their own layout. */
 export default function StoreLayout({ children }: LayoutProps<'/'>) {

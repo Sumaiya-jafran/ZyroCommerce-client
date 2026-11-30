@@ -3068,3 +3068,236 @@
   min-height: 0;
   max-height: none;
 }
+
+/* ---------- Bottom navigation (A-101) ---------- */
+/* Phone: app-style tab bar, always there. Larger screens: a dock that slides up after scrolling. */
+.tw .bn,
+.tw .bn-space {
+  display: none;
+}
+.tw .dock {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  z-index: 45;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  max-width: calc(100vw - 32px);
+  background: rgba(16, 17, 20, 0.92);
+  backdrop-filter: blur(14px);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  box-shadow: 0 18px 40px -14px rgba(16, 17, 20, 0.55);
+}
+.tw .dock-top {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 44px;
+  padding: 0 12px 0 5px;
+  border-radius: 999px;
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+}
+.tw .dock-top i {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--pitch);
+  color: var(--volt);
+  display: grid;
+  place-items: center;
+  font-family: var(--font-shoulders), Impact, sans-serif;
+  font-style: normal;
+  font-weight: 900;
+  font-size: 15px;
+}
+.tw .dock-top svg {
+  width: 18px;
+  height: 18px;
+  opacity: 0.7;
+  transition: transform 0.25s;
+}
+.tw .dock-top:hover svg {
+  transform: translateY(-2px);
+  opacity: 1;
+}
+.tw .dock-links {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding-inline: 6px;
+  border-inline: 1px solid rgba(255, 255, 255, 0.14);
+  min-width: 0;
+  overflow: hidden;
+}
+.tw .dock-l {
+  white-space: nowrap;
+  padding: 10px 14px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.82);
+  text-decoration: none;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.tw .dock-l:hover,
+.tw .dock-l[aria-current='page'] {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+.tw .dock-l.is-hot {
+  color: var(--hot);
+}
+.tw .dock-ib {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.tw .dock-ib:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+.tw .dock-cart {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 6px 0 16px;
+  border-radius: 999px;
+  background: var(--volt);
+  color: var(--ink);
+  font-weight: 800;
+  font-size: 14px;
+  text-decoration: none;
+}
+.tw .dock-cart svg {
+  width: 18px;
+  height: 18px;
+}
+.tw .dock-cart b {
+  min-width: 32px;
+  height: 32px;
+  padding-inline: 8px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--volt);
+  display: grid;
+  place-items: center;
+}
+.tw .dock :focus-visible {
+  outline: 2px solid var(--volt);
+  outline-offset: 2px;
+}
+/* Toasts sit above the dock. */
+.tw .toast-anchor {
+  bottom: 92px;
+}
+@media (max-width: 1100px) {
+  .tw .dock-l:nth-child(n + 5):not(.is-hot) {
+    display: none;
+  }
+}
+@media (max-width: 720px) {
+  .tw .dock {
+    display: none;
+  }
+  .tw .bn-space {
+    display: block;
+    height: calc(68px + env(safe-area-inset-bottom));
+    background: var(--ink);
+  }
+  .tw .bn {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 45;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(14px);
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -10px 30px -18px rgba(16, 17, 20, 0.35);
+  }
+  .tw .bn-tab {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-height: 56px;
+    border-radius: 16px;
+    color: var(--mute);
+    text-decoration: none;
+    font-size: 11px;
+    font-weight: 700;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tw .bn-tab.is-on {
+    color: var(--pitch);
+  }
+  .tw .bn-tab:active .bn-ic {
+    transform: scale(0.9);
+  }
+  .tw .bn-pill {
+    position: absolute;
+    inset: 4px 6px;
+    border-radius: 14px;
+    background: rgba(230, 244, 106, 0.55);
+    z-index: -1;
+  }
+  .tw .bn-ic {
+    position: relative;
+    display: grid;
+    place-items: center;
+    transition: transform 0.15s;
+  }
+  .tw .bn-ic svg {
+    width: 22px;
+    height: 22px;
+  }
+  .tw .bn-count {
+    position: absolute;
+    top: -6px;
+    right: -10px;
+    min-width: 18px;
+    height: 18px;
+    padding-inline: 4px;
+    border-radius: 999px;
+    background: var(--hot);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 800;
+    display: grid;
+    place-items: center;
+    border: 2px solid #fff;
+  }
+  .tw .bn-tab:focus-visible {
+    outline: 2px solid var(--pitch);
+    outline-offset: -2px;
+  }
+  /* Toasts and the slide-in menu stay clear of the tab bar. */
+  .tw .toast-anchor {
+    bottom: calc(80px + env(safe-area-inset-bottom));
+  }
+  .tw .mnav {
+    bottom: calc(68px + env(safe-area-inset-bottom));
+  }
+}

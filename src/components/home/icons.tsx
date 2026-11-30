@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 /** Small inline icons from the homepage design. Decorative: always aria-hidden. */
 export function ArrowIcon({ size = 18 }: { size?: number }) {
   return (
@@ -103,5 +105,64 @@ export function HangerIcon() {
         strokeLinejoin="round"
       />
     </svg>
+  );
+}
+
+function Glyph({ children }: { children: ReactNode }) {
+  return (
+    <svg
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {children}
+    </svg>
+  );
+}
+
+export function HomeIcon() {
+  return (
+    <Glyph>
+      <path d="M3.5 11 12 4l8.5 7M5.5 9.5V20h4.5v-5.5h4V20h4.5V9.5" />
+    </Glyph>
+  );
+}
+
+export function ShirtIcon() {
+  return (
+    <Glyph>
+      <path d="M8.5 3.5 3 6.5l2 4.5 2.5-1V20.5h9V10l2.5 1 2-4.5-5.5-3a3.5 3.5 0 0 1-7 0z" />
+    </Glyph>
+  );
+}
+
+export function TagIcon() {
+  return (
+    <Glyph>
+      <path d="M3.5 12.5V4h8.5l8.5 8.5-8.5 8.5z" />
+      <circle cx="8" cy="8.5" r="1.4" />
+    </Glyph>
+  );
+}
+
+export function BagIcon() {
+  return (
+    <Glyph>
+      <path d="M5 8h14l-1 12.5H6zM9 8V6.5a3 3 0 0 1 6 0V8" />
+    </Glyph>
+  );
+}
+
+export function ArrowUpIcon() {
+  return (
+    <Glyph>
+      <path d="M12 19V5M6 11l6-6 6 6" />
+    </Glyph>
   );
 }

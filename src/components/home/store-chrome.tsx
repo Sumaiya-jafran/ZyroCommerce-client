@@ -6,6 +6,7 @@ import { getFilters, getLiveOffers, getShopInfo } from '@/lib/catalog/data';
 import { whatsappHref } from '@/lib/catalog/delivery';
 import type { CatalogFilters, ShopInfo } from '@/lib/catalog/types';
 
+import { BottomNav } from './bottom-nav';
 import { StoreFooter } from './store-footer';
 import { StoreHeader, type HeaderData } from './store-header';
 
@@ -48,12 +49,25 @@ export async function StoreHeaderSection() {
 
 export async function StoreFooterSection() {
   const { info, filters } = await chromeData();
+  const shopName = info?.shopName ?? DEFAULT_NAME;
+  const categories = topCategories(filters);
+  // Live offers come ending soonest first; the bottom bar links the first one.
+  const [offer] = await getLiveOffers().catch(() => []);
   return (
-    <StoreFooter
-      shopName={info?.shopName ?? DEFAULT_NAME}
-      whatsapp={whatsappHref(info?.whatsappNumber ?? null, 'Hi, I have a question.')}
-      categories={topCategories(filters)}
-    />
+    <>
+      <StoreFooter
+        shopName={shopName}
+        whatsapp={whatsappHref(info?.whatsappNumber ?? null, 'Hi, I have a question.')}
+        categories={categories}
+      />
+      <BottomNav
+        data={{
+          shopName,
+          categories,
+          offer: offer ? { slug: offer.slug, title: offer.title } : null,
+        }}
+      />
+    </>
   );
 }
 
