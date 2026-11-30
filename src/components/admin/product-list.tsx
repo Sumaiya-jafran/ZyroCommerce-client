@@ -77,6 +77,9 @@ export function ProductList() {
             Download CSV
           </a>
         </Button>
+        <Button asChild variant="outline">
+          <Link href="/admin/products/import">Import CSV</Link>
+        </Button>
       </div>
       <form
         role="search"

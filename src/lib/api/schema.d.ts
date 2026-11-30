@@ -2254,6 +2254,82 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/admin/catalog/products/import': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Imports products and sizes from CSV (multipart field "file", same columns as the export, at most 2000 rows). apply=false only checks the file and lists the changes; apply=true writes every row or none. */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'multipart/form-data': {
+            /**
+             * @default false
+             * @enum {string}
+             */
+            apply?: 'true' | 'false';
+            /** Format: binary */
+            file: string;
+          };
+        };
+      };
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              applied: boolean;
+              rows: {
+                row: number;
+                slug: string;
+                sku: string;
+                product: ('CREATE' | 'UPDATE' | 'UNCHANGED') | null;
+                variant: ('CREATE' | 'UPDATE' | 'UNCHANGED') | null;
+                changes: string[];
+                errors: string[];
+              }[];
+              summary: {
+                productsCreated: number;
+                productsUpdated: number;
+                sizesCreated: number;
+                sizesUpdated: number;
+                unchanged: number;
+                rowsWithErrors: number;
+              };
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/admin/catalog/reference': {
     parameters: {
       query?: never;
