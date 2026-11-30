@@ -8,9 +8,7 @@ Requirements are in [`docs/PRD.md`](docs/PRD.md), the source of truth. Assumptio
 
 ## Run locally
 
-The one-command stack (database, API and this app) runs from the server repo: see its README. Check out both repositories side by side, then run `docker compose up --build` in `ZyroCommerce-server`.
-
-To work on this app alone with the API already running on port 4000:
+Start the API first: follow "Run locally" in the [server README](https://github.com/Sumaiya-jafran/ZyroCommerce-server#run-locally) (PostgreSQL on your machine, migrations, seed, `npm run dev` on port 4000). Then, in this repository:
 
 ```bash
 cp .env.example .env.local
@@ -23,7 +21,7 @@ npm run dev        # http://localhost:3000
 | Script                            | What it does                                                                            |
 | --------------------------------- | --------------------------------------------------------------------------------------- |
 | `npm run dev`                     | Development server                                                                      |
-| `npm run build` / `npm start`     | Production build (standalone output) and serve                                          |
+| `npm run build` / `npm start`     | Production build and serve                                                              |
 | `npm run lint`                    | ESLint (Next.js rules), zero warnings allowed                                           |
 | `npm run format` / `format:check` | Prettier with Tailwind class sorting                                                    |
 | `npm run typecheck`               | Generate route types, then `tsc --noEmit`                                               |
@@ -34,7 +32,7 @@ npm run dev        # http://localhost:3000
 
 ## End-to-end tests
 
-Playwright tests in `e2e/` drive a running stack (storefront, API and a database with the demo catalogue, e.g. `docker compose up` in the server repo) on a phone and a desktop screen. They place real orders, so never point them at the live shop.
+Playwright tests in `e2e/` drive a running stack (storefront and API running locally, with the demo catalogue loaded by `npm run db:seed -- --demo` in the server repo) on a phone and a desktop screen. They place real orders, so never point them at the live shop.
 
 ```bash
 E2E_BASE_URL=http://localhost:3000 \
@@ -49,7 +47,7 @@ Without the admin variables the admin tests are skipped. Checkout allows 10 orde
 | Variable                 | Where                     | Required                   | Purpose                                                                                                                                                                                                      |
 | ------------------------ | ------------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `NEXT_PUBLIC_API_URL`    | Browser, inlined at build | In production (https only) | Public API origin. Defaults to `http://localhost:4000` in development                                                                                                                                        |
-| `API_INTERNAL_URL`       | Server only               | No                         | API origin reachable from the Next.js server, e.g. `http://api:4000` in Docker                                                                                                                               |
+| `API_INTERNAL_URL`       | Server only               | No                         | API origin reachable from the Next.js server, e.g. a private network address on the same host                                                                                                                |
 | `NEXT_PUBLIC_SITE_URL`   | Inlined at build          | In production              | The storefront's public origin, for canonical links, `sitemap.xml` and product structured data. Defaults to `http://localhost:3000`                                                                          |
 | `NEXT_PUBLIC_MEDIA_URL`  | Inlined at build          | No                         | Where product photos are served from when not the API's `/media` folder (must match the API's `MEDIA_PUBLIC_URL`; for Cloudinary `https://res.cloudinary.com/<cloud>/image/upload`). Allowed in `next/image` |
 | `NEXT_PUBLIC_SENTRY_DSN` | Inlined at build          | No                         | Sentry error tracking (D-10); off when empty, and then none of the SDK is shipped. Its ingest host is added to the CSP                                                                                       |

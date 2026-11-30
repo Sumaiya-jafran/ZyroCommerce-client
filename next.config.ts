@@ -58,8 +58,6 @@ const nextConfig: NextConfig = {
     // Uploads are WebP already; the optimiser serves smaller sizes for phones.
     formats: ['image/avif', 'image/webp'],
   },
-  // Self-contained server bundle for the Docker image (see Dockerfile).
-  output: 'standalone',
   poweredByHeader: false,
   reactStrictMode: true,
   cacheComponents: true,

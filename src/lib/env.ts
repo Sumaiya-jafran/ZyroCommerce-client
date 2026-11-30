@@ -22,7 +22,7 @@ export function parsePublicEnv(source: {
     );
   }
   const url = new URL(result.data.NEXT_PUBLIC_API_URL);
-  // A production build may point at http://localhost (docker compose on one machine); any other host needs https.
+  // A production build may point at http://localhost (a local production build); any other host needs https.
   const local = url.hostname === 'localhost' || url.hostname === '127.0.0.1';
   if (source.NODE_ENV === 'production' && url.protocol !== 'https:' && !local) {
     throw new Error('NEXT_PUBLIC_API_URL must use https in production');

@@ -1,8 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
 /**
- * End-to-end tests against a running stack (storefront + API + database with the demo catalogue),
- * for example `docker compose up` in the server repo. They create real orders, so never point
+ * End-to-end tests against a running stack (storefront + API + database with the demo catalogue,
+ * loaded by `npm run db:seed -- --demo` in the server repo). They create real orders, so never point
  * E2E_BASE_URL at the live shop.
  */
 export default defineConfig({
