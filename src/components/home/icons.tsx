@@ -166,3 +166,21 @@ export function ArrowUpIcon() {
     </Glyph>
   );
 }
+
+/** Outline heart; filled when `filled` (saved to the wishlist). */
+export function HeartIcon({ size = 18, filled = false }: { size?: number; filled?: boolean }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill={filled ? 'currentColor' : 'none'}
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M12 20.3s-7.8-4.6-7.8-10.4A4.4 4.4 0 0 1 12 7.2a4.4 4.4 0 0 1 7.8 2.7c0 5.8-7.8 10.4-7.8 10.4Z" />
+    </svg>
+  );
+}

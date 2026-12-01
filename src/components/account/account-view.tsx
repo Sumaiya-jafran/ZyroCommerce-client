@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
@@ -11,6 +12,7 @@ import { describeDevice } from '@/lib/auth/device';
 import { AccountOrders, SavedAddresses } from './account-orders';
 import { GENERIC_ERROR } from '@/lib/auth/messages';
 import { useCustomerSession } from '@/lib/auth/use-customer-session';
+import { useWishlist } from '@/lib/wishlist/use-wishlist';
 
 interface Device {
   id: string;
@@ -91,6 +93,7 @@ export function AccountView() {
       </section>
 
       <AccountOrders />
+      <WishlistSummary />
       <SavedAddresses />
 
       <section aria-labelledby="devices-heading" className="flex flex-col gap-3">
@@ -134,5 +137,28 @@ export function AccountView() {
         Sign out
       </Button>
     </div>
+  );
+}
+
+/** Link to the wishlist page with how many jerseys are saved (R2-4). */
+function WishlistSummary() {
+  const { ids, status } = useWishlist();
+  const n = ids.length;
+  return (
+    <section aria-labelledby="wishlist-heading" className="flex flex-col gap-2">
+      <h2 id="wishlist-heading" className="text-lg font-semibold">
+        Wishlist
+      </h2>
+      <p className="text-muted-foreground text-sm">
+        {status !== 'ready'
+          ? 'Jerseys you save with the heart button.'
+          : n === 0
+            ? 'Nothing saved yet. Tap the heart on any jersey to keep it here.'
+            : `${n === 1 ? '1 saved jersey' : `${String(n)} saved jerseys`}. We show you when a sold-out size is back.`}
+      </p>
+      <Link href="/account/wishlist" className="self-start text-sm font-semibold underline">
+        Open your wishlist
+      </Link>
+    </section>
   );
 }

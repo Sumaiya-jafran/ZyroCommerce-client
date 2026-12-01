@@ -9,8 +9,9 @@ import { useCustomerSession } from '@/lib/auth/use-customer-session';
 import { logoMark } from '@/lib/brand';
 import { useCart } from '@/lib/cart/use-cart';
 import { formatTaka } from '@/lib/money';
+import { useWishlist } from '@/lib/wishlist/use-wishlist';
 
-import { SearchIcon, TruckIcon, UserIcon, WhatsAppIcon } from './icons';
+import { HeartIcon, SearchIcon, TruckIcon, UserIcon, WhatsAppIcon } from './icons';
 
 import { cn } from '@/lib/utils';
 
@@ -89,6 +90,7 @@ export function StoreHeader({ data }: { data: HeaderData }) {
             </Link>
           </div>
           <div className="tools">
+            <WishlistLink />
             <AccountLink />
             <CartBag />
             <button
@@ -166,7 +168,14 @@ export function StoreHeader({ data }: { data: HeaderData }) {
 
 function MobileAccountLinks() {
   const session = useCustomerSession();
-  if (session.status === 'signedIn') return <Link href="/account">Account</Link>;
+  if (session.status === 'signedIn') {
+    return (
+      <>
+        <Link href="/account">Account</Link>
+        <Link href="/account/wishlist">Wishlist</Link>
+      </>
+    );
+  }
   return (
     <>
       <Link href="/login">Log in</Link>
@@ -186,6 +195,28 @@ function AccountLink() {
     >
       <UserIcon />
       <span className="t">{signedIn ? 'Account' : 'Log in'}</span>
+    </Link>
+  );
+}
+
+/** Heart link to the wishlist with the number saved; signed-out shoppers log in first. */
+function WishlistLink() {
+  const session = useCustomerSession();
+  const { ids } = useWishlist();
+  const signedIn = session.status === 'signedIn';
+  const count = signedIn ? ids.length : 0;
+  return (
+    <Link
+      href={signedIn ? '/account/wishlist' : '/login?returnTo=/account/wishlist'}
+      className="acct wish"
+      aria-label={
+        count === 0
+          ? 'Wishlist'
+          : `Wishlist, ${count === 1 ? '1 saved jersey' : `${String(count)} saved jerseys`}`
+      }
+    >
+      <HeartIcon filled={count > 0} />
+      {count > 0 ? <b>{count > 99 ? '99+' : count}</b> : null}
     </Link>
   );
 }

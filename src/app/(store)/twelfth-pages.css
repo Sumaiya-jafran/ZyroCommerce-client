@@ -1892,3 +1892,107 @@
     font-size: 12px;
   }
 }
+
+/* ---------- Wishlist (R2-4) ---------- */
+.tw .pimg-box {
+  position: relative;
+}
+.tw .wl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1.5px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  transition:
+    border-color 0.2s,
+    color 0.2s,
+    background 0.2s;
+}
+.tw .wl-btn:hover {
+  border-color: var(--ink);
+}
+.tw .wl-btn:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+.tw .wl-btn.is-saved {
+  color: #d92d20;
+}
+.tw .wl-ic {
+  display: inline-flex;
+}
+.tw .wl-card {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 3;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  box-shadow: 0 2px 10px rgba(16, 17, 20, 0.12);
+}
+.tw .hang-side {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tw .hang-side .wl-card {
+  position: static;
+  box-shadow: none;
+  flex: none;
+}
+.tw .wl-inline {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  font-size: 14px;
+}
+.tw .wl-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  background: #d3f0dd;
+  color: #0b5a31;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 800;
+}
+.tw .wl-back i {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: currentColor;
+}
+.tw .wl-gone-img {
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  border-style: dashed;
+}
+.tw .wl-gone-img span {
+  font-weight: 800;
+  color: var(--mute);
+}
+.tw .acct.wish {
+  position: relative;
+  padding: 0 12px;
+}
+.tw .acct.wish b {
+  min-width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--hot);
+  color: var(--ink);
+  font-size: 11px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0 5px;
+}

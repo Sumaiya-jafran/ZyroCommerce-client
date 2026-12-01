@@ -4,6 +4,7 @@ import { Anton, Big_Shoulders, Manrope } from 'next/font/google';
 import { MotionProvider } from '@/components/home/motion-provider';
 import { ToastProvider } from '@/components/home/toast';
 import { CartProvider } from '@/lib/cart/use-cart';
+import { WishlistProvider } from '@/lib/wishlist/use-wishlist';
 
 import './twelfth.css';
 import './twelfth-pages.css';
@@ -27,22 +28,24 @@ const anton = Anton({
 export const viewport: Viewport = { viewportFit: 'cover' };
 
 /**
- * Storefront pages share the theme, fonts, cart and toasts; admin pages have their own layout.
+ * Storefront pages share the theme, fonts, cart, wishlist and toasts; admin pages have their own layout.
  * The header and footer come from the route groups: (main) has the full shop header and footer,
  * (checkout) a slim secure-checkout bar, and (auth) none (the design's log in and sign up pages).
  */
 export default function StoreLayout({ children }: LayoutProps<'/'>) {
   return (
     <CartProvider>
-      <MotionProvider>
-        <ToastProvider>
-          <div
-            className={`tw ${manrope.variable} ${shoulders.variable} ${anton.variable} flex min-h-full flex-1 flex-col`}
-          >
-            {children}
-          </div>
-        </ToastProvider>
-      </MotionProvider>
+      <WishlistProvider>
+        <MotionProvider>
+          <ToastProvider>
+            <div
+              className={`tw ${manrope.variable} ${shoulders.variable} ${anton.variable} flex min-h-full flex-1 flex-col`}
+            >
+              {children}
+            </div>
+          </ToastProvider>
+        </MotionProvider>
+      </WishlistProvider>
     </CartProvider>
   );
 }

@@ -550,6 +550,243 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/account/wishlist': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** The signed-in customer’s saved products, newest first, with stock and back-in-stock sizes. */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              items: {
+                /** Format: uuid */
+                productId: string;
+                slug: string;
+                name: string;
+                /** Format: date-time */
+                savedAt: string;
+                /** @enum {string} */
+                availability: 'IN_STOCK' | 'SOLD_OUT' | 'UNAVAILABLE';
+                backInStockSizes: string[];
+                product: {
+                  /** Format: uuid */
+                  id: string;
+                  slug: string;
+                  name: string;
+                  team: {
+                    name: string;
+                    slug: string;
+                  } | null;
+                  league: {
+                    name: string;
+                    slug: string;
+                  } | null;
+                  price: number;
+                  originalPrice: number;
+                  onSale: boolean;
+                  inStock: boolean;
+                  image: {
+                    url: string;
+                    altText: string;
+                    width: number;
+                    height: number;
+                  } | null;
+                  hoverImage: {
+                    url: string;
+                    altText: string;
+                    width: number;
+                    height: number;
+                  } | null;
+                  sizes: {
+                    size: string;
+                    variantId: string | null;
+                    /** @enum {string} */
+                    stock: 'IN_STOCK' | 'LOW_STOCK' | 'OUT_OF_STOCK';
+                  }[];
+                  offer: {
+                    slug: string;
+                    title: string;
+                    /** @enum {string} */
+                    type: 'PERCENT_OFF' | 'BOGO' | 'BUNDLE';
+                    percentOff: number | null;
+                    buyQty: number | null;
+                    getQty: number | null;
+                    getPercentOff: number | null;
+                    bundleSize: number | null;
+                    bundlePrice: number | null;
+                    /** Format: date-time */
+                    endsAt: string;
+                  } | null;
+                } | null;
+              }[];
+              max: number;
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/account/wishlist/{productId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Saves a published product (at most 100). Saving it again changes nothing. */
+    put: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          productId: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              productIds: string[];
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    post?: never;
+    /** Removes a product from the wishlist. Removing one that is not saved changes nothing. */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          productId: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              productIds: string[];
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/account/wishlist/ids': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Ids of the products the signed-in customer saved, to mark the heart buttons. */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              productIds: string[];
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/admin/audit': {
     parameters: {
       query?: never;

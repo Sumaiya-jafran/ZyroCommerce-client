@@ -13,6 +13,7 @@ import { JerseyImage } from './jersey-image';
 import { QuickAdd } from './quick-add';
 import { dropChild, riseChild } from './reveal';
 
+import { WishlistButton } from '@/components/wishlist/wishlist-button';
 import { cn } from '@/lib/utils';
 
 function Price({ p, showOff = false }: { p: ProductCard; showOff?: boolean }) {
@@ -89,7 +90,10 @@ export function HangingJersey({ p, whatsapp }: { p: ProductCard; whatsapp: strin
             <strong>{p.name}</strong>
             <small>{[p.team?.name, p.league?.name].filter(Boolean).join(' · ') || 'Jersey'}</small>
           </div>
-          <Price p={p} />
+          <div className="hang-side">
+            <Price p={p} />
+            <WishlistButton productId={p.id} productName={p.name} />
+          </div>
         </div>
         <StockLine p={p} />
         {oos ? (
@@ -110,37 +114,44 @@ export function BestSellerCard({
   p,
   rank,
   whatsapp,
+  badge,
 }: {
   p: ProductCard;
   /** Best-seller position; left out on offer pages. */
   rank?: number;
   whatsapp: string | null;
+  /** A note under the name, such as the wishlist's "Back in stock". */
+  badge?: React.ReactNode;
 }) {
   const oos = !p.inStock;
   const img = p.image?.url ?? fallbackImage(p.slug);
   return (
     <motion.article className={cn('pc', oos && 'oos')} variants={riseChild}>
-      <Link href={`/products/${p.slug}`} className="pimg" aria-label={p.name}>
-        {rank !== undefined ? (
-          <span className="rank" aria-label={`Rank ${String(rank)}`}>
-            #{rank}
+      <div className="pimg-box">
+        <Link href={`/products/${p.slug}`} className="pimg" aria-label={p.name}>
+          {rank !== undefined ? (
+            <span className="rank" aria-label={`Rank ${String(rank)}`}>
+              #{rank}
+            </span>
+          ) : null}
+          <span className="pimg-in">
+            <JerseyImage
+              src={img}
+              alt={p.image?.altText ?? p.name}
+              sizes="(max-width: 1100px) 50vw, 25vw"
+            />
           </span>
-        ) : null}
-        <span className="pimg-in">
-          <JerseyImage
-            src={img}
-            alt={p.image?.altText ?? p.name}
-            sizes="(max-width: 1100px) 50vw, 25vw"
-          />
-        </span>
-        {p.hoverImage ? (
-          <span className="pimg-in pimg-back" aria-hidden="true">
-            <JerseyImage src={p.hoverImage.url} alt="" sizes="(max-width: 1100px) 50vw, 25vw" />
-          </span>
-        ) : null}
-        {oos ? <span className="oos-tag">Sold out</span> : <OfferTag p={p} />}
-      </Link>
+          {p.hoverImage ? (
+            <span className="pimg-in pimg-back" aria-hidden="true">
+              <JerseyImage src={p.hoverImage.url} alt="" sizes="(max-width: 1100px) 50vw, 25vw" />
+            </span>
+          ) : null}
+          {oos ? <span className="oos-tag">Sold out</span> : <OfferTag p={p} />}
+        </Link>
+        <WishlistButton productId={p.id} productName={p.name} />
+      </div>
       <span className="pc-nm">{p.name}</span>
+      {badge}
       <div className="meta">
         <Price p={p} showOff />
         <StockLine p={p} short />

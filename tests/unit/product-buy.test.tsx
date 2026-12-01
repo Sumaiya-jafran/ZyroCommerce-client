@@ -11,6 +11,9 @@ vi.mock('@/lib/cart/use-cart', () => ({
 }));
 vi.mock('@/components/home/toast', () => ({ useToast: () => toast }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push }) }));
+vi.mock('@/lib/wishlist/use-wishlist', () => ({
+  useWishlist: () => ({ isSaved: () => false, toggle: vi.fn() }),
+}));
 
 const { ProductBuy, stockLine } = await import('@/components/catalog/product-buy');
 

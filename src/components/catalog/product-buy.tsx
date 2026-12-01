@@ -10,6 +10,7 @@ import { WhatsAppIcon } from '@/components/home/icons';
 import { useToast } from '@/components/home/toast';
 import { swatchFor } from '@/lib/catalog/colours';
 import { fallbackImage, STOCK_COLOUR } from '@/lib/catalog/home';
+import { WishlistButton } from '@/components/wishlist/wishlist-button';
 import type { ProductDetail } from '@/lib/catalog/types';
 import { printText, type PrintRequest } from '@/lib/cart/types';
 import { useCart } from '@/lib/cart/use-cart';
@@ -299,6 +300,8 @@ export function ProductBuy({
           </button>
         </>
       )}
+
+      <WishlistButton productId={product.id} productName={product.name} variant="inline" />
 
       {children}
 
