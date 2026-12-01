@@ -34,7 +34,7 @@ test('staff confirm, book the test courier and follow the parcel to delivery and
   await expect(page.getByText('Cash recorded. The order is paid.')).toBeVisible();
 
   await shopper.reload();
-  await expect(shopper.getByRole('heading', { name: 'Your parcel' })).toBeVisible();
+  await expect(shopper.getByRole('heading', { name: 'Order status' })).toBeVisible();
   await expect(shopper.getByText('Delivered').first()).toBeVisible();
 });
 

@@ -8252,7 +8252,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** Values for the shop filters: categories, leagues, teams, brands and sizes. */
+    /** Values for the shop filters: categories, leagues, teams, brands, sizes and colours. */
     get: {
       parameters: {
         query?: never;
@@ -8292,6 +8292,10 @@ export interface paths {
                 slug: string;
               }[];
               sizes: string[];
+              colours: {
+                name: string;
+                productCount: number;
+              }[];
             };
           };
         };
@@ -8331,6 +8335,7 @@ export interface paths {
           team?: string;
           brand?: string;
           sizes?: string;
+          colour?: string;
           minPrice?: number;
           maxPrice?: number;
           inStock?: 'true' | 'false';

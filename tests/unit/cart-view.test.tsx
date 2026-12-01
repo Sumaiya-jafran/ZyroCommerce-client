@@ -6,6 +6,7 @@ import type { Cart } from '@/lib/cart/types';
 const state: { cart: Cart | null } = { cart: null };
 const setQty = vi.fn();
 const remove = vi.fn();
+const add = vi.fn();
 const applyCoupon = vi.fn();
 const removeCoupon = vi.fn();
 vi.mock('@/lib/cart/use-cart', () => ({
@@ -14,9 +15,14 @@ vi.mock('@/lib/cart/use-cart', () => ({
     status: 'ready',
     setQty: (...a: unknown[]) => setQty(...a) as unknown,
     remove: (...a: unknown[]) => remove(...a) as unknown,
+    add: (...a: unknown[]) => add(...a) as unknown,
     applyCoupon: (...a: unknown[]) => applyCoupon(...a) as unknown,
     removeCoupon: () => removeCoupon() as unknown,
   }),
+}));
+
+vi.mock('@/lib/auth/use-customer-session', () => ({
+  useCustomerSession: () => ({ status: 'signedOut' }),
 }));
 
 const { CartView } = await import('@/components/cart/cart-view');
@@ -57,6 +63,7 @@ const cart = (overrides: Partial<Cart> = {}): Cart => ({
 beforeEach(() => {
   setQty.mockReset().mockResolvedValue({ ok: true });
   remove.mockReset().mockResolvedValue({ ok: true });
+  add.mockReset().mockResolvedValue({ ok: true });
   applyCoupon.mockReset().mockResolvedValue({ ok: true });
   removeCoupon.mockReset().mockResolvedValue({ ok: true });
 });
@@ -75,20 +82,38 @@ describe('CartView', () => {
       'href',
       '/products/demo-jersey',
     );
-    expect(screen.getByRole('link', { name: 'Checkout' })).toHaveAttribute('href', '/checkout');
+    expect(screen.getByRole('link', { name: 'Checkout as guest' })).toHaveAttribute(
+      'href',
+      '/checkout',
+    );
+    expect(screen.getByRole('link', { name: 'Log in for faster checkout' })).toHaveAttribute(
+      'href',
+      '/login?returnTo=%2Fcheckout',
+    );
     expect(screen.getAllByText('৳3,000').length).toBeGreaterThan(0);
+  });
+
+  it('estimates delivery from the cheapest fee', () => {
+    state.cart = cart();
+    render(<CartView minDeliveryFee={8_000} />);
+    expect(screen.getByText('From ৳80')).toBeInTheDocument();
+    expect(screen.getByText('৳3,080')).toBeInTheDocument();
   });
 
   it('changes quantity and removes lines', async () => {
     state.cart = cart();
     render(<CartView />);
-    fireEvent.change(screen.getByRole('combobox', { name: 'Qty' }), { target: { value: '3' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Increase' }));
     await waitFor(() => {
       expect(setQty).toHaveBeenCalledWith(line().variantId, 3);
     });
-    fireEvent.click(screen.getByRole('button', { name: /Remove/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove Demo jersey' }));
     await waitFor(() => {
       expect(remove).toHaveBeenCalledWith(line().variantId);
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    await waitFor(() => {
+      expect(add).toHaveBeenCalledWith(line().variantId, 2);
     });
   });
 
@@ -96,14 +121,14 @@ describe('CartView', () => {
     state.cart = cart({ lines: [line({ issue: 'NOT_ENOUGH_STOCK' })], canCheckout: false });
     render(<CartView />);
     expect(screen.getByText(/lower the quantity/)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Checkout' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Checkout as guest' })).toBeDisabled();
   });
 
   it('shows the API message when a change fails', async () => {
     setQty.mockResolvedValue({ ok: false, message: 'We do not have that many in stock' });
     state.cart = cart();
     render(<CartView />);
-    fireEvent.change(screen.getByRole('combobox', { name: 'Qty' }), { target: { value: '5' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Decrease' }));
     expect(await screen.findByText('We do not have that many in stock')).toBeInTheDocument();
   });
 
@@ -128,7 +153,7 @@ describe('CartView', () => {
     });
     rerender(<CartView />);
     expect(screen.getByText('Add ৳500 more to use this code')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Checkout' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Checkout as guest' })).toBeDisabled();
     fireEvent.click(screen.getByRole('button', { name: 'Remove code' }));
     await waitFor(() => {
       expect(removeCoupon).toHaveBeenCalled();

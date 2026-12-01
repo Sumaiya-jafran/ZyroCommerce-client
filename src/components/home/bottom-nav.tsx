@@ -19,7 +19,7 @@ import {
   TruckIcon,
   UserIcon,
 } from './icons';
-import { logoMark } from './store-header';
+import { logoMark } from '@/lib/brand';
 
 /** How far the page must scroll before the desktop bar slides up (about the hero's first fold). */
 export const SHOW_AFTER_PX = 420;

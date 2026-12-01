@@ -2,8 +2,6 @@
 
 import { useId, useState } from 'react';
 
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { useCart } from '@/lib/cart/use-cart';
 import { formatTaka } from '@/lib/money';
 import { cn } from '@/lib/utils';
@@ -38,50 +36,49 @@ export function CouponBox({ className }: { className?: string }) {
 
   if (coupon) {
     return (
-      <div className={cn('flex flex-col gap-1.5 text-sm', className)}>
-        <div className="flex items-center justify-between gap-3">
+      <div className={cn('coupon', className)}>
+        <div className="srow">
           <span>
-            Code <b className="font-mono tracking-wide">{coupon.code}</b>
+            Code <b className="coupon-code">{coupon.code}</b>
           </span>
           {coupon.problem === null ? (
-            <span className="font-medium text-emerald-800 dark:text-emerald-300">
-              −{formatTaka(coupon.discount)}
-            </span>
+            <strong className="save">−{formatTaka(coupon.discount)}</strong>
           ) : null}
         </div>
         {coupon.message ? (
-          <p role="status" className="text-amber-800 dark:text-amber-300">
+          <p role="status" className="coupon-msg">
             {coupon.message}
           </p>
         ) : null}
         <button
           type="button"
-          className="text-muted-foreground w-fit text-xs underline underline-offset-2"
+          className="linkbtn"
+          style={{ alignSelf: 'flex-start', minHeight: 0, padding: 0, fontSize: 13 }}
           disabled={busy}
           onClick={() => void run(removeCoupon)}
         >
           Remove code
         </button>
-        {error ? <p className="text-destructive text-xs">{error}</p> : null}
+        {error ? <p className="coupon-err">{error}</p> : null}
       </div>
     );
   }
 
   return (
-    <div className={cn('flex flex-col gap-1.5', className)}>
-      <label htmlFor={id} className="text-sm font-medium">
+    <div className={cn('coupon', className)}>
+      <label htmlFor={id} className="coupon-l">
         Discount code
       </label>
-      <div className="flex gap-2">
-        <Input
+      <div className="coupon-row">
+        <input
           id={id}
+          className="inp-s"
           value={code}
           maxLength={30}
           autoComplete="off"
           autoCapitalize="characters"
           spellCheck={false}
           placeholder="e.g. WINTER10"
-          className="uppercase"
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? `${id}-error` : undefined}
           onChange={(e) => {
@@ -96,17 +93,17 @@ export function CouponBox({ className }: { className?: string }) {
             }
           }}
         />
-        <Button
+        <button
           type="button"
-          variant="outline"
+          className="btn btn-o"
           disabled={busy || code.trim().length < 3}
           onClick={submit}
         >
           {busy ? 'Checking…' : 'Apply'}
-        </Button>
+        </button>
       </div>
       {error ? (
-        <p id={`${id}-error`} role="alert" className="text-destructive text-xs">
+        <p id={`${id}-error`} role="alert" className="coupon-err">
           {error}
         </p>
       ) : null}

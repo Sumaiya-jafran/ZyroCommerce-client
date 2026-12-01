@@ -3,7 +3,10 @@ import Link from 'next/link';
 
 import { POLICY_PAGES } from '@/lib/policies';
 
-/** Storefront footer from the homepage design. Links only go to pages that exist. */
+/**
+ * Storefront footer from the design (J-Main). Links only go to pages that exist; the design's
+ * "Sale" and "Size guide" links are left out until there is a sale filter or a size guide page.
+ */
 export function StoreFooter({
   shopName,
   whatsapp,
@@ -43,17 +46,12 @@ export function StoreFooter({
                 {p.short}
               </Link>
             ))}
-            {whatsapp ? (
-              <a href={whatsapp} target="_blank" rel="noopener noreferrer">
-                WhatsApp
-              </a>
-            ) : null}
           </nav>
           <nav className="fc" aria-label="Account">
             <span className="lab">Account</span>
             <Link href="/login">Log in</Link>
+            <Link href="/signup">Create account</Link>
             <Link href="/account">Order history</Link>
-            <Link href="/cart">Cart</Link>
           </nav>
           <nav className="fc" aria-label="Legal">
             <span className="lab">Legal</span>
@@ -62,6 +60,11 @@ export function StoreFooter({
                 {p.short}
               </Link>
             ))}
+            {whatsapp ? (
+              <a href={whatsapp} target="_blank" rel="noopener noreferrer">
+                WhatsApp
+              </a>
+            ) : null}
           </nav>
         </div>
         <div

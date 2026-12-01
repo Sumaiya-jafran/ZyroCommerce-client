@@ -52,6 +52,8 @@ export function parseShopParams(params: Params): ProductQuery & { sort: SortValu
   const brand = slug(params.brand);
   if (brand) query.brand = brand;
   if (sizes && sizes.length > 0) query.sizes = sizes.join(',');
+  const colour = first(params.colour)?.trim();
+  if (colour && /^[\p{L}\p{N} '/-]{1,40}$/u.test(colour)) query.colour = colour;
   const minPrice = taka(params.minPrice);
   if (minPrice !== undefined) query.minPrice = minPrice;
   const maxPrice = taka(params.maxPrice);

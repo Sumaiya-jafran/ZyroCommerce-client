@@ -1,22 +1,23 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 
-import { FormMessage } from '@/components/auth/form-message';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { FreeDeliveryBar } from '@/components/catalog/product-buy';
+import { skipOptimiser } from '@/components/catalog/product-image';
 import { browserApi } from '@/lib/api/browser';
 import { apiMessage, codeOf, GENERIC_ERROR } from '@/lib/auth/messages';
 import { useCustomerSession } from '@/lib/auth/use-customer-session';
+import { fallbackImage } from '@/lib/catalog/home';
 import type { Cart, Locations, SavedAddress } from '@/lib/cart/types';
 import { useCart } from '@/lib/cart/use-cart';
 import { formatTaka } from '@/lib/money';
 
 import { LocationFields, type LocationChoice } from './address-fields';
 import { CouponBox } from './coupon-box';
+import { rememberOrderLink } from './order-link';
 
 interface Fields {
   name: string;
@@ -27,6 +28,8 @@ interface Fields {
   saveAddress: boolean;
 }
 
+type FieldErrors = Partial<Record<'name' | 'phone' | 'email' | 'area' | 'addressLine', true>>;
+
 const EMPTY_LOCATION: LocationChoice = { divisionId: '', districtId: '', upazilaId: '' };
 
 /** Quick client-side check so shoppers see mistakes early. The server checks everything again. */
@@ -34,6 +37,24 @@ export function phoneLooksValid(phone: string): boolean {
   return /^(?:\+?880|0)?1[3-9]\d{8}$/.test(phone.replace(/[\s\-().]/g, ''));
 }
 
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** Which fields need fixing before the order can be sent. */
+export function checkoutErrors(fields: Fields, location: LocationChoice): FieldErrors {
+  const errors: FieldErrors = {};
+  if (fields.name.trim().length < 2) errors.name = true;
+  if (!phoneLooksValid(fields.phone)) errors.phone = true;
+  if (fields.email.trim() !== '' && !EMAIL.test(fields.email.trim())) errors.email = true;
+  if (location.upazilaId === '') errors.area = true;
+  if (fields.addressLine.trim().length < 5) errors.addressLine = true;
+  return errors;
+}
+
+/**
+ * Guest Cash on Delivery checkout (design J-Checkout): contact, delivery address (division,
+ * district, upazila or thana) and payment. The total comes from the API for the chosen district,
+ * and the API checks prices, stock and the delivery fee again when the order is placed.
+ */
 export function CheckoutForm() {
   const router = useRouter();
   const session = useCustomerSession();
@@ -51,11 +72,13 @@ export function CheckoutForm() {
   const [location, setLocation] = useState<LocationChoice>(EMPTY_LOCATION);
   const [quote, setQuote] = useState<Cart | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [shown, setShown] = useState<FieldErrors>({});
   const [submitting, setSubmitting] = useState(false);
   // One key per checkout attempt; kept across retries of the same submit (network errors) so the
   // API returns the first order instead of creating a second one.
   const keyRef = useRef<string | null>(null);
   const prefilled = useRef(false);
+  const errorRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -120,53 +143,100 @@ export function CheckoutForm() {
     setFields((f) => ({ ...f, ...change }));
   };
 
-  if (cartStatus === 'error') return <FormMessage tone="error">{GENERIC_ERROR}</FormMessage>;
-  if (!cart || !locations)
-    return <p className="text-muted-foreground text-sm">Loading checkout…</p>;
+  const heading = (
+    <div className="pg-h" style={{ padding: 0 }}>
+      <div>
+        <h1 className="disp" id="co-h">
+          Checkout
+        </h1>
+        <p>
+          {session.status === 'signedIn' ? (
+            'Cash on Delivery: you pay when the parcel arrives.'
+          ) : (
+            <>
+              No account needed.{' '}
+              <Link href="/login?returnTo=%2Fcheckout" style={{ fontWeight: 800 }}>
+                Log in
+              </Link>{' '}
+              to use saved addresses.
+            </>
+          )}
+        </p>
+      </div>
+    </div>
+  );
+
+  if (cartStatus === 'error') return <Blocked heading={heading}>{GENERIC_ERROR}</Blocked>;
+  if (!cart || !locations) {
+    return (
+      <Blocked heading={heading} tone="info">
+        Loading checkout…
+      </Blocked>
+    );
+  }
   if (cart.lines.length === 0) {
     return (
-      <div className="flex flex-col items-start gap-4">
-        <p className="text-muted-foreground">Your cart is empty.</p>
-        <Button asChild>
-          <Link href="/shop">Shop jerseys</Link>
-        </Button>
+      <div className="co-form">
+        {heading}
+        <div className="empty">
+          <span className="big" aria-hidden="true">
+            0
+          </span>
+          <h2 className="disp" style={{ margin: 0, fontSize: 40 }}>
+            Your cart is empty.
+          </h2>
+          <Link href="/shop" className="btn">
+            Shop jerseys
+          </Link>
+        </div>
       </div>
     );
   }
   if (!cart.canCheckout && cart.coupon?.problem) {
     // Only the code is in the way: let the shopper fix or remove it here.
     return (
-      <div className="flex max-w-md flex-col gap-4">
-        <FormMessage tone="error">Your discount code cannot be used on this order.</FormMessage>
-        <CouponBox />
+      <div className="co-form" style={{ maxWidth: 560 }}>
+        {heading}
+        <div className="notice warn" role="alert">
+          <div>Your discount code cannot be used on this order.</div>
+        </div>
+        <div className="card co-sec">
+          <CouponBox />
+        </div>
       </div>
     );
   }
   if (!cart.canCheckout) {
     return (
-      <FormMessage tone="error">
+      <Blocked heading={heading}>
         Some items in your cart need attention.{' '}
-        <Link href="/cart" className="underline">
+        <Link href="/cart" style={{ fontWeight: 800 }}>
           Review your cart
         </Link>
         .
-      </FormMessage>
+      </Blocked>
     );
   }
 
   const current = quote && location.districtId !== '' ? quote : null;
   const deliveryFee = current?.deliveryFee ?? null;
   const total = current?.total ?? null;
+  const afterDiscounts = cart.subtotal - cart.discountTotal;
+  const districtName =
+    locations.districts.find((d) => String(d.id) === location.districtId)?.name ?? null;
+  const errorCount = Object.keys(shown).length;
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    if (!phoneLooksValid(fields.phone)) {
-      setError('Enter a Bangladeshi mobile number, for example 01712-345678.');
+    const found = checkoutErrors(fields, location);
+    setShown(found);
+    if (Object.keys(found).length > 0) {
+      requestAnimationFrame(() => errorRef.current?.focus());
       return;
     }
-    if (location.upazilaId === '' || total === null) {
-      setError('Choose your division, district and upazila or thana.');
+    if (total === null) {
+      setError('Getting the delivery fee for your district. Please try again in a moment.');
       return;
     }
     keyRef.current ??= crypto.randomUUID();
@@ -175,19 +245,20 @@ export function CheckoutForm() {
       const { data, error: apiError } = await browserApi.POST('/checkout', {
         body: {
           idempotencyKey: keyRef.current,
-          name: fields.name,
+          name: fields.name.trim(),
           phone: fields.phone,
-          email: fields.email,
+          email: fields.email.trim(),
           upazilaId: Number(location.upazilaId),
-          addressLine: fields.addressLine,
-          deliveryInstructions: fields.deliveryInstructions,
+          addressLine: fields.addressLine.trim(),
+          deliveryInstructions: fields.deliveryInstructions.trim(),
           expectedTotal: total,
           ...(session.status === 'signedIn' ? { saveAddress: fields.saveAddress } : {}),
         },
       });
       if (data) {
+        rememberOrderLink(data.lookupToken);
         reloadCart();
-        router.push(`/orders/track?placed=1#t=${encodeURIComponent(data.lookupToken)}`);
+        router.push(`/orders/confirmed#t=${encodeURIComponent(data.lookupToken)}`);
         return;
       }
       keyRef.current = null;
@@ -210,225 +281,301 @@ export function CheckoutForm() {
     }
   }
 
+  const invalid = (key: keyof FieldErrors) => (shown[key] ? true : undefined);
+
   return (
-    <form
-      onSubmit={(e) => void submit(e)}
-      className="grid gap-8 md:grid-cols-[1fr_20rem]"
-      noValidate
-    >
-      <div className="flex flex-col gap-6">
-        {saved.length > 1 ? (
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="saved-address">Saved addresses</Label>
-            <select
-              id="saved-address"
-              className="border-input h-11 rounded-md border bg-transparent px-2 text-base sm:text-sm"
-              defaultValue=""
-              onChange={(e) => {
-                const a = saved.find((s) => s.id === e.target.value);
-                if (!a) return;
-                update({
-                  name: a.recipientName,
-                  phone: a.phone,
-                  addressLine: a.line,
-                  deliveryInstructions: a.deliveryInstructions ?? '',
-                });
-                setLocation({
-                  divisionId: String(a.divisionId),
-                  districtId: String(a.districtId),
-                  upazilaId: String(a.upazilaId),
-                });
-              }}
-            >
-              <option value="">Choose a saved address…</option>
-              {saved.map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.label ?? a.recipientName}: {a.line}, {a.upazila}
-                </option>
-              ))}
-            </select>
+    <div className="cog">
+      <form className="co-form" onSubmit={(e) => void submit(e)} noValidate aria-labelledby="co-h">
+        {heading}
+        {errorCount > 0 ? (
+          <div className="notice warn" role="alert" tabIndex={-1} ref={errorRef}>
+            <div>
+              <strong>
+                Please fix {errorCount} field{errorCount === 1 ? '' : 's'}
+              </strong>{' '}
+              highlighted below.
+            </div>
           </div>
         ) : null}
 
-        <fieldset className="flex flex-col gap-4">
-          <legend className="mb-2 font-medium">Your details</legend>
-          <Field id="name" label="Full name">
-            <Input
-              id="name"
-              autoComplete="name"
-              required
-              minLength={2}
-              maxLength={100}
-              value={fields.name}
-              onChange={(e) => {
-                update({ name: e.target.value });
-              }}
-            />
-          </Field>
-          <Field
-            id="phone"
-            label="Mobile number"
-            hint="The courier calls this number. Example: 01712-345678"
-          >
-            <Input
-              id="phone"
-              aria-describedby="phone-hint"
-              type="tel"
-              inputMode="tel"
-              autoComplete="tel"
-              required
-              maxLength={20}
-              value={fields.phone}
-              onChange={(e) => {
-                update({ phone: e.target.value });
-              }}
-            />
-          </Field>
-          <Field
-            id="email"
-            label="Email (optional)"
-            hint="For your order confirmation and tracking link."
-          >
-            <Input
-              id="email"
-              aria-describedby="email-hint"
+        <section className="card co-sec" aria-labelledby="c1">
+          <h2 className="disp" id="c1">
+            <b>1</b>Contact
+          </h2>
+          {saved.length > 1 ? (
+            <label className="fld2">
+              Saved addresses
+              <select
+                defaultValue=""
+                onChange={(e) => {
+                  const a = saved.find((s) => s.id === e.target.value);
+                  if (!a) return;
+                  update({
+                    name: a.recipientName,
+                    phone: a.phone,
+                    addressLine: a.line,
+                    deliveryInstructions: a.deliveryInstructions ?? '',
+                  });
+                  setLocation({
+                    divisionId: String(a.divisionId),
+                    districtId: String(a.districtId),
+                    upazilaId: String(a.upazilaId),
+                  });
+                }}
+              >
+                <option value="">Choose a saved address…</option>
+                {saved.map((a) => (
+                  <option key={a.id} value={a.id}>
+                    {a.label ?? a.recipientName}: {a.line}, {a.upazila}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
+          <div className="grid2">
+            <label className="fld2">
+              Full name
+              <input
+                type="text"
+                autoComplete="name"
+                maxLength={100}
+                value={fields.name}
+                aria-invalid={invalid('name')}
+                onChange={(e) => {
+                  update({ name: e.target.value });
+                }}
+              />
+              {shown.name ? <span className="em">Enter your name.</span> : null}
+            </label>
+            <label className="fld2">
+              Mobile number
+              <input
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                placeholder="01XXXXXXXXX"
+                maxLength={20}
+                value={fields.phone}
+                aria-invalid={invalid('phone')}
+                onChange={(e) => {
+                  update({ phone: e.target.value });
+                }}
+              />
+              {shown.phone ? (
+                <span className="em">Enter an 11-digit mobile number starting 01.</span>
+              ) : null}
+              <span className="hint">We call this number to confirm your order.</span>
+            </label>
+          </div>
+          <label className="fld2">
+            <span>
+              Email <span className="opt">(optional, for your confirmation and tracking link)</span>
+            </span>
+            <input
               type="email"
               autoComplete="email"
               maxLength={254}
               value={fields.email}
+              aria-invalid={invalid('email')}
               onChange={(e) => {
                 update({ email: e.target.value });
               }}
             />
-          </Field>
-        </fieldset>
+            {shown.email ? <span className="em">That email doesn’t look right.</span> : null}
+          </label>
+        </section>
 
-        <fieldset className="flex flex-col gap-4">
-          <legend className="mb-2 font-medium">Delivery address</legend>
+        <section className="card co-sec" aria-labelledby="c2">
+          <h2 className="disp" id="c2">
+            <b>2</b>Delivery address
+          </h2>
           <LocationFields
             locations={locations}
             value={location}
+            look="store"
+            invalid={Boolean(shown.area)}
             onChange={(value) => {
               keyRef.current = null;
               setLocation(value);
             }}
           />
-          <Field id="address-line" label="House, road and area">
-            <textarea
-              id="address-line"
-              required
-              minLength={5}
-              maxLength={300}
-              rows={3}
+          {shown.area ? (
+            <span className="em" style={{ color: '#B3261E', fontWeight: 700, fontSize: 13 }}>
+              Choose your division, district and upazila or thana.
+            </span>
+          ) : null}
+          <label className="fld2">
+            House, road and area
+            <input
+              type="text"
               autoComplete="street-address"
-              className="border-input rounded-md border bg-transparent px-3 py-2 text-base sm:text-sm"
+              placeholder="House, road, area"
+              maxLength={300}
               value={fields.addressLine}
+              aria-invalid={invalid('addressLine')}
               onChange={(e) => {
                 update({ addressLine: e.target.value });
               }}
             />
-          </Field>
-          <Field id="instructions" label="Delivery instructions (optional)">
-            <Input
-              id="instructions"
+            {shown.addressLine ? (
+              <span className="em">Enter a full address so the courier can find you.</span>
+            ) : null}
+          </label>
+          <label className="fld2">
+            <span>
+              Delivery instructions <span className="opt">(optional)</span>
+            </span>
+            <textarea
+              placeholder="e.g. Call before arriving, gate on the left"
               maxLength={300}
               value={fields.deliveryInstructions}
               onChange={(e) => {
                 update({ deliveryInstructions: e.target.value });
               }}
             />
-          </Field>
+          </label>
           {session.status === 'signedIn' ? (
-            <label className="flex items-center gap-2 text-sm">
+            <label className="chk2">
               <input
                 type="checkbox"
-                className="size-4"
                 checked={fields.saveAddress}
                 onChange={(e) => {
                   update({ saveAddress: e.target.checked });
                 }}
               />
-              Save this address to my account
+              <span>Save this address to my account</span>
             </label>
           ) : null}
-        </fieldset>
-      </div>
+        </section>
 
-      <aside aria-label="Order summary" className="flex h-fit flex-col gap-3 rounded-lg border p-4">
-        <h2 className="font-medium">Order summary</h2>
-        <ul className="flex flex-col gap-2 text-sm">
-          {cart.lines.map((line) => (
-            <li key={line.variantId} className="flex justify-between gap-2">
-              <span>
-                {line.qty} × {line.productName} ({line.size})
-              </span>
-              <span>{formatTaka(line.lineTotal)}</span>
-            </li>
-          ))}
-        </ul>
-        <dl className="flex flex-col gap-1 border-t pt-3 text-sm">
-          <div className="flex justify-between">
-            <dt>Items</dt>
-            <dd>{formatTaka(cart.subtotal)}</dd>
-          </div>
-          {cart.offers.map((offer) => (
-            <div key={offer.offerId} className="flex justify-between gap-3">
-              <dt>{offer.title}</dt>
-              <dd className="text-emerald-800 dark:text-emerald-300">
-                −{formatTaka(offer.discount)}
-              </dd>
+        <section className="card co-sec" aria-labelledby="c3">
+          <h2 className="disp" id="c3">
+            <b>3</b>Payment
+          </h2>
+          <div className="pay" role="radiogroup" aria-label="Payment method">
+            <div className="payo is-on" role="radio" aria-checked="true" tabIndex={0}>
+              <span className="rd" aria-hidden="true" />
+              <div>
+                <strong>Cash on Delivery</strong>
+                <small>
+                  Pay {total === null ? 'the total' : formatTaka(total)} to the courier when your
+                  parcel arrives.
+                </small>
+              </div>
             </div>
-          ))}
-          {cart.coupon && cart.coupon.discount > 0 ? (
-            <div className="flex justify-between gap-3">
-              <dt>Code {cart.coupon.code}</dt>
-              <dd className="text-emerald-800 dark:text-emerald-300">
-                −{formatTaka(cart.coupon.discount)}
-              </dd>
+            <div className="payo off" role="radio" aria-checked="false" aria-disabled="true">
+              <span className="rd" aria-hidden="true" />
+              <div>
+                <strong>Card &amp; mobile wallet</strong>
+                <small>Coming in a later release.</small>
+              </div>
             </div>
-          ) : null}
-          <div className="flex justify-between">
-            <dt>Delivery</dt>
-            <dd>{deliveryFee === null ? 'Choose your district' : formatTaka(deliveryFee)}</dd>
           </div>
-          <div className="flex justify-between text-base font-semibold">
-            <dt>Total to pay on delivery</dt>
-            <dd aria-live="polite">{total === null ? '–' : formatTaka(total)}</dd>
+        </section>
+
+        {error ? (
+          <div className="notice warn" role="alert">
+            <div>{error}</div>
           </div>
-        </dl>
-        <CouponBox className="border-t pt-3" />
-        {error ? <FormMessage tone="error">{error}</FormMessage> : null}
-        <Button type="submit" className="h-11" disabled={submitting || total === null}>
-          {submitting ? 'Placing order…' : 'Place order'}
-        </Button>
-        <p className="text-muted-foreground text-xs">
-          We may call to confirm your order before it ships.
+        ) : null}
+        <button
+          type="submit"
+          className="btn"
+          style={{ justifyContent: 'center', height: 60, fontSize: 17 }}
+          disabled={submitting}
+        >
+          {submitting ? <span className="spin" aria-hidden="true" /> : null}
+          {submitting
+            ? 'Placing order…'
+            : `Place order${total === null ? '' : ` · ${formatTaka(total)}`}`}
+        </button>
+        <p className="small" style={{ margin: 0 }}>
+          By placing your order you agree to our <Link href="/policies/terms">terms</Link> and{' '}
+          <Link href="/policies/privacy">privacy policy</Link>. Prices and stock are checked again
+          on our server before the order is created.
         </p>
+      </form>
+
+      <aside className="card sum" aria-label="Order summary">
+        <h2 className="disp">Your order</h2>
+        {cart.lines.map((line) => {
+          const image = line.image?.url ?? fallbackImage(line.productSlug);
+          return (
+            <div key={line.variantId} className="oi">
+              <Image
+                src={image}
+                alt=""
+                width={1000}
+                height={1120}
+                sizes="64px"
+                unoptimized={skipOptimiser(image)}
+              />
+              <span>
+                <strong>{line.productName}</strong>
+                <small>
+                  Size {line.size} · Qty {line.qty}
+                </small>
+              </span>
+              <strong>{formatTaka(line.lineTotal)}</strong>
+            </div>
+          );
+        })}
+        <div className="srow" style={{ borderTop: '1px solid rgba(16,17,20,.12)', paddingTop: 14 }}>
+          <span>Subtotal</span>
+          <strong>{formatTaka(cart.subtotal)}</strong>
+        </div>
+        {cart.offers.map((offer) => (
+          <div key={offer.offerId} className="srow">
+            <span>{offer.title}</span>
+            <strong className="save">−{formatTaka(offer.discount)}</strong>
+          </div>
+        ))}
+        {cart.coupon && cart.coupon.discount > 0 ? (
+          <div className="srow">
+            <span>Code {cart.coupon.code}</span>
+            <strong className="save">−{formatTaka(cart.coupon.discount)}</strong>
+          </div>
+        ) : null}
+        <div className="srow">
+          <span>Delivery{districtName ? ` to ${districtName}` : ''}</span>
+          <strong>
+            {deliveryFee === null
+              ? 'Choose your district'
+              : deliveryFee === 0
+                ? 'Free'
+                : formatTaka(deliveryFee)}
+          </strong>
+        </div>
+        <FreeDeliveryBar subtotal={afterDiscounts} threshold={cart.freeDeliveryThreshold} />
+        <div className="srow tot">
+          <span>Total to pay on delivery</span>
+          <strong aria-live="polite">{total === null ? '–' : formatTaka(total)}</strong>
+        </div>
+        <CouponBox />
+        <div className="cod">
+          <span aria-hidden="true">✓</span>Delivery fee is calculated on the server from your
+          district and order value.
+        </div>
       </aside>
-    </form>
+    </div>
   );
 }
 
-function Field({
-  id,
-  label,
-  hint,
+function Blocked({
+  heading,
+  tone = 'warn',
   children,
 }: {
-  id: string;
-  label: string;
-  hint?: string;
+  heading: React.ReactNode;
+  tone?: 'warn' | 'info';
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-1.5">
-      <Label htmlFor={id}>{label}</Label>
-      {children}
-      {hint ? (
-        <p id={`${id}-hint`} className="text-muted-foreground text-xs">
-          {hint}
-        </p>
-      ) : null}
+    <div className="co-form" style={{ maxWidth: 720 }}>
+      {heading}
+      <div className={`notice ${tone}`} role={tone === 'warn' ? 'alert' : 'status'}>
+        <div>{children}</div>
+      </div>
     </div>
   );
 }

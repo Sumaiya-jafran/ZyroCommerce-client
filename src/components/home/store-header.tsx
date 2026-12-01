@@ -2,10 +2,11 @@
 
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 
 import { useCustomerSession } from '@/lib/auth/use-customer-session';
+import { logoMark } from '@/lib/brand';
 import { useCart } from '@/lib/cart/use-cart';
 import { formatTaka } from '@/lib/money';
 
@@ -48,34 +49,32 @@ function tickerItems(data: HeaderData): { text: string; strong: boolean }[] {
   ];
 }
 
-/** Two letters for the round logo mark: the capitals of the shop name ("ZyroCommerce" -> "ZC"). */
-export function logoMark(name: string): string {
-  const caps = name.match(/\p{Lu}/gu) ?? [];
-  return (caps.length >= 2 ? caps.slice(0, 2).join('') : name.slice(0, 2)).toUpperCase();
-}
-
 export function StoreHeader({ data }: { data: HeaderData }) {
   const items = tickerItems(data);
   const [menu, setMenu] = useState(false);
   const reduce = useReducedMotion();
+  // The scrolling announcement strip belongs to the homepage; inner pages start with the header.
+  const onHome = usePathname() === '/';
 
   return (
     <>
-      <div className="tick" aria-label="Store announcements">
-        <div className="tick-track">
-          {[0, 1].map((copy) => (
-            <span key={copy} aria-hidden={copy === 1 ? true : undefined}>
-              {items.map((item) =>
-                item.strong ? (
-                  <b key={item.text}>{item.text}</b>
-                ) : (
-                  <span key={item.text}>{item.text}</span>
-                ),
-              )}
-            </span>
-          ))}
+      {onHome ? (
+        <div className="tick" aria-label="Store announcements">
+          <div className="tick-track">
+            {[0, 1].map((copy) => (
+              <span key={copy} aria-hidden={copy === 1 ? true : undefined}>
+                {items.map((item) =>
+                  item.strong ? (
+                    <b key={item.text}>{item.text}</b>
+                  ) : (
+                    <span key={item.text}>{item.text}</span>
+                  ),
+                )}
+              </span>
+            ))}
+          </div>
         </div>
-      </div>
+      ) : null}
       <header className="hdr">
         <div className="wrap">
           <Link href="/" className="logo" aria-label={`${data.shopName}, home`}>
@@ -156,11 +155,22 @@ export function StoreHeader({ data }: { data: HeaderData }) {
                 </Link>
               ))}
               <Link href="/orders/track">Track order</Link>
-              <Link href="/account">Account</Link>
+              <MobileAccountLinks />
             </motion.nav>
           ) : null}
         </AnimatePresence>
       </header>
+    </>
+  );
+}
+
+function MobileAccountLinks() {
+  const session = useCustomerSession();
+  if (session.status === 'signedIn') return <Link href="/account">Account</Link>;
+  return (
+    <>
+      <Link href="/login">Log in</Link>
+      <Link href="/signup">Create account</Link>
     </>
   );
 }

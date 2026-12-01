@@ -17,13 +17,17 @@ export function testPhone(): string {
 /** Adds the first size in stock to the cart. */
 export async function addFirstSizeToCart(page: Page): Promise<void> {
   await page.goto(`/products/${DEMO_PRODUCT}`);
+  // Size buttons stay visible when sold out (labelled "…, sold out"); pick the first one in stock.
   await page
-    .locator('input[type=radio]:not([disabled]):visible')
+    .getByRole('radiogroup', { name: 'Size' })
+    .locator('[role=radio]:not([aria-label$="sold out"])')
     .first()
-    .locator('xpath=..')
     .click();
-  await page.getByRole('button', { name: 'Add to cart' }).click();
-  await expect(page.getByText(/^Added /)).toBeVisible();
+  await page
+    .locator('.buyrow')
+    .getByRole('button', { name: /^Add to cart/ })
+    .click();
+  await expect(page.getByRole('dialog', { name: 'Added to cart' })).toBeVisible();
 }
 
 /** Places a Cash on Delivery order as a guest and returns its order number. */
@@ -42,9 +46,9 @@ export async function placeGuestOrder(
   await page.getByLabel('Upazila or thana').selectOption('10005');
   await page.getByLabel('House, road and area').fill('House 1, Road 2, Gulshan');
   await expect(page.locator('aside')).not.toContainText('Choose your district');
-  await page.getByRole('button', { name: 'Place order' }).click();
-  await page.waitForURL(/\/orders\/track\?placed=1/);
-  const orderNumber = (await page.locator('p.text-xl').first().textContent())?.trim() ?? '';
+  await page.getByRole('button', { name: /^Place order/ }).click();
+  await page.waitForURL(/\/orders\/confirmed/);
+  const orderNumber = (await page.locator('.onum strong').textContent())?.trim() ?? '';
   expect(orderNumber).toMatch(/^ZC-[0-9A-Z]{8}$/);
   return orderNumber;
 }
