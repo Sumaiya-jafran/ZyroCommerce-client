@@ -6,16 +6,18 @@ import { browserApi } from '@/lib/api/browser';
 import { useCustomerSession } from '@/lib/auth/use-customer-session';
 import { apiMessage, GENERIC_ERROR } from '@/lib/auth/messages';
 
-import type { Cart } from './types';
+import type { Cart, PrintRequest } from './types';
 
 type Result = { ok: true } | { ok: false; message: string };
 
 interface CartContextValue {
   cart: Cart | null;
   status: 'loading' | 'ready' | 'error';
-  add: (variantId: string, qty: number) => Promise<Result>;
-  setQty: (variantId: string, qty: number) => Promise<Result>;
-  remove: (variantId: string) => Promise<Result>;
+  /** Adds a size, optionally with a name and number to print (R2-3). */
+  add: (variantId: string, qty: number, print?: PrintRequest | null) => Promise<Result>;
+  /** Changes one cart line (a size, plain or with one print). */
+  setQty: (lineId: string, qty: number) => Promise<Result>;
+  remove: (lineId: string) => Promise<Result>;
   /** Puts a coupon code on the cart (one per order). */
   applyCoupon: (code: string) => Promise<Result>;
   removeCoupon: () => Promise<Result>;
@@ -76,16 +78,21 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     () => ({
       cart,
       status,
-      add: (variantId, qty) => apply(browserApi.POST('/cart/items', { body: { variantId, qty } })),
-      setQty: (variantId, qty) =>
+      add: (variantId, qty, print) =>
         apply(
-          browserApi.PUT('/cart/items/{variantId}', {
-            params: { path: { variantId } },
+          browserApi.POST('/cart/items', {
+            body: { variantId, qty, ...(print ? { print } : {}) },
+          }),
+        ),
+      setQty: (lineId, qty) =>
+        apply(
+          browserApi.PUT('/cart/lines/{lineId}', {
+            params: { path: { lineId } },
             body: { qty },
           }),
         ),
-      remove: (variantId) =>
-        apply(browserApi.DELETE('/cart/items/{variantId}', { params: { path: { variantId } } })),
+      remove: (lineId) =>
+        apply(browserApi.DELETE('/cart/lines/{lineId}', { params: { path: { lineId } } })),
       applyCoupon: (code) => apply(browserApi.PUT('/cart/coupon', { body: { code } })),
       removeCoupon: () => apply(browserApi.DELETE('/cart/coupon')),
       reload: () => {

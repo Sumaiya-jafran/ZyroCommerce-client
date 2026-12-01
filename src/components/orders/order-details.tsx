@@ -57,8 +57,8 @@ export function OrderDetails({ order }: { order: OrderView }) {
           Items
         </h2>
         <ul className="divide-y border-y text-sm">
-          {order.items.map((item) => (
-            <li key={item.sku} className="flex justify-between gap-3 py-3">
+          {order.items.map((item, index) => (
+            <li key={`${item.sku}-${String(index)}`} className="flex justify-between gap-3 py-3">
               <span>
                 {item.qty} ×{' '}
                 <Link href={`/products/${item.productSlug}`} className="hover:underline">
@@ -67,6 +67,12 @@ export function OrderDetails({ order }: { order: OrderView }) {
                 <span className="text-muted-foreground">
                   ({item.size}, {item.colour})
                 </span>
+                {item.printText ? (
+                  <span className="text-muted-foreground block text-xs">
+                    Printed: <strong className="font-semibold">{item.printText}</strong>
+                    {item.printFee > 0 ? ` (printing ${formatTaka(item.printFee)})` : ''}
+                  </span>
+                ) : null}
               </span>
               <span className="flex shrink-0 flex-col items-end">
                 {formatTaka(item.lineTotal)}

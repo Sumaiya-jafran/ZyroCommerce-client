@@ -4,7 +4,9 @@ import {
   addLine,
   buildManualOrderBody,
   buildRefundBody,
+  manualItem,
   setLineQty,
+  setLinePrint,
   type ManualOrderForm,
   type VariantHit,
 } from '@/lib/admin/orders';
@@ -17,6 +19,7 @@ const hit = (over: Partial<VariantHit> = {}): VariantHit => ({
   colour: 'Blue',
   price: 150_000,
   stockQty: 2,
+  printing: null,
   ...over,
 });
 
@@ -43,8 +46,32 @@ describe('manual order lines', () => {
 
   it('sets quantities and removes a line at zero', () => {
     const lines = addLine([], hit({ stockQty: 5 }));
-    expect(setLineQty(lines, hit().variantId, 9)[0]?.qty).toBe(5);
-    expect(setLineQty(lines, hit().variantId, 0)).toEqual([]);
+    const id = lines[0]?.id ?? '';
+    expect(setLineQty(lines, id, 9)[0]?.qty).toBe(5);
+    expect(setLineQty(lines, id, 0)).toEqual([]);
+  });
+
+  it('keeps a printed line apart from the plain line of the same size (R2-3)', () => {
+    const printable = hit({
+      stockQty: 5,
+      printing: { price: 30_000, nameMaxLength: 12, numberMax: 99 },
+    });
+    let lines = addLine([], printable);
+    lines = setLinePrint(lines, lines[0]?.id ?? '', { printName: 'Kane', printNumber: '9' });
+    lines = addLine(lines, printable);
+    expect(lines).toHaveLength(2);
+    expect(lines.map(manualItem)).toEqual([
+      { variantId: printable.variantId, qty: 1, print: { name: 'Kane', number: 9 } },
+      { variantId: printable.variantId, qty: 1 },
+    ]);
+    expect(
+      buildManualOrderBody(
+        form,
+        setLinePrint(lines, lines[0]?.id ?? '', { printNumber: '123' }),
+        1,
+        'k',
+      ),
+    ).toHaveProperty('error');
   });
 });
 

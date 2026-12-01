@@ -146,12 +146,6 @@ async function ProductView({ params }: { params: PageProps<'/products/[slug]'>['
                 Ask about this jersey on WhatsApp
               </a>
             ) : null}
-            <div className="notice info">
-              <span className="rbadge" style={{ fontSize: 11, padding: '4px 10px', flex: 'none' }}>
-                RELEASE 2
-              </span>
-              <div>Name &amp; number printing is coming soon.</div>
-            </div>
             <ProductDetails
               items={[
                 { title: 'Description', body: product.description },

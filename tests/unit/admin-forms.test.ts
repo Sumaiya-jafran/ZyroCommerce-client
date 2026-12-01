@@ -59,6 +59,24 @@ describe('buildProductBody', () => {
     expect(buildProductBody({ ...product, categoryId: '' })).toHaveProperty('error');
     expect(buildProductBody({ ...product, originalPrice: '0' })).toHaveProperty('error');
   });
+
+  it('sends the printing settings and checks their limits (R2-3)', () => {
+    const on = { ...product, printEnabled: true, printPrice: '300', printNameMax: '10' };
+    expect(buildProductBody(on)).toEqual({
+      body: expect.objectContaining({
+        printEnabled: true,
+        printPrice: 30_000,
+        printNameMax: 10,
+        printNumberMax: 99,
+      }) as unknown,
+    });
+    expect(buildProductBody({ ...on, printPrice: '' })).toHaveProperty('error');
+    expect(buildProductBody({ ...on, printNameMax: '21' })).toHaveProperty('error');
+    expect(buildProductBody({ ...on, printNumberMax: '100' })).toHaveProperty('error');
+    expect(buildProductBody(product)).toEqual({
+      body: expect.objectContaining({ printEnabled: false, printPrice: 0 }) as unknown,
+    });
+  });
 });
 
 describe('sizes', () => {

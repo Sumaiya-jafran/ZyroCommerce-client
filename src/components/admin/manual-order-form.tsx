@@ -11,7 +11,9 @@ import { browserApi } from '@/lib/api/browser';
 import {
   addLine,
   buildManualOrderBody,
+  manualItem,
   setLineQty,
+  setLinePrint,
   type ManualLine,
   type ManualOrderForm as Form,
   type VariantHit,
@@ -68,14 +70,12 @@ export function ManualOrderForm() {
   }, [allowed]);
 
   const upazilaId = place.upazilaId;
-  const lineKey = lines.map((l) => `${l.variantId}:${String(l.qty)}`).join(',');
+  // Re-quote whenever the items (or their prints) change; the server prices everything.
+  const itemsKey = lines.length === 0 ? '' : JSON.stringify(lines.map(manualItem));
   useEffect(() => {
-    if (upazilaId === '' || lineKey === '') return;
+    if (upazilaId === '' || itemsKey === '') return;
     let cancelled = false;
-    const items = lineKey.split(',').map((part) => {
-      const [variantId = '', qty = '1'] = part.split(':');
-      return { variantId, qty: Number(qty) };
-    });
+    const items = JSON.parse(itemsKey) as ReturnType<typeof manualItem>[];
     void browserApi
       .POST('/admin/orders/manual/quote', { body: { upazilaId: Number(upazilaId), items } })
       .then(({ data, error: apiError }) => {
@@ -86,7 +86,7 @@ export function ManualOrderForm() {
     return () => {
       cancelled = true;
     };
-  }, [upazilaId, lineKey]);
+  }, [upazilaId, itemsKey]);
 
   if (!allowed) return <NoPermission what="create orders" />;
   if (!locations) return <p className="text-muted-foreground text-sm">Loading…</p>;
@@ -196,25 +196,63 @@ export function ManualOrderForm() {
         {lines.length > 0 ? (
           <ul className="divide-y rounded-md border text-sm">
             {lines.map((line) => (
-              <li key={line.variantId} className="flex items-center gap-2 p-2">
+              <li key={line.id} className="flex flex-wrap items-center gap-2 p-2">
                 <span className="min-w-0 flex-1">{line.label}</span>
-                <label className="sr-only" htmlFor={`qty-${line.variantId}`}>
+                <label className="sr-only" htmlFor={`qty-${line.id}`}>
                   Quantity of {line.label}
                 </label>
                 <input
-                  id={`qty-${line.variantId}`}
+                  id={`qty-${line.id}`}
                   type="number"
                   min={0}
                   max={line.stockQty}
                   className="border-input bg-background h-9 w-16 rounded-md border px-2"
                   value={line.qty}
                   onChange={(e) => {
-                    setLines((current) =>
-                      setLineQty(current, line.variantId, Number(e.target.value)),
-                    );
+                    setLines((current) => setLineQty(current, line.id, Number(e.target.value)));
                   }}
                 />
                 <span className="w-20 text-right">{formatTaka(line.price * line.qty)}</span>
+                {line.printing ? (
+                  <span className="flex w-full flex-wrap items-center gap-2 text-xs">
+                    <span className="text-muted-foreground">
+                      Print (+{formatTaka(line.printing.price)} each, optional):
+                    </span>
+                    <label className="sr-only" htmlFor={`pn-${line.id}`}>
+                      Name to print on {line.label}
+                    </label>
+                    <input
+                      id={`pn-${line.id}`}
+                      placeholder="NAME"
+                      maxLength={line.printing.nameMaxLength}
+                      className="border-input bg-background h-8 w-36 rounded-md border px-2 uppercase"
+                      value={line.printName}
+                      onChange={(e) => {
+                        setLines((current) =>
+                          setLinePrint(current, line.id, { printName: e.target.value }),
+                        );
+                      }}
+                    />
+                    <label className="sr-only" htmlFor={`pnum-${line.id}`}>
+                      Number to print on {line.label}
+                    </label>
+                    <input
+                      id={`pnum-${line.id}`}
+                      placeholder="No."
+                      inputMode="numeric"
+                      maxLength={2}
+                      className="border-input bg-background h-8 w-14 rounded-md border px-2"
+                      value={line.printNumber}
+                      onChange={(e) => {
+                        setLines((current) =>
+                          setLinePrint(current, line.id, {
+                            printNumber: e.target.value.replace(/\D/g, ''),
+                          }),
+                        );
+                      }}
+                    />
+                  </span>
+                ) : null}
               </li>
             ))}
           </ul>

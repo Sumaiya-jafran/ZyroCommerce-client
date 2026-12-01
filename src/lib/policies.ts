@@ -117,7 +117,7 @@ export function policySections(slug: PolicySlug, info: ShopFacts | null): Policy
       [
         'Items we can’t take back',
         [
-          t('Printed or personalised items (when printing launches), and '),
+          t('Jerseys printed with a name or number, unless they arrive faulty, and '),
           ph('[any other exclusions, e.g. sale items]'),
           t('.'),
         ],

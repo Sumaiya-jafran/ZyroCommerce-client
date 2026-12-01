@@ -10,7 +10,7 @@ import {
   HelpBand,
   HowItWorks,
   LeagueRow,
-  PrintingSoon,
+  PrintingBand,
 } from '@/components/home/sections';
 import { TeamFinder } from '@/components/home/team-finder';
 import { OffersBand } from '@/components/offers/offer-banner';
@@ -83,7 +83,7 @@ async function HomeContent() {
       <BestSellers products={popular?.items ?? []} whatsapp={whatsapp} />
       <HowItWorks />
       {info ? <DeliveryAndTrack info={info} places={places} /> : null}
-      <PrintingSoon whatsapp={whatsapp} />
+      <PrintingBand whatsapp={whatsapp} />
       <HelpBand whatsapp={whatsapp} />
     </>
   );

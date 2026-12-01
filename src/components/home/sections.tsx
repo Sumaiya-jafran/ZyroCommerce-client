@@ -258,8 +258,8 @@ export function HowItWorks() {
 
 const NAME = 'RAHMAN';
 
-/** "Your name. Your number." teaser for name and number printing (Release 2). */
-export function PrintingSoon({ whatsapp }: { whatsapp: string | null }) {
+/** "Your name. Your number." band for name and number printing (R2-3). */
+export function PrintingBand({ whatsapp }: { whatsapp: string | null }) {
   const [tick, setTick] = useState(NAME.length);
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -279,21 +279,24 @@ export function PrintingSoon({ whatsapp }: { whatsapp: string | null }) {
     >
       <Reveal className="soon">
         <div className="soon-copy">
-          <span className="rbadge">Coming soon</span>
+          <span className="rbadge">New: printing</span>
           <h2 className="disp" id="soon-h">
             Your name. Your number.
           </h2>
           <p>
-            Custom name and number printing is on its way. Until then, message us and we’ll tell you
-            what’s possible for your jersey.
+            Add your name and number to jerseys that offer printing. Choose it on the product page
+            under the sizes; we print it before your order ships.
           </p>
-          {whatsapp ? (
-            <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-              <a href={whatsapp} className="btn" target="_blank" rel="noopener noreferrer">
+          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+            <Link href="/shop" className="btn">
+              Shop jerseys
+            </Link>
+            {whatsapp ? (
+              <a href={whatsapp} className="btn btn-o" target="_blank" rel="noopener noreferrer">
                 Ask on WhatsApp
               </a>
-            </div>
-          ) : null}
+            ) : null}
+          </div>
         </div>
         <motion.div
           className="soon-art"

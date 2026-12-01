@@ -1769,3 +1769,126 @@
 .tw .prose h2 {
   scroll-margin-top: 150px;
 }
+/* Name and number printing (R2-3). */
+.tw .printpick {
+  border: 1.5px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.tw .print-toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  cursor: pointer;
+}
+.tw .print-toggle input {
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  accent-color: var(--ink);
+  flex: none;
+}
+.tw .print-toggle span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.tw .print-toggle small {
+  color: var(--mute);
+  font-size: 13px;
+}
+.tw .print-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 132px;
+  gap: 16px;
+  align-items: start;
+}
+.tw .print-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.tw .print-fields label {
+  font-size: 13px;
+  font-weight: 800;
+}
+.tw .print-fields label small {
+  color: var(--mute);
+  font-weight: 600;
+}
+.tw .print-inp {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.tw .print-err {
+  margin: 0;
+  font-size: 13px;
+  color: #b3261e;
+  font-weight: 700;
+}
+.tw .print-prev {
+  aspect-ratio: 4 / 5;
+  border-radius: 18px 18px 12px 12px;
+  background: var(--c, var(--ink));
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  color: #fff;
+  text-shadow:
+    0 1px 0 rgba(0, 0, 0, 0.55),
+    0 0 6px rgba(0, 0, 0, 0.35);
+  font-family: var(--font-anton), Impact, sans-serif;
+  overflow: hidden;
+  padding: 8px;
+}
+.tw .pp-name {
+  font-size: 15px;
+  letter-spacing: 0.08em;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tw .pp-num {
+  font-size: 58px;
+  line-height: 1;
+}
+.tw .print-tag {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 13px;
+}
+.tw .print-tag-l {
+  background: var(--volt);
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.tw .print-tag strong {
+  letter-spacing: 0.05em;
+}
+@media (max-width: 420px) {
+  .tw .print-body {
+    grid-template-columns: minmax(0, 1fr) 96px;
+    gap: 12px;
+  }
+  .tw .pp-num {
+    font-size: 42px;
+  }
+  .tw .pp-name {
+    font-size: 12px;
+  }
+}

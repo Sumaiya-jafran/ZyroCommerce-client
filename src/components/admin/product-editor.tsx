@@ -281,6 +281,56 @@ export function ProductEditor({ productId }: { productId?: string }) {
             }}
           />
         </div>
+        <fieldset className="flex flex-col gap-3 rounded-md border p-3">
+          <legend className="px-1 text-sm font-medium">Name and number printing</legend>
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={form.printEnabled}
+              onChange={(e) => {
+                set({ printEnabled: e.target.checked });
+              }}
+            />
+            Customers can add a name and number to this jersey
+          </label>
+          {form.printEnabled ? (
+            <div className="grid gap-4 sm:grid-cols-3">
+              <TextField
+                id="p-print-price"
+                label="Printing price (৳ per item)"
+                hint="Same price for a name, a number or both."
+                inputMode="decimal"
+                value={form.printPrice}
+                onChange={(e) => {
+                  set({ printPrice: e.target.value });
+                }}
+              />
+              <TextField
+                id="p-print-name"
+                label="Longest name"
+                hint="Characters, counting spaces (1 to 20)."
+                inputMode="numeric"
+                value={form.printNameMax}
+                onChange={(e) => {
+                  set({ printNameMax: e.target.value });
+                }}
+              />
+              <TextField
+                id="p-print-number"
+                label="Highest number"
+                hint="Numbers from 0 up to this (at most 99)."
+                inputMode="numeric"
+                value={form.printNumberMax}
+                onChange={(e) => {
+                  set({ printNumberMax: e.target.value });
+                }}
+              />
+            </div>
+          ) : null}
+          <p className="text-muted-foreground text-xs">
+            Printed jerseys can only be returned when they are faulty.
+          </p>
+        </fieldset>
         <div className="grid gap-4 sm:grid-cols-2">
           <SelectField
             id="p-category"

@@ -43,6 +43,11 @@ export interface ProductForm {
   sizeChartId: string;
   originalPrice: string;
   salePrice: string;
+  /** Name and number printing (R2-3). */
+  printEnabled: boolean;
+  printPrice: string;
+  printNameMax: string;
+  printNumberMax: string;
   seoTitle: string;
   seoDescription: string;
 }
@@ -58,6 +63,10 @@ export const EMPTY_PRODUCT_FORM: ProductForm = {
   sizeChartId: '',
   originalPrice: '',
   salePrice: '',
+  printEnabled: false,
+  printPrice: '',
+  printNameMax: '12',
+  printNumberMax: '99',
   seoTitle: '',
   seoDescription: '',
 };
@@ -74,6 +83,10 @@ export function productToForm(p: AdminProduct): ProductForm {
     sizeChartId: p.sizeChart?.id ?? '',
     originalPrice: takaInput(p.originalPrice),
     salePrice: takaInput(p.salePrice),
+    printEnabled: p.printEnabled,
+    printPrice: p.printPrice === 0 ? '' : takaInput(p.printPrice),
+    printNameMax: String(p.printNameMax),
+    printNumberMax: String(p.printNumberMax),
     seoTitle: p.seoTitle ?? '',
     seoDescription: p.seoDescription ?? '',
   };
@@ -90,6 +103,10 @@ export interface ProductBody {
   sizeChartId: string | null;
   originalPrice: number;
   salePrice: number | null;
+  printEnabled: boolean;
+  printPrice: number;
+  printNameMax: number;
+  printNumberMax: number;
   seoTitle: string | null;
   seoDescription: string | null;
 }
@@ -114,6 +131,19 @@ export function buildProductBody(form: ProductForm): Result<ProductBody> {
   if (salePrice !== null && salePrice > originalPrice) {
     return { error: 'The sale price cannot be higher than the regular price.' };
   }
+  const printPrice = parseTaka(form.printPrice);
+  if (printPrice === undefined) return { error: 'The printing price must be an amount in taka.' };
+  if (form.printEnabled && (printPrice === null || printPrice === 0)) {
+    return { error: 'Enter the printing price in taka, or switch printing off.' };
+  }
+  const printNameMax = wholeNumber(form.printNameMax, 20);
+  if (printNameMax === null || printNameMax === undefined || printNameMax < 1) {
+    return { error: 'The longest printed name must be 1 to 20 characters.' };
+  }
+  const printNumberMax = wholeNumber(form.printNumberMax, 99);
+  if (printNumberMax === null || printNumberMax === undefined) {
+    return { error: 'The highest printed number must be 0 to 99.' };
+  }
   if (form.seoTitle.trim().length > 70)
     return { error: 'The search title can be up to 70 characters.' };
   if (form.seoDescription.trim().length > 160) {
@@ -131,6 +161,10 @@ export function buildProductBody(form: ProductForm): Result<ProductBody> {
       sizeChartId: orNull(form.sizeChartId),
       originalPrice,
       salePrice,
+      printEnabled: form.printEnabled,
+      printPrice: printPrice ?? 0,
+      printNameMax,
+      printNumberMax,
       seoTitle: orNull(form.seoTitle),
       seoDescription: orNull(form.seoDescription),
     },

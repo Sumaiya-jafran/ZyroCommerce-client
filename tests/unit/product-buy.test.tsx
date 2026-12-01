@@ -57,6 +57,7 @@ const product = {
   originalPrice: 180_000,
   inStock: true,
   offer: null,
+  printing: null,
 } satisfies ProductDetail;
 
 const WA = 'https://wa.me/8801700000000?text=Hi';
@@ -113,6 +114,42 @@ describe('ProductBuy', () => {
     await vi.waitFor(() => {
       expect(toast).toHaveBeenCalledWith('We do not have that many in stock');
     });
+  });
+});
+
+describe('name and number printing (R2-3)', () => {
+  const printable = {
+    ...product,
+    printing: { price: 30_000, nameMaxLength: 12, numberMax: 99 },
+  } satisfies ProductDetail;
+
+  it('is not offered on jerseys without printing', () => {
+    render(<ProductBuy product={product} whatsapp={null} />);
+    expect(screen.queryByLabelText(/Add a name/)).toBeNull();
+  });
+
+  it('adds the print and its price to the cart', async () => {
+    add.mockResolvedValue({ ok: true });
+    render(<ProductBuy product={printable} whatsapp={null} />);
+    fireEvent.click(screen.getByRole('radio', { name: 'L' }));
+    fireEvent.click(screen.getByLabelText(/Add a name/));
+    fireEvent.change(screen.getByLabelText(/^Name/), { target: { value: ' messi ' } });
+    fireEvent.change(screen.getByLabelText(/^Number/), { target: { value: '1a0' } });
+    fireEvent.click(screen.getAllByRole('button', { name: 'Add to cart · ৳1,800' })[0]!);
+    await vi.waitFor(() => {
+      expect(add).toHaveBeenCalledWith('v-L', 1, { name: 'MESSI', number: 10 });
+    });
+  });
+
+  it('explains a print that cannot be made and does not add it', () => {
+    render(<ProductBuy product={printable} whatsapp={null} />);
+    fireEvent.click(screen.getByRole('radio', { name: 'L' }));
+    fireEvent.click(screen.getByLabelText(/Add a name/));
+    fireEvent.change(screen.getByLabelText(/^Name/), { target: { value: 'R9' } });
+    expect(screen.getByRole('alert')).toHaveTextContent('Use English letters for the name.');
+    fireEvent.click(screen.getAllByRole('button', { name: /Add to cart/ })[0]!);
+    expect(add).not.toHaveBeenCalled();
+    expect(toast).toHaveBeenCalledWith('Use English letters for the name.');
   });
 });
 

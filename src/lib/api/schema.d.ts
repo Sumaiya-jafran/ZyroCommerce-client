@@ -339,6 +339,10 @@ export interface paths {
                 originalUnitPrice: number;
                 discount: number;
                 offerTitle: string | null;
+                printText: string | null;
+                printName: string | null;
+                printNumber: number | null;
+                printFee: number;
                 lineTotal: number;
               }[];
               subtotal: number;
@@ -1066,6 +1070,10 @@ export interface paths {
               } | null;
               originalPrice: number;
               salePrice: number | null;
+              printEnabled: boolean;
+              printPrice: number;
+              printNameMax: number;
+              printNumberMax: number;
               seoTitle: string | null;
               seoDescription: string | null;
               publishedAt: string | null;
@@ -1170,6 +1178,10 @@ export interface paths {
               } | null;
               originalPrice: number;
               salePrice: number | null;
+              printEnabled: boolean;
+              printPrice: number;
+              printNameMax: number;
+              printNumberMax: number;
               seoTitle: string | null;
               seoDescription: string | null;
               publishedAt: string | null;
@@ -1300,6 +1312,10 @@ export interface paths {
             sizeChartId?: string | null;
             originalPrice: number;
             salePrice?: number | null;
+            printEnabled?: boolean;
+            printPrice?: number;
+            printNameMax?: number;
+            printNumberMax?: number;
             seoTitle?: string | null;
             seoDescription?: string | null;
           };
@@ -1347,6 +1363,10 @@ export interface paths {
               } | null;
               originalPrice: number;
               salePrice: number | null;
+              printEnabled: boolean;
+              printPrice: number;
+              printNameMax: number;
+              printNumberMax: number;
               seoTitle: string | null;
               seoDescription: string | null;
               publishedAt: string | null;
@@ -1456,6 +1476,10 @@ export interface paths {
               } | null;
               originalPrice: number;
               salePrice: number | null;
+              printEnabled: boolean;
+              printPrice: number;
+              printNameMax: number;
+              printNumberMax: number;
               seoTitle: string | null;
               seoDescription: string | null;
               publishedAt: string | null;
@@ -1528,6 +1552,10 @@ export interface paths {
             sizeChartId?: string | null;
             originalPrice?: number;
             salePrice?: number | null;
+            printEnabled?: boolean;
+            printPrice?: number;
+            printNameMax?: number;
+            printNumberMax?: number;
             seoTitle?: string | null;
             seoDescription?: string | null;
           };
@@ -1575,6 +1603,10 @@ export interface paths {
               } | null;
               originalPrice: number;
               salePrice: number | null;
+              printEnabled: boolean;
+              printPrice: number;
+              printNameMax: number;
+              printNumberMax: number;
               seoTitle: string | null;
               seoDescription: string | null;
               publishedAt: string | null;
@@ -1682,6 +1714,10 @@ export interface paths {
               } | null;
               originalPrice: number;
               salePrice: number | null;
+              printEnabled: boolean;
+              printPrice: number;
+              printNameMax: number;
+              printNumberMax: number;
               seoTitle: string | null;
               seoDescription: string | null;
               publishedAt: string | null;
@@ -1801,6 +1837,10 @@ export interface paths {
               } | null;
               originalPrice: number;
               salePrice: number | null;
+              printEnabled: boolean;
+              printPrice: number;
+              printNameMax: number;
+              printNumberMax: number;
               seoTitle: string | null;
               seoDescription: string | null;
               publishedAt: string | null;
@@ -1919,6 +1959,10 @@ export interface paths {
               } | null;
               originalPrice: number;
               salePrice: number | null;
+              printEnabled: boolean;
+              printPrice: number;
+              printNameMax: number;
+              printNumberMax: number;
               seoTitle: string | null;
               seoDescription: string | null;
               publishedAt: string | null;
@@ -2038,6 +2082,10 @@ export interface paths {
               } | null;
               originalPrice: number;
               salePrice: number | null;
+              printEnabled: boolean;
+              printPrice: number;
+              printNameMax: number;
+              printNumberMax: number;
               seoTitle: string | null;
               seoDescription: string | null;
               publishedAt: string | null;
@@ -2160,6 +2208,10 @@ export interface paths {
               } | null;
               originalPrice: number;
               salePrice: number | null;
+              printEnabled: boolean;
+              printPrice: number;
+              printNameMax: number;
+              printNumberMax: number;
               seoTitle: string | null;
               seoDescription: string | null;
               publishedAt: string | null;
@@ -2673,6 +2725,10 @@ export interface paths {
               } | null;
               originalPrice: number;
               salePrice: number | null;
+              printEnabled: boolean;
+              printPrice: number;
+              printNameMax: number;
+              printNumberMax: number;
               seoTitle: string | null;
               seoDescription: string | null;
               publishedAt: string | null;
@@ -4670,6 +4726,7 @@ export interface paths {
                 | 'ON_HOLD'
               )[];
               returnWindowOpen: boolean;
+              hasPrintedItems: boolean;
               /** Format: uuid */
               customerId: string;
               contactVisible: boolean;
@@ -4697,6 +4754,10 @@ export interface paths {
                 originalUnitPrice: number;
                 discount: number;
                 offerTitle: string | null;
+                printText: string | null;
+                printName: string | null;
+                printNumber: number | null;
+                printFee: number;
                 lineTotal: number;
               }[];
               subtotal: number;
@@ -4843,6 +4904,7 @@ export interface paths {
                 | 'ON_HOLD'
               )[];
               returnWindowOpen: boolean;
+              hasPrintedItems: boolean;
               /** Format: uuid */
               customerId: string;
               contactVisible: boolean;
@@ -4870,6 +4932,10 @@ export interface paths {
                 originalUnitPrice: number;
                 discount: number;
                 offerTitle: string | null;
+                printText: string | null;
+                printName: string | null;
+                printNumber: number | null;
+                printFee: number;
                 lineTotal: number;
               }[];
               subtotal: number;
@@ -5024,6 +5090,7 @@ export interface paths {
                 | 'ON_HOLD'
               )[];
               returnWindowOpen: boolean;
+              hasPrintedItems: boolean;
               /** Format: uuid */
               customerId: string;
               contactVisible: boolean;
@@ -5051,6 +5118,10 @@ export interface paths {
                 originalUnitPrice: number;
                 discount: number;
                 offerTitle: string | null;
+                printText: string | null;
+                printName: string | null;
+                printNumber: number | null;
+                printFee: number;
                 lineTotal: number;
               }[];
               subtotal: number;
@@ -5204,6 +5275,7 @@ export interface paths {
                 | 'ON_HOLD'
               )[];
               returnWindowOpen: boolean;
+              hasPrintedItems: boolean;
               /** Format: uuid */
               customerId: string;
               contactVisible: boolean;
@@ -5231,6 +5303,10 @@ export interface paths {
                 originalUnitPrice: number;
                 discount: number;
                 offerTitle: string | null;
+                printText: string | null;
+                printName: string | null;
+                printNumber: number | null;
+                printFee: number;
                 lineTotal: number;
               }[];
               subtotal: number;
@@ -5458,6 +5534,7 @@ export interface paths {
               | 'ON_HOLD';
             note?: string;
             cancelReason?: string;
+            faulty?: boolean;
           };
         };
       };
@@ -5509,6 +5586,7 @@ export interface paths {
                 | 'ON_HOLD'
               )[];
               returnWindowOpen: boolean;
+              hasPrintedItems: boolean;
               /** Format: uuid */
               customerId: string;
               contactVisible: boolean;
@@ -5536,6 +5614,10 @@ export interface paths {
                 originalUnitPrice: number;
                 discount: number;
                 offerTitle: string | null;
+                printText: string | null;
+                printName: string | null;
+                printNumber: number | null;
+                printFee: number;
                 lineTotal: number;
               }[];
               subtotal: number;
@@ -5645,6 +5727,7 @@ export interface paths {
               | 'ON_HOLD';
             note?: string;
             cancelReason?: string;
+            faulty?: boolean;
             orderIds: string[];
           };
         };
@@ -5720,6 +5803,10 @@ export interface paths {
               /** Format: uuid */
               variantId: string;
               qty: number;
+              print?: {
+                name?: string | null;
+                number?: number | null;
+              } | null;
             }[];
             expectedTotal: number;
           };
@@ -5783,6 +5870,10 @@ export interface paths {
               /** Format: uuid */
               variantId: string;
               qty: number;
+              print?: {
+                name?: string | null;
+                number?: number | null;
+              } | null;
             }[];
           };
         };
@@ -5854,6 +5945,11 @@ export interface paths {
                 colour: string;
                 price: number;
                 stockQty: number;
+                printing: {
+                  price: number;
+                  nameMaxLength: number;
+                  numberMax: number;
+                } | null;
               }[];
             };
           };
@@ -7595,6 +7691,8 @@ export interface paths {
             'application/json': {
               lines: {
                 /** Format: uuid */
+                lineId: string;
+                /** Format: uuid */
                 variantId: string;
                 productName: string;
                 productSlug: string;
@@ -7608,6 +7706,12 @@ export interface paths {
                 unitPrice: number;
                 originalUnitPrice: number;
                 discount: number;
+                print: {
+                  name: string | null;
+                  number: number | null;
+                } | null;
+                printUnitPrice: number;
+                printFee: number;
                 lineTotal: number;
                 offer: {
                   slug: string;
@@ -7625,7 +7729,9 @@ export interface paths {
                 } | null;
                 /** @enum {string} */
                 stockStatus: 'IN_STOCK' | 'LOW_STOCK' | 'OUT_OF_STOCK';
-                issue: ('UNAVAILABLE' | 'OUT_OF_STOCK' | 'NOT_ENOUGH_STOCK') | null;
+                issue:
+                  | ('UNAVAILABLE' | 'OUT_OF_STOCK' | 'NOT_ENOUGH_STOCK' | 'PRINT_UNAVAILABLE')
+                  | null;
               }[];
               itemCount: number;
               subtotal: number;
@@ -7716,6 +7822,8 @@ export interface paths {
             'application/json': {
               lines: {
                 /** Format: uuid */
+                lineId: string;
+                /** Format: uuid */
                 variantId: string;
                 productName: string;
                 productSlug: string;
@@ -7729,6 +7837,12 @@ export interface paths {
                 unitPrice: number;
                 originalUnitPrice: number;
                 discount: number;
+                print: {
+                  name: string | null;
+                  number: number | null;
+                } | null;
+                printUnitPrice: number;
+                printFee: number;
                 lineTotal: number;
                 offer: {
                   slug: string;
@@ -7746,7 +7860,9 @@ export interface paths {
                 } | null;
                 /** @enum {string} */
                 stockStatus: 'IN_STOCK' | 'LOW_STOCK' | 'OUT_OF_STOCK';
-                issue: ('UNAVAILABLE' | 'OUT_OF_STOCK' | 'NOT_ENOUGH_STOCK') | null;
+                issue:
+                  | ('UNAVAILABLE' | 'OUT_OF_STOCK' | 'NOT_ENOUGH_STOCK' | 'PRINT_UNAVAILABLE')
+                  | null;
               }[];
               itemCount: number;
               subtotal: number;
@@ -7816,6 +7932,8 @@ export interface paths {
             'application/json': {
               lines: {
                 /** Format: uuid */
+                lineId: string;
+                /** Format: uuid */
                 variantId: string;
                 productName: string;
                 productSlug: string;
@@ -7829,6 +7947,12 @@ export interface paths {
                 unitPrice: number;
                 originalUnitPrice: number;
                 discount: number;
+                print: {
+                  name: string | null;
+                  number: number | null;
+                } | null;
+                printUnitPrice: number;
+                printFee: number;
                 lineTotal: number;
                 offer: {
                   slug: string;
@@ -7846,7 +7970,9 @@ export interface paths {
                 } | null;
                 /** @enum {string} */
                 stockStatus: 'IN_STOCK' | 'LOW_STOCK' | 'OUT_OF_STOCK';
-                issue: ('UNAVAILABLE' | 'OUT_OF_STOCK' | 'NOT_ENOUGH_STOCK') | null;
+                issue:
+                  | ('UNAVAILABLE' | 'OUT_OF_STOCK' | 'NOT_ENOUGH_STOCK' | 'PRINT_UNAVAILABLE')
+                  | null;
               }[];
               itemCount: number;
               subtotal: number;
@@ -7910,7 +8036,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** Adds a quantity of one size and colour to the cart. Creates a guest cart if needed. */
+    /** Adds a quantity of one size and colour to the cart, optionally with a name and number to print. Creates a guest cart if needed. */
     post: {
       parameters: {
         query?: never;
@@ -7924,6 +8050,10 @@ export interface paths {
             /** Format: uuid */
             variantId: string;
             qty: number;
+            print?: {
+              name?: string | null;
+              number?: number | null;
+            } | null;
           };
         };
       };
@@ -7936,6 +8066,8 @@ export interface paths {
           content: {
             'application/json': {
               lines: {
+                /** Format: uuid */
+                lineId: string;
                 /** Format: uuid */
                 variantId: string;
                 productName: string;
@@ -7950,6 +8082,12 @@ export interface paths {
                 unitPrice: number;
                 originalUnitPrice: number;
                 discount: number;
+                print: {
+                  name: string | null;
+                  number: number | null;
+                } | null;
+                printUnitPrice: number;
+                printFee: number;
                 lineTotal: number;
                 offer: {
                   slug: string;
@@ -7967,7 +8105,9 @@ export interface paths {
                 } | null;
                 /** @enum {string} */
                 stockStatus: 'IN_STOCK' | 'LOW_STOCK' | 'OUT_OF_STOCK';
-                issue: ('UNAVAILABLE' | 'OUT_OF_STOCK' | 'NOT_ENOUGH_STOCK') | null;
+                issue:
+                  | ('UNAVAILABLE' | 'OUT_OF_STOCK' | 'NOT_ENOUGH_STOCK' | 'PRINT_UNAVAILABLE')
+                  | null;
               }[];
               itemCount: number;
               subtotal: number;
@@ -8031,7 +8171,7 @@ export interface paths {
       cookie?: never;
     };
     get?: never;
-    /** Sets the quantity of a cart line. */
+    /** Sets the quantity of the plain (unprinted) line of a size. Prefer /cart/lines/{lineId}. */
     put: {
       parameters: {
         query?: never;
@@ -8058,6 +8198,8 @@ export interface paths {
             'application/json': {
               lines: {
                 /** Format: uuid */
+                lineId: string;
+                /** Format: uuid */
                 variantId: string;
                 productName: string;
                 productSlug: string;
@@ -8071,6 +8213,12 @@ export interface paths {
                 unitPrice: number;
                 originalUnitPrice: number;
                 discount: number;
+                print: {
+                  name: string | null;
+                  number: number | null;
+                } | null;
+                printUnitPrice: number;
+                printFee: number;
                 lineTotal: number;
                 offer: {
                   slug: string;
@@ -8088,7 +8236,9 @@ export interface paths {
                 } | null;
                 /** @enum {string} */
                 stockStatus: 'IN_STOCK' | 'LOW_STOCK' | 'OUT_OF_STOCK';
-                issue: ('UNAVAILABLE' | 'OUT_OF_STOCK' | 'NOT_ENOUGH_STOCK') | null;
+                issue:
+                  | ('UNAVAILABLE' | 'OUT_OF_STOCK' | 'NOT_ENOUGH_STOCK' | 'PRINT_UNAVAILABLE')
+                  | null;
               }[];
               itemCount: number;
               subtotal: number;
@@ -8139,7 +8289,7 @@ export interface paths {
       };
     };
     post?: never;
-    /** Removes a line from the cart. */
+    /** Removes the plain (unprinted) line of a size. Prefer /cart/lines/{lineId}. */
     delete: {
       parameters: {
         query?: never;
@@ -8160,6 +8310,8 @@ export interface paths {
             'application/json': {
               lines: {
                 /** Format: uuid */
+                lineId: string;
+                /** Format: uuid */
                 variantId: string;
                 productName: string;
                 productSlug: string;
@@ -8173,6 +8325,12 @@ export interface paths {
                 unitPrice: number;
                 originalUnitPrice: number;
                 discount: number;
+                print: {
+                  name: string | null;
+                  number: number | null;
+                } | null;
+                printUnitPrice: number;
+                printFee: number;
                 lineTotal: number;
                 offer: {
                   slug: string;
@@ -8190,7 +8348,251 @@ export interface paths {
                 } | null;
                 /** @enum {string} */
                 stockStatus: 'IN_STOCK' | 'LOW_STOCK' | 'OUT_OF_STOCK';
-                issue: ('UNAVAILABLE' | 'OUT_OF_STOCK' | 'NOT_ENOUGH_STOCK') | null;
+                issue:
+                  | ('UNAVAILABLE' | 'OUT_OF_STOCK' | 'NOT_ENOUGH_STOCK' | 'PRINT_UNAVAILABLE')
+                  | null;
+              }[];
+              itemCount: number;
+              subtotal: number;
+              discountTotal: number;
+              offers: {
+                /** Format: uuid */
+                offerId: string;
+                slug: string;
+                title: string;
+                discount: number;
+              }[];
+              coupon: {
+                code: string;
+                discount: number;
+                problem:
+                  | (
+                      | 'NOT_VALID'
+                      | 'NOT_STARTED'
+                      | 'EXPIRED'
+                      | 'USED_UP'
+                      | 'ALREADY_USED'
+                      | 'MIN_ORDER'
+                    )
+                  | null;
+                message: string | null;
+                shortBy: number | null;
+              } | null;
+              deliveryFee: number | null;
+              total: number | null;
+              freeDeliveryThreshold: number | null;
+              limits: {
+                maxQtyPerVariant: number;
+                maxItemsPerOrder: number;
+              };
+              canCheckout: boolean;
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/cart/lines/{lineId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Sets the quantity of one cart line (a size, with or without a print). */
+    put: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          lineId: string;
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': {
+            qty: number;
+          };
+        };
+      };
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              lines: {
+                /** Format: uuid */
+                lineId: string;
+                /** Format: uuid */
+                variantId: string;
+                productName: string;
+                productSlug: string;
+                size: string;
+                colour: string;
+                image: {
+                  url: string;
+                  altText: string;
+                } | null;
+                qty: number;
+                unitPrice: number;
+                originalUnitPrice: number;
+                discount: number;
+                print: {
+                  name: string | null;
+                  number: number | null;
+                } | null;
+                printUnitPrice: number;
+                printFee: number;
+                lineTotal: number;
+                offer: {
+                  slug: string;
+                  title: string;
+                  /** @enum {string} */
+                  type: 'PERCENT_OFF' | 'BOGO' | 'BUNDLE';
+                  percentOff: number | null;
+                  buyQty: number | null;
+                  getQty: number | null;
+                  getPercentOff: number | null;
+                  bundleSize: number | null;
+                  bundlePrice: number | null;
+                  /** Format: date-time */
+                  endsAt: string;
+                } | null;
+                /** @enum {string} */
+                stockStatus: 'IN_STOCK' | 'LOW_STOCK' | 'OUT_OF_STOCK';
+                issue:
+                  | ('UNAVAILABLE' | 'OUT_OF_STOCK' | 'NOT_ENOUGH_STOCK' | 'PRINT_UNAVAILABLE')
+                  | null;
+              }[];
+              itemCount: number;
+              subtotal: number;
+              discountTotal: number;
+              offers: {
+                /** Format: uuid */
+                offerId: string;
+                slug: string;
+                title: string;
+                discount: number;
+              }[];
+              coupon: {
+                code: string;
+                discount: number;
+                problem:
+                  | (
+                      | 'NOT_VALID'
+                      | 'NOT_STARTED'
+                      | 'EXPIRED'
+                      | 'USED_UP'
+                      | 'ALREADY_USED'
+                      | 'MIN_ORDER'
+                    )
+                  | null;
+                message: string | null;
+                shortBy: number | null;
+              } | null;
+              deliveryFee: number | null;
+              total: number | null;
+              freeDeliveryThreshold: number | null;
+              limits: {
+                maxQtyPerVariant: number;
+                maxItemsPerOrder: number;
+              };
+              canCheckout: boolean;
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    post?: never;
+    /** Removes one cart line. */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          lineId: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              lines: {
+                /** Format: uuid */
+                lineId: string;
+                /** Format: uuid */
+                variantId: string;
+                productName: string;
+                productSlug: string;
+                size: string;
+                colour: string;
+                image: {
+                  url: string;
+                  altText: string;
+                } | null;
+                qty: number;
+                unitPrice: number;
+                originalUnitPrice: number;
+                discount: number;
+                print: {
+                  name: string | null;
+                  number: number | null;
+                } | null;
+                printUnitPrice: number;
+                printFee: number;
+                lineTotal: number;
+                offer: {
+                  slug: string;
+                  title: string;
+                  /** @enum {string} */
+                  type: 'PERCENT_OFF' | 'BOGO' | 'BUNDLE';
+                  percentOff: number | null;
+                  buyQty: number | null;
+                  getQty: number | null;
+                  getPercentOff: number | null;
+                  bundleSize: number | null;
+                  bundlePrice: number | null;
+                  /** Format: date-time */
+                  endsAt: string;
+                } | null;
+                /** @enum {string} */
+                stockStatus: 'IN_STOCK' | 'LOW_STOCK' | 'OUT_OF_STOCK';
+                issue:
+                  | ('UNAVAILABLE' | 'OUT_OF_STOCK' | 'NOT_ENOUGH_STOCK' | 'PRINT_UNAVAILABLE')
+                  | null;
               }[];
               itemCount: number;
               subtotal: number;
@@ -8522,6 +8924,11 @@ export interface paths {
                 bundlePrice: number | null;
                 /** Format: date-time */
                 endsAt: string;
+              } | null;
+              printing: {
+                price: number;
+                nameMaxLength: number;
+                numberMax: number;
               } | null;
             };
           };
@@ -9157,6 +9564,10 @@ export interface paths {
                 originalUnitPrice: number;
                 discount: number;
                 offerTitle: string | null;
+                printText: string | null;
+                printName: string | null;
+                printNumber: number | null;
+                printFee: number;
                 lineTotal: number;
               }[];
               subtotal: number;

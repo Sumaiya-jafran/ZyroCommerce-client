@@ -162,10 +162,10 @@ function Confirmed({ order, whatsapp }: { order: OrderView; whatsapp: string | n
         <aside className="conf-side">
           <div className="card sum" style={{ position: 'static' }}>
             <h2 className="disp">Order summary</h2>
-            {order.items.map((item) => {
+            {order.items.map((item, index) => {
               const image = item.imageUrl ?? fallbackImage(item.productSlug);
               return (
-                <div key={item.sku} className="oi">
+                <div key={`${item.sku}-${String(index)}`} className="oi">
                   <Image
                     src={image}
                     alt=""
@@ -178,6 +178,7 @@ function Confirmed({ order, whatsapp }: { order: OrderView; whatsapp: string | n
                     <strong>{item.productName}</strong>
                     <small>
                       Size {item.size} · Qty {item.qty}
+                      {item.printText ? ` · Printed ${item.printText}` : ''}
                       {item.discount > 0 && item.offerTitle ? ` · ${item.offerTitle}` : ''}
                     </small>
                   </span>

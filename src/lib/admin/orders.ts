@@ -77,41 +77,86 @@ export const BULK_TARGETS: OrderStatus[] = [
 ];
 
 export interface ManualLine {
+  /** Local id of the line; one size can be on several lines with different prints. */
+  id: string;
   variantId: string;
   label: string;
   price: number;
   stockQty: number;
   qty: number;
+  /** Name and number printing for this product (R2-3); null when it is not offered. */
+  printing: VariantHit['printing'];
+  /** What staff typed to print; both empty = no printing. */
+  printName: string;
+  printNumber: string;
 }
 
-/** Adds a size to the order, or one more of it if it is already there (never above stock). */
+let lineCounter = 0;
+
+/** True when the line has something to print. */
+export function linePrinted(line: ManualLine): boolean {
+  return line.printName.trim() !== '' || line.printNumber.trim() !== '';
+}
+
+/**
+ * Adds a size to the order, or one more of it if its plain (unprinted) line is already there
+ * (never above stock). A size whose line already has a print gets a new plain line.
+ */
 export function addLine(lines: readonly ManualLine[], hit: VariantHit): ManualLine[] {
-  const existing = lines.find((l) => l.variantId === hit.variantId);
-  if (existing) return setLineQty(lines, hit.variantId, existing.qty + 1);
+  const existing = lines.find((l) => l.variantId === hit.variantId && !linePrinted(l));
+  if (existing) return setLineQty(lines, existing.id, existing.qty + 1);
   if (hit.stockQty < 1) return [...lines];
+  lineCounter += 1;
   return [
     ...lines,
     {
+      id: `line-${String(lineCounter)}`,
       variantId: hit.variantId,
       label: `${hit.productName} · ${hit.size} · ${hit.colour}`,
       price: hit.price,
       stockQty: hit.stockQty,
       qty: 1,
+      printing: hit.printing,
+      printName: '',
+      printNumber: '',
     },
   ];
 }
 
 /** Sets a line's quantity; 0 removes it. Clamped to the stock on hand. */
-export function setLineQty(
-  lines: readonly ManualLine[],
-  variantId: string,
-  qty: number,
-): ManualLine[] {
+export function setLineQty(lines: readonly ManualLine[], id: string, qty: number): ManualLine[] {
   return lines.flatMap((l) => {
-    if (l.variantId !== variantId) return [l];
+    if (l.id !== id) return [l];
     const next = Math.min(Math.max(Math.trunc(qty), 0), l.stockQty);
     return next === 0 ? [] : [{ ...l, qty: next }];
   });
+}
+
+/** Changes what is printed on a line. The server checks it against the product's limits. */
+export function setLinePrint(
+  lines: readonly ManualLine[],
+  id: string,
+  change: Partial<Pick<ManualLine, 'printName' | 'printNumber'>>,
+): ManualLine[] {
+  return lines.map((l) => (l.id === id ? { ...l, ...change } : l));
+}
+
+/** The item as the API takes it, with the print only when something is to be printed. */
+export function manualItem(line: ManualLine): ManualOrderItem {
+  if (!line.printing || !linePrinted(line)) return { variantId: line.variantId, qty: line.qty };
+  const name = line.printName.trim();
+  const number = line.printNumber.trim();
+  return {
+    variantId: line.variantId,
+    qty: line.qty,
+    print: { name: name === '' ? null : name, number: number === '' ? null : Number(number) },
+  };
+}
+
+export interface ManualOrderItem {
+  variantId: string;
+  qty: number;
+  print?: { name: string | null; number: number | null };
 }
 
 export interface ManualOrderForm {
@@ -133,7 +178,7 @@ export interface ManualOrderBody {
   upazilaId: number;
   addressLine: string;
   deliveryInstructions?: string;
-  items: { variantId: string; qty: number }[];
+  items: ManualOrderItem[];
   expectedTotal: number;
 }
 
@@ -146,6 +191,10 @@ export function buildManualOrderBody(
   idempotencyKey: string,
 ): Result<ManualOrderBody> {
   if (lines.length === 0) return { error: 'Add at least one item.' };
+  const badNumber = lines.find(
+    (l) => l.printing && l.printNumber.trim() !== '' && !/^\d{1,2}$/.test(l.printNumber.trim()),
+  );
+  if (badNumber) return { error: `The shirt number for ${badNumber.label} must be 0 to 99.` };
   if (form.name.trim().length < 2) return { error: 'Enter the customer’s name.' };
   if (!/^(?:\+?880|0)?1[3-9]\d{8}$/.test(form.phone.replace(/[\s\-().]/g, ''))) {
     return { error: 'Enter a Bangladeshi mobile number, for example 01712-345678.' };
@@ -169,7 +218,7 @@ export function buildManualOrderBody(
       ...(form.deliveryInstructions.trim()
         ? { deliveryInstructions: form.deliveryInstructions.trim() }
         : {}),
-      items: lines.map((l) => ({ variantId: l.variantId, qty: l.qty })),
+      items: lines.map(manualItem),
       expectedTotal,
     },
   };

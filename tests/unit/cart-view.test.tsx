@@ -28,6 +28,7 @@ vi.mock('@/lib/auth/use-customer-session', () => ({
 const { CartView } = await import('@/components/cart/cart-view');
 
 const line = (overrides: Partial<Cart['lines'][number]> = {}): Cart['lines'][number] => ({
+  lineId: '22222222-2222-4222-8222-222222222222',
   variantId: '11111111-1111-4111-8111-111111111111',
   productName: 'Demo jersey',
   productSlug: 'demo-jersey',
@@ -38,6 +39,9 @@ const line = (overrides: Partial<Cart['lines'][number]> = {}): Cart['lines'][num
   unitPrice: 150_000,
   originalUnitPrice: 150_000,
   discount: 0,
+  print: null,
+  printUnitPrice: 0,
+  printFee: 0,
   lineTotal: 300_000,
   offer: null,
   stockStatus: 'IN_STOCK',
@@ -105,15 +109,33 @@ describe('CartView', () => {
     render(<CartView />);
     fireEvent.click(screen.getByRole('button', { name: 'Increase' }));
     await waitFor(() => {
-      expect(setQty).toHaveBeenCalledWith(line().variantId, 3);
+      expect(setQty).toHaveBeenCalledWith(line().lineId, 3);
     });
     fireEvent.click(screen.getByRole('button', { name: 'Remove Demo jersey' }));
     await waitFor(() => {
-      expect(remove).toHaveBeenCalledWith(line().variantId);
+      expect(remove).toHaveBeenCalledWith(line().lineId);
     });
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
     await waitFor(() => {
       expect(add).toHaveBeenCalledWith(line().variantId, 2);
+    });
+  });
+
+  it('shows a printed line with its print and price, and puts the print back on undo', async () => {
+    const printed = line({
+      print: { name: 'MESSI', number: 10 },
+      printUnitPrice: 30_000,
+      printFee: 60_000,
+      lineTotal: 360_000,
+    });
+    state.cart = cart({ lines: [printed], subtotal: 360_000 });
+    render(<CartView />);
+    expect(screen.getByText('MESSI 10')).toBeInTheDocument();
+    expect(screen.getByText(/\+৳300 each/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Remove Demo jersey' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Undo' }));
+    await waitFor(() => {
+      expect(add).toHaveBeenCalledWith(printed.variantId, 2, { name: 'MESSI', number: 10 });
     });
   });
 

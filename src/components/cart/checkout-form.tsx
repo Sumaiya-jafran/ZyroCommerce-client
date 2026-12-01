@@ -11,7 +11,7 @@ import { browserApi } from '@/lib/api/browser';
 import { apiMessage, codeOf, GENERIC_ERROR } from '@/lib/auth/messages';
 import { useCustomerSession } from '@/lib/auth/use-customer-session';
 import { fallbackImage } from '@/lib/catalog/home';
-import type { Cart, Locations, SavedAddress } from '@/lib/cart/types';
+import { printText, type Cart, type Locations, type SavedAddress } from '@/lib/cart/types';
 import { useCart } from '@/lib/cart/use-cart';
 import { formatTaka } from '@/lib/money';
 
@@ -501,7 +501,7 @@ export function CheckoutForm() {
         {cart.lines.map((line) => {
           const image = line.image?.url ?? fallbackImage(line.productSlug);
           return (
-            <div key={line.variantId} className="oi">
+            <div key={line.lineId} className="oi">
               <Image
                 src={image}
                 alt=""
@@ -514,6 +514,7 @@ export function CheckoutForm() {
                 <strong>{line.productName}</strong>
                 <small>
                   Size {line.size} · Qty {line.qty}
+                  {line.print ? ` · Printed ${printText(line.print)}` : ''}
                 </small>
               </span>
               <strong>{formatTaka(line.lineTotal)}</strong>

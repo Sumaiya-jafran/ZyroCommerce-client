@@ -11,12 +11,13 @@ import { PageHead } from '@/components/store/page-head';
 import { GENERIC_ERROR } from '@/lib/auth/messages';
 import { useCustomerSession } from '@/lib/auth/use-customer-session';
 import { fallbackImage } from '@/lib/catalog/home';
-import { LINE_ISSUE_TEXT, type CartLine } from '@/lib/cart/types';
+import { LINE_ISSUE_TEXT, printText, type CartLine } from '@/lib/cart/types';
 import { useCart } from '@/lib/cart/use-cart';
 import { formatTaka } from '@/lib/money';
 import { offerHowTo, offerLabel } from '@/lib/offers';
 
 import { CouponBox } from './coupon-box';
+import { PrintTag } from './print-tag';
 
 const items = (n: number) => (n === 1 ? '1 item' : `${String(n)} items`);
 
@@ -66,8 +67,8 @@ export function CartView({ minDeliveryFee }: { minDeliveryFee?: number | null })
     );
   }
 
-  const run = (variantId: string, action: () => Promise<{ ok: boolean; message?: string }>) => {
-    setBusy(variantId);
+  const run = (lineId: string, action: () => Promise<{ ok: boolean; message?: string }>) => {
+    setBusy(lineId);
     setError(null);
     void action().then((result) => {
       setBusy(null);
@@ -79,7 +80,10 @@ export function CartView({ minDeliveryFee }: { minDeliveryFee?: number | null })
     if (!undo) return;
     const line = undo;
     setUndo(null);
-    run(line.variantId, () => add(line.variantId, line.qty));
+    const print = line.print;
+    run(line.lineId, () =>
+      print ? add(line.variantId, line.qty, print) : add(line.variantId, line.qty),
+    );
   };
 
   if (cart.lines.length === 0) {
@@ -136,16 +140,16 @@ export function CartView({ minDeliveryFee }: { minDeliveryFee?: number | null })
           <div className="lines">
             {cart.lines.map((line) => (
               <Line
-                key={line.variantId}
+                key={line.lineId}
                 line={line}
                 max={cart.limits.maxQtyPerVariant}
-                busy={busy === line.variantId}
+                busy={busy === line.lineId}
                 onQty={(qty) => {
-                  run(line.variantId, () => setQty(line.variantId, qty));
+                  run(line.lineId, () => setQty(line.lineId, qty));
                 }}
                 onRemove={() => {
                   setUndo(line);
-                  run(line.variantId, () => remove(line.variantId));
+                  run(line.lineId, () => remove(line.lineId));
                 }}
               />
             ))}
@@ -217,7 +221,10 @@ export function CartView({ minDeliveryFee }: { minDeliveryFee?: number | null })
 function UndoNotice({ line, onUndo }: { line: CartLine; onUndo: () => void }) {
   return (
     <div className="notice info" style={{ marginTop: 16, alignItems: 'center' }} role="status">
-      <div style={{ flex: 1 }}>Removed {line.productName}.</div>
+      <div style={{ flex: 1 }}>
+        Removed {line.productName}
+        {line.print ? ` printed ${printText(line.print)}` : ''}.
+      </div>
       <button type="button" className="linkbtn" onClick={onUndo}>
         Undo
       </button>
@@ -238,7 +245,10 @@ function Line({
   onQty: (qty: number) => void;
   onRemove: () => void;
 }) {
-  const blocked = line.issue === 'UNAVAILABLE' || line.issue === 'OUT_OF_STOCK';
+  const blocked =
+    line.issue === 'UNAVAILABLE' ||
+    line.issue === 'OUT_OF_STOCK' ||
+    line.issue === 'PRINT_UNAVAILABLE';
   const image = line.image?.url ?? fallbackImage(line.productSlug);
   const onSale = line.originalUnitPrice > line.unitPrice;
   return (
@@ -265,6 +275,7 @@ function Line({
         <span className="vr">
           Size {line.size} · {line.colour} · {formatTaka(line.unitPrice)} each
         </span>
+        {line.print ? <PrintTag print={line.print} each={line.printUnitPrice} /> : null}
         {line.offer && !line.issue ? (
           <p className="small" style={{ margin: '6px 0 0' }}>
             <Link

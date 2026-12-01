@@ -101,13 +101,19 @@ export function OrderInvoice({ orderId }: { orderId: string }) {
             </tr>
           </thead>
           <tbody>
-            {order.items.map((item) => (
-              <tr key={item.sku} className="border-b align-top">
+            {order.items.map((item, index) => (
+              <tr key={`${item.sku}-${String(index)}`} className="border-b align-top">
                 <td className="py-2">
                   {item.productName}
                   <span className="text-muted-foreground block text-xs">
                     {item.size} · {item.colour} · {item.sku}
                   </span>
+                  {item.printText ? (
+                    <span className="block text-xs">
+                      Printed: <strong className="font-mono">{item.printText}</strong>
+                      {item.printFee > 0 ? ` (printing ${formatTaka(item.printFee)})` : ''}
+                    </span>
+                  ) : null}
                   {item.discount > 0 ? (
                     <span className="block text-xs">
                       {item.offerTitle ?? 'Offer'}: −{formatTaka(item.discount)}

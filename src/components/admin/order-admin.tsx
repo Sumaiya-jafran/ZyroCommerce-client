@@ -141,7 +141,7 @@ export function OrderAdmin({ orderId }: { orderId: string }) {
         <StatusActions
           order={order}
           busy={busy}
-          onChange={(to, note, cancelReason) =>
+          onChange={(to, note, cancelReason, faulty) =>
             run(
               () =>
                 browserApi.POST('/admin/orders/{id}/status', {
@@ -150,6 +150,7 @@ export function OrderAdmin({ orderId }: { orderId: string }) {
                     to,
                     ...(note ? { note } : {}),
                     ...(cancelReason ? { cancelReason } : {}),
+                    ...(faulty ? { faulty: true } : {}),
                   },
                 }),
               `Order is now: ${STAFF_STATUS_TEXT[to]}.`,
@@ -260,14 +261,36 @@ export function OrderAdmin({ orderId }: { orderId: string }) {
         <h3 id="items-heading" className="mb-3 font-semibold">
           Items
         </h3>
+        {order.hasPrintedItems && ['PENDING', 'CONFIRMED', 'PROCESSING'].includes(order.status) ? (
+          <div className="mb-3 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100">
+            <p className="font-medium">Print before packing</p>
+            <ul className="mt-1 list-disc pl-5">
+              {order.items
+                .filter((item) => item.printText)
+                .map((item, index) => (
+                  <li key={`${item.sku}-print-${String(index)}`}>
+                    {item.qty} × <strong className="font-mono">{item.printText}</strong> on{' '}
+                    {item.productName} ({item.size}, {item.colour})
+                  </li>
+                ))}
+            </ul>
+            <p className="mt-1 text-xs">Printed jerseys can only be returned when faulty.</p>
+          </div>
+        ) : null}
         <ul className="divide-y text-sm">
-          {order.items.map((item) => (
-            <li key={item.sku} className="flex gap-3 py-2">
+          {order.items.map((item, index) => (
+            <li key={`${item.sku}-${String(index)}`} className="flex gap-3 py-2">
               <span className="min-w-0 flex-1">
                 <span className="block font-medium">{item.productName}</span>
                 <span className="text-muted-foreground block text-xs">
                   {item.size} · {item.colour} · <span className="font-mono">{item.sku}</span>
                 </span>
+                {item.printText ? (
+                  <span className="mt-1 inline-flex items-center gap-2 rounded border border-amber-300 bg-amber-50 px-2 py-0.5 text-xs text-amber-950 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100">
+                    Print: <strong className="font-mono tracking-wide">{item.printText}</strong>
+                    {item.printFee > 0 ? <span>+{formatTaka(item.printFee)}</span> : null}
+                  </span>
+                ) : null}
                 {item.discount > 0 ? (
                   <span className="block text-xs text-emerald-800 dark:text-emerald-300">
                     {item.offerTitle ?? 'Offer'}: −{formatTaka(item.discount)}
@@ -377,10 +400,19 @@ function StatusActions({
 }: {
   order: AdminOrder;
   busy: boolean;
-  onChange: (to: OrderStatus, note: string, cancelReason: string) => Promise<boolean>;
+  onChange: (
+    to: OrderStatus,
+    note: string,
+    cancelReason: string,
+    faulty: boolean,
+  ) => Promise<boolean>;
 }) {
   const [pending, setPending] = useState<OrderStatus | null>(null);
   const [note, setNote] = useState('');
+  const [faulty, setFaulty] = useState(false);
+  // Printed jerseys come back only when faulty (A-105); a failed delivery is not a return.
+  const printedReturn =
+    pending === 'RETURNED' && order.status === 'DELIVERED' && order.hasPrintedItems;
   const [error, setError] = useState<string | null>(null);
   const targets = order.nextStatuses.filter(
     (s) => s !== 'RETURNED' || order.status !== 'DELIVERED' || order.returnWindowOpen,
@@ -392,15 +424,23 @@ function StatusActions({
       setError('Say why the order is cancelled.');
       return;
     }
+    if (printedReturn && (!faulty || note.trim().length < 3)) {
+      setError(
+        'Printed jerseys can only be returned when they are faulty. Tick the box and say what is wrong.',
+      );
+      return;
+    }
     setError(null);
     const ok = await onChange(
       pending,
       pending === 'CANCELLED' ? '' : note.trim(),
       pending === 'CANCELLED' ? note.trim() : '',
+      printedReturn && faulty,
     );
     if (ok) {
       setPending(null);
       setNote('');
+      setFaulty(false);
     }
   }
 
@@ -434,9 +474,32 @@ function StatusActions({
       ) : null}
       {pending ? (
         <div className="flex flex-col gap-3 rounded-md border p-3">
+          {printedReturn ? (
+            <div className="flex flex-col gap-1 text-sm">
+              <p className="text-muted-foreground text-xs">
+                This order has printed jerseys. They can only be returned when they are faulty.
+              </p>
+              <label className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={faulty}
+                  onChange={(e) => {
+                    setFaulty(e.target.checked);
+                  }}
+                />
+                The printed items are faulty
+              </label>
+            </div>
+          ) : null}
           <TextField
             id="status-note"
-            label={pending === 'CANCELLED' ? 'Reason for cancelling' : 'Note (optional)'}
+            label={
+              pending === 'CANCELLED'
+                ? 'Reason for cancelling'
+                : printedReturn
+                  ? 'What is wrong with them'
+                  : 'Note (optional)'
+            }
             maxLength={300}
             value={note}
             onChange={(e) => {

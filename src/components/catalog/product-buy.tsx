@@ -11,6 +11,7 @@ import { useToast } from '@/components/home/toast';
 import { swatchFor } from '@/lib/catalog/colours';
 import { fallbackImage, STOCK_COLOUR } from '@/lib/catalog/home';
 import type { ProductDetail } from '@/lib/catalog/types';
+import { printText, type PrintRequest } from '@/lib/cart/types';
 import { useCart } from '@/lib/cart/use-cart';
 import { formatTaka } from '@/lib/money';
 import { cn } from '@/lib/utils';
@@ -56,6 +57,8 @@ export function ProductBuy({
   const [state, setState] = useState<'idle' | 'adding' | 'added'>('idle');
   const [drawer, setDrawer] = useState(false);
   const [chart, setChart] = useState(false);
+  const [print, setPrint] = useState<PrintChoice>({ on: false, name: '', number: '' });
+  const printing = product.printing;
 
   const forColour = product.variants.filter((v) => v.colour === colour);
   const selected = forColour.find((v) => v.id === variantId) ?? null;
@@ -63,6 +66,8 @@ export function ProductBuy({
   const unit = selected?.price ?? product.price;
   const was = selected?.originalPrice ?? product.originalPrice;
   const maxQty = cart?.limits.maxQtyPerVariant ?? 5;
+  const printCheck = printing ? checkPrint(print, printing) : null;
+  const printEach = printCheck?.print ? (printing?.price ?? 0) : 0;
   const stock = stockLine(selected);
   const soldOut = !product.inStock;
 
@@ -79,8 +84,14 @@ export function ProductBuy({
       toast('That size is sold out. Ask on WhatsApp');
       return false;
     }
+    if (printCheck?.error) {
+      toast(printCheck.error);
+      document.getElementById('print-name')?.focus();
+      return false;
+    }
     setState('adding');
-    const result = await add(selected.id, qty);
+    const chosen = printCheck?.print ?? null;
+    const result = chosen ? await add(selected.id, qty, chosen) : await add(selected.id, qty);
     if (!result.ok) {
       setState('idle');
       toast(result.message);
@@ -107,7 +118,7 @@ export function ProductBuy({
       : state === 'added'
         ? 'Added ✓'
         : selected
-          ? `Add to cart · ${formatTaka(unit * qty)}`
+          ? `Add to cart · ${formatTaka((unit + printEach) * qty)}`
           : 'Select a size';
 
   return (
@@ -197,6 +208,19 @@ export function ProductBuy({
           {soldOut && !selected ? 'Sold out in every size' : stock.text}
         </p>
       </div>
+
+      {printing && !sizeOut && !soldOut ? (
+        <PrintPicker
+          printing={printing}
+          colour={colour}
+          value={print}
+          error={printCheck?.error ?? null}
+          onChange={(change) => {
+            setPrint((p) => ({ ...p, ...change }));
+            setState('idle');
+          }}
+        />
+      ) : null}
 
       {sizeOut || (soldOut && !selected) ? (
         <div className="notice wa">
@@ -311,6 +335,8 @@ export function ProductBuy({
           product={product}
           variant={selected}
           qty={qty}
+          print={printCheck?.print ?? null}
+          printEach={printEach}
           onClose={() => {
             setDrawer(false);
           }}
@@ -432,11 +458,15 @@ function AddedDrawer({
   product,
   variant,
   qty,
+  print,
+  printEach,
   onClose,
 }: {
   product: ProductDetail;
   variant: Variant;
   qty: number;
+  print: PrintRequest | null;
+  printEach: number;
   onClose: () => void;
 }) {
   useDialog(onClose);
@@ -471,8 +501,11 @@ function AddedDrawer({
               <strong>{product.name}</strong>
               <p className="small" style={{ margin: '4px 0 0' }}>
                 Size {variant.size} · {variant.colour} · Qty {qty}
+                {print
+                  ? ` · Printed ${printText({ name: print.name ?? null, number: print.number ?? null })}`
+                  : ''}
               </p>
-              <strong>{formatTaka(variant.price * qty)}</strong>
+              <strong>{formatTaka((variant.price + printEach) * qty)}</strong>
             </div>
           </div>
           {cart ? (
@@ -519,6 +552,139 @@ export function FreeDeliveryBar({
       <b aria-hidden="true">
         <i style={{ width: `${String(pct)}%` }} />
       </b>
+    </div>
+  );
+}
+
+type Printing = NonNullable<ProductDetail['printing']>;
+
+/** What the shopper has typed for printing (R2-3). */
+export interface PrintChoice {
+  on: boolean;
+  name: string;
+  number: string;
+}
+
+/**
+ * Checks the shopper's print the way the server will, so mistakes show while typing. The server
+ * checks again and has the last word.
+ */
+export function checkPrint(
+  choice: PrintChoice,
+  printing: Printing,
+): { print: PrintRequest | null; error: string | null } {
+  if (!choice.on) return { print: null, error: null };
+  const name = choice.name.trim().replace(/\s+/g, ' ').toUpperCase();
+  const number = choice.number.trim();
+  if (name === '' && number === '') {
+    return { print: null, error: 'Type a name, a number or both, or untick printing.' };
+  }
+  if (name !== '' && (!/^[A-Z .'-]+$/.test(name) || !/[A-Z]/.test(name))) {
+    return { print: null, error: 'Use English letters for the name.' };
+  }
+  if (name.length > printing.nameMaxLength) {
+    return {
+      print: null,
+      error: `The name can be at most ${String(printing.nameMaxLength)} characters.`,
+    };
+  }
+  if (number !== '' && (!/^\d{1,2}$/.test(number) || Number(number) > printing.numberMax)) {
+    return { print: null, error: `Choose a number from 0 to ${String(printing.numberMax)}.` };
+  }
+  return {
+    print: { name: name === '' ? null : name, number: number === '' ? null : Number(number) },
+    error: null,
+  };
+}
+
+/** Name and number printing on the product page, with a live preview of the shirt back. */
+function PrintPicker({
+  printing,
+  colour,
+  value,
+  error,
+  onChange,
+}: {
+  printing: Printing;
+  colour: string;
+  value: PrintChoice;
+  error: string | null;
+  onChange: (change: Partial<PrintChoice>) => void;
+}) {
+  const shownName = value.name.trim().replace(/\s+/g, ' ').toUpperCase();
+  return (
+    <div className="printpick">
+      <label className="print-toggle">
+        <input
+          type="checkbox"
+          checked={value.on}
+          onChange={(e) => {
+            onChange({ on: e.target.checked });
+          }}
+        />
+        <span>
+          <strong>Add a name &amp; number</strong>
+          <small>+{formatTaka(printing.price)} per jersey · printed before we ship</small>
+        </span>
+      </label>
+      {value.on ? (
+        <div className="print-body">
+          <div className="print-fields">
+            <label htmlFor="print-name">
+              Name <small>(up to {printing.nameMaxLength} characters)</small>
+            </label>
+            <input
+              id="print-name"
+              className="inp-s print-inp"
+              autoComplete="off"
+              autoCapitalize="characters"
+              spellCheck={false}
+              maxLength={printing.nameMaxLength}
+              placeholder="YOUR NAME"
+              value={value.name}
+              aria-invalid={error !== null}
+              aria-describedby={error ? 'print-error' : undefined}
+              onChange={(e) => {
+                onChange({ name: e.target.value });
+              }}
+            />
+            <label htmlFor="print-number">
+              Number <small>(0 to {printing.numberMax})</small>
+            </label>
+            <input
+              id="print-number"
+              className="inp-s print-inp"
+              inputMode="numeric"
+              autoComplete="off"
+              maxLength={2}
+              placeholder="10"
+              value={value.number}
+              aria-invalid={error !== null}
+              aria-describedby={error ? 'print-error' : undefined}
+              onChange={(e) => {
+                onChange({ number: e.target.value.replace(/\D/g, '') });
+              }}
+            />
+            {error ? (
+              <p className="print-err" id="print-error" role="alert">
+                {error}
+              </p>
+            ) : (
+              <p className="small" style={{ margin: 0 }}>
+                Printed jerseys can only be returned if they are faulty.
+              </p>
+            )}
+          </div>
+          <div
+            className="print-prev"
+            aria-hidden="true"
+            style={{ '--c': swatchFor(colour) } as React.CSSProperties}
+          >
+            <span className="pp-name">{shownName || 'NAME'}</span>
+            <span className="pp-num">{value.number.trim() || '00'}</span>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }
