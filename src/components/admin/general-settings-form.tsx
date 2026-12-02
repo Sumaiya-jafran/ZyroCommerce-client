@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 
 import { FormMessage } from '@/components/auth/form-message';
 import { Button } from '@/components/ui/button';
+import type { CourierOption } from '@/lib/admin/orders';
 import { buildSettingsBody, settingsToForm, type SettingsForm } from '@/lib/admin/staff';
 import { browserApi } from '@/lib/api/browser';
 import { apiMessage } from '@/lib/auth/messages';
@@ -254,10 +255,10 @@ export function GeneralSettingsForm() {
           ]}
         />
         <p className="text-muted-foreground text-xs">
-          No courier is connected yet, so bookings use the built-in test courier whatever this says.
-          Once a courier is set up, this decides whether bookings go to its sandbox or its live
-          service.
+          This decides whether bookings with a connected courier go to its sandbox or its live
+          service. The built-in test courier is used until one is connected.
         </p>
+        <CourierStatus />
       </Section>
 
       {message ? <FormMessage tone={message.tone}>{message.text}</FormMessage> : null}
@@ -267,5 +268,55 @@ export function GeneralSettingsForm() {
         </Button>
       </div>
     </form>
+  );
+}
+
+/**
+ * Pathao, Steadfast and RedX with their connection state (A-109). A courier is connected on the
+ * server with its API keys; there is nothing to fill in here.
+ */
+function CourierStatus() {
+  const [items, setItems] = useState<CourierOption[] | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    void browserApi
+      .GET('/admin/couriers')
+      .then(({ data }) => {
+        if (!cancelled && data) setItems(data.items.filter((c) => c.provider !== 'MOCK'));
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  if (!items) return null;
+  return (
+    <div className="flex flex-col gap-2">
+      <h3 className="text-sm font-medium">Couriers</h3>
+      <ul className="divide-y rounded-md border text-sm">
+        {items.map((c) => (
+          <li key={c.provider} className="flex items-center justify-between gap-3 px-3 py-2">
+            <span>{c.label}</span>
+            <span
+              className={
+                c.connected
+                  ? 'rounded bg-emerald-50 px-2 py-0.5 text-xs text-emerald-800'
+                  : 'bg-muted text-muted-foreground rounded px-2 py-0.5 text-xs'
+              }
+            >
+              {c.connected ? 'Connected' : 'Not connected yet'}
+            </span>
+          </li>
+        ))}
+      </ul>
+      {items.some((c) => !c.connected) ? (
+        <p className="text-muted-foreground text-xs">
+          Couriers that are not connected cannot be booked yet. Their API keys are added on the
+          server when the shop goes live.
+        </p>
+      ) : null}
+    </div>
   );
 }

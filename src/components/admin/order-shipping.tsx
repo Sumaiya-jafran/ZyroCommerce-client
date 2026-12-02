@@ -57,8 +57,10 @@ export function OrderShipping({
       .GET('/admin/couriers')
       .then(({ data }) => {
         if (cancelled || !data) return;
-        setCouriers(data.items);
-        setCourier((current) => current || (data.items[0]?.provider ?? ''));
+        // Pathao, Steadfast and RedX are listed before their keys are added; only connected ones book.
+        const usable = data.items.filter((c) => c.connected);
+        setCouriers(usable);
+        setCourier((current) => current || (usable[0]?.provider ?? ''));
       })
       .catch(() => undefined);
     return () => {

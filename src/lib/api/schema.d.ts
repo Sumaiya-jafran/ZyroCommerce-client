@@ -3547,7 +3547,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** Couriers that can be booked. Only the test courier exists until one is set up (Q-03). */
+    /** Every courier the shop can use, and whether it is connected (A-109). Pathao, Steadfast and RedX are always listed; one is connected only when its API keys are set on the server. Only connected couriers can be booked. */
     get: {
       parameters: {
         query?: never;
@@ -3569,6 +3569,7 @@ export interface paths {
                 provider: 'MOCK' | 'PATHAO' | 'STEADFAST' | 'REDX';
                 label: string;
                 canSimulate: boolean;
+                connected: boolean;
               }[];
             };
           };

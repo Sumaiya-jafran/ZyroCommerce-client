@@ -21,7 +21,14 @@ const ids = ['0190a000-0000-7000-8000-000000000001', '0190a000-0000-7000-8000-00
 beforeEach(() => {
   GET.mockReset();
   POST.mockReset();
-  GET.mockResolvedValue({ data: { items: [{ provider: 'MOCK', label: 'Mock courier' }] } });
+  GET.mockResolvedValue({
+    data: {
+      items: [
+        { provider: 'MOCK', label: 'Mock courier', canSimulate: true, connected: true },
+        { provider: 'PATHAO', label: 'Pathao', canSimulate: false, connected: false },
+      ],
+    },
+  });
 });
 
 describe('BulkBar', () => {
@@ -86,6 +93,8 @@ describe('BulkBar', () => {
     const onDone = vi.fn();
     render(<BulkBar ids={ids} canUpdate canShip onClear={vi.fn()} onDone={onDone} />);
     fireEvent.click(await screen.findByRole('button', { name: 'Book 2 orders with courier' }));
+    // A courier without keys is not offered for booking.
+    expect(screen.queryByRole('option', { name: 'Pathao' })).not.toBeInTheDocument();
     await vi.waitFor(() => {
       expect(onDone).toHaveBeenCalledWith({
         tone: 'error',
