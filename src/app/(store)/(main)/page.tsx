@@ -14,7 +14,15 @@ import {
 } from '@/components/home/sections';
 import { TeamFinder } from '@/components/home/team-finder';
 import { OffersBand } from '@/components/offers/offer-banner';
-import { getFilters, getLiveOffers, getPlaces, getProducts, getShopInfo } from '@/lib/catalog/data';
+import { FeaturedReviews } from '@/components/reviews/featured-reviews';
+import {
+  getFeaturedReviews,
+  getFilters,
+  getLiveOffers,
+  getPlaces,
+  getProducts,
+  getShopInfo,
+} from '@/lib/catalog/data';
 import { whatsappHref } from '@/lib/catalog/delivery';
 import type { ProductCard } from '@/lib/catalog/types';
 
@@ -43,13 +51,14 @@ function featuredFrom(products: ProductCard[]): FeaturedJersey | null {
 
 async function HomeContent() {
   await connection();
-  const [info, filters, newest, popular, places, offers] = await Promise.all([
+  const [info, filters, newest, popular, places, offers, reviews] = await Promise.all([
     getShopInfo().catch(() => null),
     getFilters().catch(() => null),
     getProducts({ sort: 'newest', page: 1, pageSize: 10 }).catch(() => null),
     getProducts({ sort: 'popular', page: 1, pageSize: 4 }).catch(() => null),
     getPlaces().catch(() => null),
     getLiveOffers().catch(() => []),
+    getFeaturedReviews().catch(() => []),
   ]);
   const whatsapp = whatsappHref(
     info?.whatsappNumber ?? null,
@@ -81,6 +90,7 @@ async function HomeContent() {
       )}
       <CategoryTiles categories={categories} />
       <BestSellers products={popular?.items ?? []} whatsapp={whatsapp} />
+      <FeaturedReviews reviews={reviews} />
       <HowItWorks />
       {info ? <DeliveryAndTrack info={info} places={places} /> : null}
       <PrintingBand whatsapp={whatsapp} />

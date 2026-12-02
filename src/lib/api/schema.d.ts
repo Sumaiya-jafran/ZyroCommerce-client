@@ -395,6 +395,167 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/account/reviews/{productId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Whether the customer may review this product, and their review if they wrote one. */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          productId: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              canReview: boolean;
+              review: {
+                /** Format: uuid */
+                id: string;
+                rating: number;
+                body: string;
+                authorName: string;
+                /** @enum {string} */
+                status: 'PENDING' | 'APPROVED' | 'REJECTED';
+                /** Format: date-time */
+                createdAt: string;
+                /** Format: date-time */
+                updatedAt: string;
+              } | null;
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    /** Writes or rewrites the customer’s review (needs a delivered order with the product). It waits for staff approval again. */
+    put: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          productId: string;
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': {
+            rating: number;
+            body: string;
+          };
+        };
+      };
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              canReview: boolean;
+              review: {
+                /** Format: uuid */
+                id: string;
+                rating: number;
+                body: string;
+                authorName: string;
+                /** @enum {string} */
+                status: 'PENDING' | 'APPROVED' | 'REJECTED';
+                /** Format: date-time */
+                createdAt: string;
+                /** Format: date-time */
+                updatedAt: string;
+              } | null;
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    post?: never;
+    /** Deletes the customer’s review of this product. */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          productId: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              canReview: boolean;
+              review: {
+                /** Format: uuid */
+                id: string;
+                rating: number;
+                body: string;
+                authorName: string;
+                /** @enum {string} */
+                status: 'PENDING' | 'APPROVED' | 'REJECTED';
+                /** Format: date-time */
+                createdAt: string;
+                /** Format: date-time */
+                updatedAt: string;
+              } | null;
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/account/sessions': {
     parameters: {
       query?: never;
@@ -1009,6 +1170,7 @@ export interface paths {
                 | 'STAFF_MANAGE'
                 | 'SETTINGS_MANAGE'
                 | 'OFFERS_MANAGE'
+                | 'REVIEWS_MANAGE'
               )[];
             };
           };
@@ -6649,6 +6811,166 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/admin/reviews': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Reviews by status; pending ones oldest first. Includes counts for each status. */
+    get: {
+      parameters: {
+        query?: {
+          status?: 'PENDING' | 'APPROVED' | 'REJECTED';
+          featured?: 'true' | 'false';
+          page?: number;
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              items: {
+                /** Format: uuid */
+                id: string;
+                rating: number;
+                body: string;
+                authorName: string;
+                customerEmail: string | null;
+                /** @enum {string} */
+                status: 'PENDING' | 'APPROVED' | 'REJECTED';
+                featured: boolean;
+                staffNote: string | null;
+                product: {
+                  /** Format: uuid */
+                  id: string;
+                  name: string;
+                  slug: string;
+                };
+                /** Format: date-time */
+                createdAt: string;
+                /** Format: date-time */
+                updatedAt: string;
+                moderatedAt: string | null;
+              }[];
+              total: number;
+              page: number;
+              pageSize: number;
+              counts: {
+                PENDING: number;
+                APPROVED: number;
+                REJECTED: number;
+                featured: number;
+              };
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/reviews/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Approves or rejects a review, features it on the homepage, or sets the staff note. Rejecting un-features it. */
+    patch: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': {
+            /** @enum {string} */
+            status?: 'APPROVED' | 'REJECTED';
+            featured?: boolean;
+            staffNote?: string | null;
+          };
+        };
+      };
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** Format: uuid */
+              id: string;
+              rating: number;
+              body: string;
+              authorName: string;
+              customerEmail: string | null;
+              /** @enum {string} */
+              status: 'PENDING' | 'APPROVED' | 'REJECTED';
+              featured: boolean;
+              staffNote: string | null;
+              product: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                slug: string;
+              };
+              /** Format: date-time */
+              createdAt: string;
+              /** Format: date-time */
+              updatedAt: string;
+              moderatedAt: string | null;
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    trace?: never;
+  };
   '/admin/settings/delivery': {
     parameters: {
       query?: never;
@@ -6998,6 +7320,7 @@ export interface paths {
                   | 'STAFF_MANAGE'
                   | 'SETTINGS_MANAGE'
                   | 'OFFERS_MANAGE'
+                  | 'REVIEWS_MANAGE'
                 )[];
                 lastSignInAt: string | null;
                 /** Format: date-time */
@@ -7018,6 +7341,7 @@ export interface paths {
                 | 'STAFF_MANAGE'
                 | 'SETTINGS_MANAGE'
                 | 'OFFERS_MANAGE'
+                | 'REVIEWS_MANAGE'
               )[];
               presets: {
                 /** @enum {string} */
@@ -7037,6 +7361,7 @@ export interface paths {
                   | 'STAFF_MANAGE'
                   | 'SETTINGS_MANAGE'
                   | 'OFFERS_MANAGE'
+                  | 'REVIEWS_MANAGE'
                 )[];
               }[];
             };
@@ -7084,6 +7409,7 @@ export interface paths {
               | 'STAFF_MANAGE'
               | 'SETTINGS_MANAGE'
               | 'OFFERS_MANAGE'
+              | 'REVIEWS_MANAGE'
             )[];
           };
         };
@@ -7120,6 +7446,7 @@ export interface paths {
                 | 'STAFF_MANAGE'
                 | 'SETTINGS_MANAGE'
                 | 'OFFERS_MANAGE'
+                | 'REVIEWS_MANAGE'
               )[];
               lastSignInAt: string | null;
               /** Format: date-time */
@@ -7194,6 +7521,7 @@ export interface paths {
                 | 'STAFF_MANAGE'
                 | 'SETTINGS_MANAGE'
                 | 'OFFERS_MANAGE'
+                | 'REVIEWS_MANAGE'
               )[];
               lastSignInAt: string | null;
               /** Format: date-time */
@@ -7248,6 +7576,7 @@ export interface paths {
               | 'STAFF_MANAGE'
               | 'SETTINGS_MANAGE'
               | 'OFFERS_MANAGE'
+              | 'REVIEWS_MANAGE'
             )[];
           };
         };
@@ -7284,6 +7613,7 @@ export interface paths {
                 | 'STAFF_MANAGE'
                 | 'SETTINGS_MANAGE'
                 | 'OFFERS_MANAGE'
+                | 'REVIEWS_MANAGE'
               )[];
               lastSignInAt: string | null;
               /** Format: date-time */
@@ -7362,6 +7692,7 @@ export interface paths {
                 | 'STAFF_MANAGE'
                 | 'SETTINGS_MANAGE'
                 | 'OFFERS_MANAGE'
+                | 'REVIEWS_MANAGE'
               )[];
               lastSignInAt: string | null;
               /** Format: date-time */
@@ -9885,6 +10216,138 @@ export interface paths {
                 /** @enum {string} */
                 database: 'up' | 'down';
               };
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/reviews/featured': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Approved reviews staff chose for the homepage, newest pick first (at most 6). */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              items: {
+                /** Format: uuid */
+                id: string;
+                rating: number;
+                body: string;
+                authorName: string;
+                /** Format: date-time */
+                createdAt: string;
+                product: {
+                  name: string;
+                  slug: string;
+                  image: {
+                    url: string;
+                    altText: string;
+                    width: number;
+                    height: number;
+                  } | null;
+                };
+              }[];
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/reviews/products/{slug}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Approved reviews of a product, newest first, with its average rating. */
+    get: {
+      parameters: {
+        query?: {
+          page?: number;
+        };
+        header?: never;
+        path: {
+          slug: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              summary: {
+                average: number | null;
+                count: number;
+                stars: number[];
+              };
+              items: {
+                /** Format: uuid */
+                id: string;
+                rating: number;
+                body: string;
+                authorName: string;
+                /** Format: date-time */
+                createdAt: string;
+              }[];
+              page: number;
+              pageSize: number;
+              total: number;
             };
           };
         };

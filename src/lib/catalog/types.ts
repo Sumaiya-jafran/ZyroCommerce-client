@@ -11,6 +11,10 @@ export type ProductCard = ProductPage['items'][number];
 export type ProductDetail = Json<'/catalog/products/{slug}', 'get'>;
 export type CatalogFilters = Json<'/catalog/filters', 'get'>;
 export type ShopInfo = Json<'/shop/info', 'get'>;
+export type ProductReviews = Json<'/reviews/products/{slug}', 'get'>;
+export type PublicReview = ProductReviews['items'][number];
+export type RatingSummary = ProductReviews['summary'];
+export type FeaturedReview = Json<'/reviews/featured', 'get'>['items'][number];
 export type ProductQuery = NonNullable<paths['/catalog/products']['get']['parameters']['query']>;
 
 export const SORT_OPTIONS = [

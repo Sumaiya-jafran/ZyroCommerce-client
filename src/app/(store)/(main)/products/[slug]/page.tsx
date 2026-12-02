@@ -11,10 +11,12 @@ import { WhatsAppIcon } from '@/components/home/icons';
 import { BestSellerCard } from '@/components/home/product-tiles';
 import { OfferCallout } from '@/components/offers/offer-callout';
 import { Crumbs } from '@/components/store/page-head';
-import { getProduct, getRelatedProducts, getShopInfo } from '@/lib/catalog/data';
+import { ProductReviews } from '@/components/reviews/product-reviews';
+import { Stars } from '@/components/reviews/stars';
+import { getProduct, getProductReviews, getRelatedProducts, getShopInfo } from '@/lib/catalog/data';
 import { jsonLd, summariseDelivery, whatsappHref } from '@/lib/catalog/delivery';
 import { percentOff } from '@/lib/catalog/home';
-import type { ProductDetail, ShopInfo } from '@/lib/catalog/types';
+import type { ProductDetail, RatingSummary, ShopInfo } from '@/lib/catalog/types';
 import { formatTaka } from '@/lib/money';
 import { SHOP_NAME, SITE_URL } from '@/lib/site';
 
@@ -86,7 +88,11 @@ function deliveryLine(info: ShopInfo | null): string | null {
 async function ProductView({ params }: { params: PageProps<'/products/[slug]'>['params'] }) {
   const { slug } = await params;
   await connection();
-  const [product, info] = await Promise.all([getProduct(slug), getShopInfo().catch(() => null)]);
+  const [product, info, reviews] = await Promise.all([
+    getProduct(slug),
+    getShopInfo().catch(() => null),
+    getProductReviews(slug).catch(() => null),
+  ]);
   if (!product) notFound();
 
   const url = `${SITE_URL}/products/${product.slug}`;
@@ -108,7 +114,9 @@ async function ProductView({ params }: { params: PageProps<'/products/[slug]'>['
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: jsonLd(structuredData(product, url)) }}
+        dangerouslySetInnerHTML={{
+          __html: jsonLd(structuredData(product, url, reviews?.summary ?? null)),
+        }}
       />
       <Crumbs trail={trail} current={product.name} />
       <div className="pdp">
@@ -120,6 +128,17 @@ async function ProductView({ params }: { params: PageProps<'/products/[slug]'>['
               .join(' · ')}
           </span>
           <h1 className="disp">{product.name}</h1>
+          {reviews && reviews.summary.count > 0 && reviews.summary.average !== null ? (
+            <a href="#reviews" className="rv-link">
+              <Stars value={reviews.summary.average} />
+              <span>
+                {reviews.summary.average.toFixed(1)} ·{' '}
+                {reviews.summary.count === 1
+                  ? '1 review'
+                  : `${String(reviews.summary.count)} reviews`}
+              </span>
+            </a>
+          ) : null}
           {product.offer ? <OfferCallout offer={product.offer} /> : null}
           <ProductBuy product={product} whatsapp={whatsapp}>
             <div className="notice info">
@@ -159,6 +178,12 @@ async function ProductView({ params }: { params: PageProps<'/products/[slug]'>['
           </ProductBuy>
         </div>
       </div>
+      <ProductReviews
+        productId={product.id}
+        productName={product.name}
+        slug={product.slug}
+        initial={reviews}
+      />
     </>
   );
 }
@@ -196,7 +221,7 @@ async function RelatedProducts({ params }: { params: PageProps<'/products/[slug]
 }
 
 /** schema.org Product with an AggregateOffer across variants (prices in taka, currency BDT). */
-function structuredData(product: ProductDetail, url: string) {
+function structuredData(product: ProductDetail, url: string, rating: RatingSummary | null) {
   const prices = product.variants.map((v) => v.price);
   const toTaka = (paisa: number) => (paisa / 100).toFixed(2);
   return {
@@ -208,6 +233,18 @@ function structuredData(product: ProductDetail, url: string) {
     sku: product.variants[0]?.sku,
     image: product.images.map((i) => new URL(i.url, url).toString()),
     ...(product.brand ? { brand: { '@type': 'Brand', name: product.brand.name } } : {}),
+    // Only approved reviews from customers whose order was delivered (R2-5).
+    ...(rating && rating.count > 0 && rating.average !== null
+      ? {
+          aggregateRating: {
+            '@type': 'AggregateRating',
+            ratingValue: rating.average.toFixed(1),
+            reviewCount: rating.count,
+            bestRating: 5,
+            worstRating: 1,
+          },
+        }
+      : {}),
     offers: {
       '@type': 'AggregateOffer',
       priceCurrency: 'BDT',

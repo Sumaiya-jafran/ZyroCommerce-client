@@ -35,6 +35,7 @@ export const PERMISSION_TEXT: Record<Permission, string> = {
   STAFF_MANAGE: 'Manage staff and see the audit log',
   SETTINGS_MANAGE: 'Manage settings',
   OFFERS_MANAGE: 'Manage offers and coupons',
+  REVIEWS_MANAGE: 'Moderate reviews',
 };
 
 /** The order permissions are shown in on the staff page, grouped like the PRD matrix. */
@@ -49,6 +50,7 @@ export const PERMISSION_ORDER: Permission[] = [
   'PRODUCTS_MANAGE',
   'STOCK_MANAGE',
   'OFFERS_MANAGE',
+  'REVIEWS_MANAGE',
   'REPORTS_LIMITED',
   'REPORTS_FULL',
   'STAFF_MANAGE',

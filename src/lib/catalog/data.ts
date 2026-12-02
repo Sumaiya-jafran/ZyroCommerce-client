@@ -6,7 +6,15 @@ import { serverApi } from '@/lib/api/server';
 
 import type { OfferPage, PublicOffer } from '@/lib/offers';
 
-import type { CatalogFilters, ProductDetail, ProductPage, ProductQuery, ShopInfo } from './types';
+import type {
+  CatalogFilters,
+  FeaturedReview,
+  ProductDetail,
+  ProductPage,
+  ProductQuery,
+  ProductReviews,
+  ShopInfo,
+} from './types';
 
 export class CatalogUnavailableError extends Error {
   constructor(what: string, status: number) {
@@ -102,4 +110,22 @@ export async function getOfferPage(slug: string): Promise<OfferPage | null> {
   if (response.status === 404 || response.status === 400) return null;
   if (!data) throw new CatalogUnavailableError('offer', response.status);
   return data;
+}
+
+/** Approved reviews and the rating of a product (R2-5). Null if they cannot be loaded. */
+export async function getProductReviews(slug: string): Promise<ProductReviews | null> {
+  'use cache';
+  cacheLife('minutes');
+  const { data } = await serverApi.GET('/reviews/products/{slug}', {
+    params: { path: { slug }, query: { page: 1 } },
+  });
+  return data ?? null;
+}
+
+/** Reviews staff picked for the homepage (R2-5). Empty if they cannot be loaded. */
+export async function getFeaturedReviews(): Promise<FeaturedReview[]> {
+  'use cache';
+  cacheLife('minutes');
+  const { data } = await serverApi.GET('/reviews/featured');
+  return data?.items ?? [];
 }
