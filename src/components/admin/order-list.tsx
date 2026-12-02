@@ -16,6 +16,7 @@ import {
   STAFF_STATUS_TEXT,
   STATUS_ACTION,
   type AdminOrderList,
+  type CourierOption,
   type OrderStatus,
 } from '@/lib/admin/orders';
 import { apiMessage } from '@/lib/auth/messages';
@@ -43,7 +44,10 @@ export function OrderStatusBadge({ status }: { status: OrderStatus }) {
   );
 }
 
-/** Orders with search, status filter, the phone-check queue and bulk status changes (FR-10). */
+/**
+ * Orders with search, status filter, the phone-check queue and bulk actions on the selected
+ * orders: status change (FR-10), invoices, CSV and courier booking (R2-6, FR-R2-22 to 24).
+ */
 export function OrderList() {
   const { can } = useAdmin();
   const params = useSearchParams();
@@ -205,9 +209,14 @@ export function OrderList() {
       ) : null}
 
       {bulkMessage ? <FormMessage tone={bulkMessage.tone}>{bulkMessage.text}</FormMessage> : null}
-      {canUpdate && selected.size > 0 ? (
+      {selected.size > 0 && list ? (
         <BulkBar
-          ids={[...selected]}
+          ids={list.items.filter((o) => selected.has(o.id)).map((o) => o.id)}
+          canUpdate={canUpdate}
+          canShip={canUpdate && can('COURIERS_MANAGE')}
+          onClear={() => {
+            setSelected(new Set());
+          }}
           onDone={(result) => {
             setBulkMessage(result);
             setVersion((v) => v + 1);
@@ -216,20 +225,32 @@ export function OrderList() {
       ) : null}
 
       {list && list.items.length > 0 ? (
+        <label className="flex items-center gap-2 self-start text-sm">
+          <input
+            type="checkbox"
+            className="size-5"
+            checked={list.items.every((o) => selected.has(o.id))}
+            onChange={(e) => {
+              setSelected(e.target.checked ? new Set(list.items.map((o) => o.id)) : new Set());
+            }}
+          />
+          Select all on this page
+        </label>
+      ) : null}
+
+      {list && list.items.length > 0 ? (
         <ul className="bg-background divide-y rounded-lg border">
           {list.items.map((o) => (
             <li key={o.id} className="flex items-start gap-3 p-3">
-              {canUpdate ? (
-                <input
-                  type="checkbox"
-                  className="mt-1 size-5 shrink-0"
-                  aria-label={`Select ${o.orderNumber}`}
-                  checked={selected.has(o.id)}
-                  onChange={() => {
-                    toggle(o.id);
-                  }}
-                />
-              ) : null}
+              <input
+                type="checkbox"
+                className="mt-1 size-5 shrink-0"
+                aria-label={`Select ${o.orderNumber}`}
+                checked={selected.has(o.id)}
+                onChange={() => {
+                  toggle(o.id);
+                }}
+              />
               <button
                 type="button"
                 className="flex min-w-0 flex-1 flex-col gap-1 text-left"
@@ -294,18 +315,49 @@ export function OrderList() {
 
 type Message = { tone: 'error' | 'success'; text: string } | null;
 
-function BulkBar({ ids, onDone }: { ids: string[]; onDone: (result: Message) => void }) {
+export function BulkBar({
+  ids,
+  canUpdate,
+  canShip,
+  onClear,
+  onDone,
+}: {
+  ids: string[];
+  canUpdate: boolean;
+  canShip: boolean;
+  onClear: () => void;
+  onDone: (result: Message) => void;
+}) {
   const [to, setTo] = useState<OrderStatus>('CONFIRMED');
   const [reason, setReason] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<'status' | 'csv' | 'ship' | null>(null);
   const [message, setMessage] = useState<Message>(null);
+  const [couriers, setCouriers] = useState<CourierOption[]>([]);
+  const [courier, setCourier] = useState<CourierOption['provider'] | ''>('');
+  const count = `${String(ids.length)} ${ids.length === 1 ? 'order' : 'orders'}`;
 
-  async function apply() {
+  useEffect(() => {
+    if (!canShip) return;
+    let cancelled = false;
+    void browserApi
+      .GET('/admin/couriers')
+      .then(({ data }) => {
+        if (cancelled || !data) return;
+        setCouriers(data.items);
+        setCourier((current) => current || (data.items[0]?.provider ?? ''));
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [canShip]);
+
+  async function applyStatus() {
     if (to === 'CANCELLED' && reason.trim().length < 3) {
       setMessage({ tone: 'error', text: 'Say why these orders are cancelled.' });
       return;
     }
-    setBusy(true);
+    setBusy('status');
     setMessage(null);
     try {
       const { data, error } = await browserApi.POST('/admin/orders/bulk-status', {
@@ -330,42 +382,145 @@ function BulkBar({ ids, onDone }: { ids: string[]; onDone: (result: Message) => 
     } catch {
       setMessage({ tone: 'error', text: apiMessage(null) });
     } finally {
-      setBusy(false);
+      setBusy(null);
+    }
+  }
+
+  async function downloadCsv() {
+    setBusy('csv');
+    setMessage(null);
+    try {
+      const { data, error, response } = await browserApi.POST('/admin/orders/export', {
+        body: { orderIds: ids },
+        parseAs: 'blob',
+      });
+      if (!data) {
+        setMessage({ tone: 'error', text: apiMessage(error) });
+        return;
+      }
+      const name =
+        /filename="([^"]+)"/.exec(response.headers.get('content-disposition') ?? '')?.[1] ??
+        `zyrocommerce-orders-${new Date().toISOString().slice(0, 10)}.csv`;
+      const url = URL.createObjectURL(data);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = name;
+      link.click();
+      setTimeout(() => {
+        URL.revokeObjectURL(url);
+      }, 1000);
+      setMessage({ tone: 'success', text: `Downloaded ${count} as CSV.` });
+    } catch {
+      setMessage({ tone: 'error', text: apiMessage(null) });
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function book() {
+    if (!courier) return;
+    setBusy('ship');
+    setMessage(null);
+    try {
+      const { data, error } = await browserApi.POST('/admin/orders/bulk-shipments', {
+        body: { orderIds: ids, courier },
+      });
+      if (!data) {
+        setMessage({ tone: 'error', text: apiMessage(error) });
+        return;
+      }
+      const booked = data.results.filter((r) => r.outcome === 'BOOKED').length;
+      const queued = data.results.filter((r) => r.outcome === 'QUEUED').length;
+      const failed = data.results.filter((r) => r.outcome === 'REFUSED' || r.outcome === 'ERROR');
+      const parts = [
+        `Booked ${String(booked)}.`,
+        queued > 0
+          ? `${String(queued)} queued: the courier did not answer, so they are retried automatically.`
+          : '',
+        failed.length > 0
+          ? `Not booked: ${failed
+              .map((f) => `${f.orderNumber ?? 'unknown'} (${f.message ?? f.code ?? 'error'})`)
+              .join('; ')}`
+          : '',
+      ].filter(Boolean);
+      onDone({ tone: failed.length > 0 ? 'error' : 'success', text: parts.join(' ') });
+    } catch {
+      setMessage({ tone: 'error', text: apiMessage(null) });
+    } finally {
+      setBusy(null);
     }
   }
 
   return (
     <div className="bg-background sticky top-0 z-10 flex flex-col gap-3 rounded-lg border p-3 shadow-sm">
-      <p className="text-sm font-medium">
-        {ids.length} {ids.length === 1 ? 'order' : 'orders'} selected
-      </p>
-      <div className="grid gap-3 sm:grid-cols-[12rem_1fr_auto] sm:items-end">
-        <SelectField
-          id="bulk-to"
-          label="Change to"
-          options={BULK_TARGETS.map((s) => ({ value: s, label: STATUS_ACTION[s] }))}
-          value={to}
-          onChange={(e) => {
-            setTo(e.target.value as OrderStatus);
-          }}
-        />
-        {to === 'CANCELLED' ? (
-          <TextField
-            id="bulk-reason"
-            label="Reason"
-            maxLength={300}
-            value={reason}
-            onChange={(e) => {
-              setReason(e.target.value);
-            }}
-          />
-        ) : (
-          <span />
-        )}
-        <Button disabled={busy} onClick={() => void apply()}>
-          {busy ? 'Updating…' : 'Apply'}
+      <div className="flex flex-wrap items-center gap-2">
+        <p className="mr-auto text-sm font-medium">{count} selected</p>
+        <Button asChild size="sm" variant="outline">
+          <Link href={`/admin/orders/invoices?ids=${ids.join(',')}`} target="_blank">
+            Print invoices
+          </Link>
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={busy !== null}
+          onClick={() => void downloadCsv()}
+        >
+          {busy === 'csv' ? 'Preparing…' : 'Download CSV'}
+        </Button>
+        <Button size="sm" variant="ghost" onClick={onClear}>
+          Clear
         </Button>
       </div>
+      {canShip && couriers.length > 0 ? (
+        <div className="grid gap-3 sm:grid-cols-[12rem_auto] sm:items-end">
+          <SelectField
+            id="bulk-courier"
+            label="Courier"
+            options={couriers.map((c) => ({ value: c.provider, label: c.label }))}
+            value={courier}
+            onChange={(e) => {
+              setCourier(e.target.value as CourierOption['provider']);
+            }}
+          />
+          <Button
+            variant="outline"
+            disabled={busy !== null || !courier}
+            onClick={() => void book()}
+          >
+            {busy === 'ship' ? 'Booking…' : `Book ${count} with courier`}
+          </Button>
+        </div>
+      ) : null}
+      {canUpdate ? (
+        <div className="grid gap-3 sm:grid-cols-[12rem_1fr_auto] sm:items-end">
+          <SelectField
+            id="bulk-to"
+            label="Change to"
+            options={BULK_TARGETS.map((s) => ({ value: s, label: STATUS_ACTION[s] }))}
+            value={to}
+            onChange={(e) => {
+              setTo(e.target.value as OrderStatus);
+            }}
+          />
+          {to === 'CANCELLED' ? (
+            <TextField
+              id="bulk-reason"
+              label="Reason"
+              maxLength={300}
+              value={reason}
+              onChange={(e) => {
+                setReason(e.target.value);
+              }}
+            />
+          ) : (
+            <span />
+          )}
+          <Button disabled={busy !== null} onClick={() => void applyStatus()}>
+            {busy === 'status' ? 'Updating…' : 'Apply'}
+          </Button>
+        </div>
+      ) : null}
       {message ? <FormMessage tone={message.tone}>{message.text}</FormMessage> : null}
     </div>
   );

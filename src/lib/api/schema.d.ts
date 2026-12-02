@@ -6093,6 +6093,69 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/admin/orders/bulk-shipments': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Books up to 50 orders with one courier (R2-6). Each order is booked on its own, one after another; the result says what happened to each. */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': {
+            orderIds: string[];
+            /** @enum {string} */
+            courier: 'MOCK' | 'PATHAO' | 'STEADFAST' | 'REDX';
+          };
+        };
+      };
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              results: {
+                /** Format: uuid */
+                orderId: string;
+                orderNumber: string | null;
+                /** @enum {string} */
+                outcome: 'BOOKED' | 'QUEUED' | 'REFUSED' | 'ERROR';
+                code: string | null;
+                message: string | null;
+              }[];
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/admin/orders/bulk-status': {
     parameters: {
       query?: never;
@@ -6148,6 +6211,57 @@ export interface paths {
                 message: string | null;
               }[];
             };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/orders/export': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** The chosen orders (up to 100) as CSV, in the order given. Contact details only with full customer access. */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': {
+            orderIds: string[];
+          };
+        };
+      };
+      responses: {
+        /** @description CSV file */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'text/csv': string;
           };
         };
         /** @description Error */
