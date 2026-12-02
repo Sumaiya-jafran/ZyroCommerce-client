@@ -191,7 +191,7 @@ function AccountLink() {
     <Link
       href={signedIn ? '/account' : '/login'}
       className="acct"
-      aria-label={signedIn ? 'Your account' : 'Log in with Google or an email link'}
+      aria-label={signedIn ? 'Your account' : 'Log in'}
     >
       <UserIcon />
       <span className="t">{signedIn ? 'Account' : 'Log in'}</span>

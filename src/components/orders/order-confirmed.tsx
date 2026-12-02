@@ -246,7 +246,7 @@ function Confirmed({ order, whatsapp }: { order: OrderView; whatsapp: string | n
                 Save your details for next time
               </strong>
               <span style={{ lineHeight: 1.5 }}>
-                Create an account with Google or an email link to see order history and saved
+                Create an account with Google or your email to see order history and saved
                 addresses.
               </span>
               <Link href="/signup" className="btn" style={{ width: 'max-content' }}>

@@ -7,7 +7,7 @@ import { LoginForm } from '@/components/auth/login-form';
 
 export const metadata: Metadata = { title: 'Log in', robots: { index: false } };
 
-/** Log in (design J-Login): Google or a one-time email link. */
+/** Log in (design J-Login): Google, or email and password (A-111). */
 export default function LoginPage() {
   return (
     <AuthShell artTitle="Welcome back.">
@@ -25,7 +25,7 @@ export default function LoginPage() {
       <h1 className="disp" id="auth-h">
         Log in
       </h1>
-      <p>Use Google or get a one-time login link by email. No password needed.</p>
+      <p>Use Google, or your email and password.</p>
       <Suspense fallback={null}>
         <LoginForm />
       </Suspense>

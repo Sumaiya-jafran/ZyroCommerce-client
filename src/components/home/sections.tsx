@@ -247,7 +247,7 @@ export function HowItWorks() {
           ))}
         </motion.ol>
         <div className="how-note">
-          <span>Log in with Google or an email link to save addresses</span>
+          <span>Log in with Google or your email to save addresses</span>
           <span>Order history with live status</span>
           <span>Online payment coming later</span>
         </div>

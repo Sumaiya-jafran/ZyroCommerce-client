@@ -10,7 +10,7 @@ import { AuthArt } from './auth-art';
 const BENEFITS = [
   'Order history with live status',
   'Saved addresses for faster checkout',
-  'No password to remember',
+  'Log in with Google or a password',
 ];
 
 /**

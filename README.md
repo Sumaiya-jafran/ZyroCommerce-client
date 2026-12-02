@@ -85,9 +85,9 @@ Storefront pages live in the `src/app/(store)` route group, which adds the shop 
 
 | Page                                                              | What it does                                                         |
 | ----------------------------------------------------------------- | -------------------------------------------------------------------- |
-| `/login`                                                          | Customer sign-in with Google or an emailed link                      |
-| `/auth/verify`                                                    | Opened from the email link; the shopper presses Sign in to use it    |
-| `/account`                                                        | Profile and signed-in devices, each of which can be signed out       |
+| `/login`, `/signup`                                               | Customer sign-in and sign-up with Google, or email and password      |
+| `/forgot-password`, `/reset-password`                             | Customer password reset by emailed link (also adds a first password) |
+| `/account`                                                        | Profile, password, and signed-in devices that can be signed out      |
 | `/admin/login`, `/admin/forgot-password`, `/admin/reset-password` | Admin and staff sign-in and password reset                           |
 | `/admin`                                                          | Admin home (placeholder) showing the signed-in account's permissions |
 

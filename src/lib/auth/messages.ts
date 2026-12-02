@@ -1,14 +1,16 @@
 /** Plain-language text for the error codes the API and the Google redirect return. */
 const MESSAGES: Record<string, string> = {
-  google_unavailable: 'Google sign-in is not available right now. Use your email instead.',
+  google_unavailable:
+    'Google sign-in is not available right now. Use your email and password instead.',
   google_failed: 'Google sign-in did not complete. Please try again.',
   google_cancelled: 'Google sign-in was cancelled.',
-  google_email_unverified: 'Your Google account email is not verified. Use your email instead.',
+  google_email_unverified:
+    'Your Google account email is not verified. Use your email and password instead.',
   account_unavailable: 'This account cannot sign in here.',
   RATE_LIMITED: 'Too many attempts. Please wait a few minutes and try again.',
-  LINK_INVALID: 'This sign-in link is invalid or has expired. Please ask for a new one.',
   RESET_LINK_INVALID: 'This reset link is invalid or has expired. Ask for a new one.',
   INVALID_CREDENTIALS: 'Email or password is incorrect.',
+  EMAIL_TAKEN: 'An account with this email already exists.',
   WRONG_PASSWORD: 'Your current password is incorrect.',
   TWO_FACTOR_CODE_INVALID: 'That code is not right. Type the newest code from your app.',
   TWO_FACTOR_CHALLENGE_INVALID: 'This sign-in has expired. Enter your email and password again.',

@@ -10,6 +10,7 @@ import { browserApi } from '@/lib/api/browser';
 import { describeDevice } from '@/lib/auth/device';
 
 import { AccountOrders, SavedAddresses } from './account-orders';
+import { AccountPassword } from './account-password';
 import { GENERIC_ERROR } from '@/lib/auth/messages';
 import { useCustomerSession } from '@/lib/auth/use-customer-session';
 import { useWishlist } from '@/lib/wishlist/use-wishlist';
@@ -95,6 +96,7 @@ export function AccountView() {
       <AccountOrders />
       <WishlistSummary />
       <SavedAddresses />
+      <AccountPassword />
 
       <section aria-labelledby="devices-heading" className="flex flex-col gap-3">
         <h2 id="devices-heading" className="text-lg font-semibold">
