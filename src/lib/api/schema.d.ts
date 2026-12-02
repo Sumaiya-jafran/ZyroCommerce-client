@@ -1029,7 +1029,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** Admin and staff sign-in with email and password. */
+    /** Admin and staff sign-in with email and password. With two-step sign-in on, no session starts yet: the answer carries a challenge for POST /admin/auth/login/two-factor (A-110). twoFactorSetupRequired means the admin must set it up before using the rest of the admin. */
     post: {
       parameters: {
         query?: never;
@@ -1042,6 +1042,68 @@ export interface paths {
           'application/json': {
             email: string;
             password: string;
+          };
+        };
+      };
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json':
+              | {
+                  /** @constant */
+                  status: 'ok';
+                  twoFactorSetupRequired: boolean;
+                }
+              | {
+                  /** @constant */
+                  status: 'two_factor_required';
+                  challenge: string;
+                };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/auth/login/two-factor': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Second sign-in step: a 6-digit code from the authenticator app or a backup code. Five wrong codes end the challenge (A-110). */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': {
+            challenge: string;
+            code: string;
           };
         };
       };
@@ -1130,7 +1192,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** The signed-in admin or staff member and their effective permissions. */
+    /** The signed-in admin or staff member, their effective permissions and two-step sign-in state. */
     get: {
       parameters: {
         query?: never;
@@ -1172,6 +1234,10 @@ export interface paths {
                 | 'OFFERS_MANAGE'
                 | 'REVIEWS_MANAGE'
               )[];
+              twoFactor: {
+                enabled: boolean;
+                setupRequired: boolean;
+              };
             };
           };
         };
@@ -1386,6 +1452,264 @@ export interface paths {
             'application/json': {
               /** @constant */
               status: 'ok';
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/auth/two-factor': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Whether two-step sign-in is on, required, and how many backup codes are left. */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              enabled: boolean;
+              enabledAt: string | null;
+              required: boolean;
+              recoveryCodesLeft: number;
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/auth/two-factor/disable': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Switches two-step sign-in off with an app or backup code. Not allowed for the admin while it is required (403 TWO_FACTOR_REQUIRED). Audited. */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': {
+            code: string;
+          };
+        };
+      };
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** @constant */
+              status: 'ok';
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/auth/two-factor/enable': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Turns two-step sign-in on with the first code from the app. Returns ten backup codes, shown only this once, and signs out the account’s other sessions. Audited. */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': {
+            code: string;
+          };
+        };
+      };
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              recoveryCodes: string[];
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/auth/two-factor/recovery-codes': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** New backup codes with a code from the app; the old ones stop working. Audited. */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': {
+            code: string;
+          };
+        };
+      };
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              recoveryCodes: string[];
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/auth/two-factor/setup': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Starts set-up: a new secret and the otpauth link for the QR code. Confirm within 15 minutes with POST /two-factor/enable. */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              secret: string;
+              otpauthUrl: string;
             };
           };
         };
@@ -7420,6 +7744,7 @@ export interface paths {
                 preset: ('ORDER_STAFF' | 'INVENTORY_STAFF') | null;
                 isActive: boolean;
                 passwordSet: boolean;
+                twoFactorEnabled: boolean;
                 permissions: (
                   | 'PRODUCTS_MANAGE'
                   | 'STOCK_MANAGE'
@@ -7546,6 +7871,7 @@ export interface paths {
               preset: ('ORDER_STAFF' | 'INVENTORY_STAFF') | null;
               isActive: boolean;
               passwordSet: boolean;
+              twoFactorEnabled: boolean;
               permissions: (
                 | 'PRODUCTS_MANAGE'
                 | 'STOCK_MANAGE'
@@ -7621,6 +7947,7 @@ export interface paths {
               preset: ('ORDER_STAFF' | 'INVENTORY_STAFF') | null;
               isActive: boolean;
               passwordSet: boolean;
+              twoFactorEnabled: boolean;
               permissions: (
                 | 'PRODUCTS_MANAGE'
                 | 'STOCK_MANAGE'
@@ -7713,6 +8040,7 @@ export interface paths {
               preset: ('ORDER_STAFF' | 'INVENTORY_STAFF') | null;
               isActive: boolean;
               passwordSet: boolean;
+              twoFactorEnabled: boolean;
               permissions: (
                 | 'PRODUCTS_MANAGE'
                 | 'STOCK_MANAGE'
@@ -7792,6 +8120,7 @@ export interface paths {
               preset: ('ORDER_STAFF' | 'INVENTORY_STAFF') | null;
               isActive: boolean;
               passwordSet: boolean;
+              twoFactorEnabled: boolean;
               permissions: (
                 | 'PRODUCTS_MANAGE'
                 | 'STOCK_MANAGE'
@@ -7924,6 +8253,84 @@ export interface paths {
             'application/json': {
               /** @constant */
               ok: true;
+            };
+          };
+        };
+        /** @description Error */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Error'];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/staff/{id}/two-factor/reset': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Clears someone’s two-step sign-in after a lost phone and signs them out everywhere; they set it up again at their next sign-in. Not for your own account; only an admin can reset an admin. Audited (A-110). */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Success */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              email: string;
+              /** @enum {string} */
+              role: 'ADMIN' | 'STAFF';
+              preset: ('ORDER_STAFF' | 'INVENTORY_STAFF') | null;
+              isActive: boolean;
+              passwordSet: boolean;
+              twoFactorEnabled: boolean;
+              permissions: (
+                | 'PRODUCTS_MANAGE'
+                | 'STOCK_MANAGE'
+                | 'ORDERS_VIEW'
+                | 'ORDERS_UPDATE'
+                | 'ORDERS_CREATE_MANUAL'
+                | 'CUSTOMERS_VIEW_FULL'
+                | 'CUSTOMERS_VIEW_LIMITED'
+                | 'COURIERS_MANAGE'
+                | 'REPORTS_FULL'
+                | 'REPORTS_LIMITED'
+                | 'REFUNDS_MANAGE'
+                | 'STAFF_MANAGE'
+                | 'SETTINGS_MANAGE'
+                | 'OFFERS_MANAGE'
+                | 'REVIEWS_MANAGE'
+              )[];
+              lastSignInAt: string | null;
+              /** Format: date-time */
+              createdAt: string;
             };
           };
         };

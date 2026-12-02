@@ -10,6 +10,8 @@ const MESSAGES: Record<string, string> = {
   RESET_LINK_INVALID: 'This reset link is invalid or has expired. Ask for a new one.',
   INVALID_CREDENTIALS: 'Email or password is incorrect.',
   WRONG_PASSWORD: 'Your current password is incorrect.',
+  TWO_FACTOR_CODE_INVALID: 'That code is not right. Type the newest code from your app.',
+  TWO_FACTOR_CHALLENGE_INVALID: 'This sign-in has expired. Enter your email and password again.',
   VALIDATION_FAILED: 'Please check the form and try again.',
 };
 

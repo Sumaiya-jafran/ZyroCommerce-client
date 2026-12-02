@@ -128,6 +128,10 @@ export function StaffListAdmin() {
                   <span className="rounded bg-amber-100 px-2 text-xs text-amber-900 dark:bg-amber-950 dark:text-amber-200">
                     Invited
                   </span>
+                ) : s.twoFactorEnabled ? (
+                  <span className="rounded bg-emerald-50 px-2 text-xs text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200">
+                    Two-step on
+                  </span>
                 ) : null}
               </Link>
             </li>
@@ -186,9 +190,10 @@ export function StaffListAdmin() {
 
 /** One account: permissions, switch off or on, invitation and activity history. */
 export function StaffDetailAdmin({ id }: { id: string }) {
-  const { can } = useAdmin();
+  const { can, me } = useAdmin();
   const allowed = can('STAFF_MANAGE');
   const [staff, setStaff] = useState<StaffMember | null>(null);
+  const [confirmReset, setConfirmReset] = useState(false);
   const [draft, setDraft] = useState<Permission[]>([]);
   const [activity, setActivity] = useState<StaffActivity | null>(null);
   const [message, setMessage] = useState<Message>(null);
@@ -375,6 +380,57 @@ export function StaffDetailAdmin({ id }: { id: string }) {
             Send invitation again
           </Button>
         ) : null}
+        <div className="flex w-full flex-wrap items-center gap-3 border-t pt-3 text-sm">
+          <span>
+            Two-step sign-in: <strong>{staff.twoFactorEnabled ? 'on' : 'off'}</strong>
+          </span>
+          {staff.twoFactorEnabled && staff.email !== me.user.email ? (
+            confirmReset ? (
+              <>
+                <span className="text-muted-foreground">
+                  Reset it? {staff.name} is signed out and sets it up again at the next sign-in.
+                </span>
+                <Button
+                  size="sm"
+                  variant="destructive"
+                  disabled={busy}
+                  onClick={() => {
+                    setConfirmReset(false);
+                    void act(
+                      () =>
+                        browserApi.POST('/admin/staff/{id}/two-factor/reset', {
+                          params: { path: { id } },
+                        }),
+                      'Two-step sign-in reset. They have been signed out everywhere.',
+                    );
+                  }}
+                >
+                  Yes, reset
+                </Button>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => {
+                    setConfirmReset(false);
+                  }}
+                >
+                  Keep it
+                </Button>
+              </>
+            ) : (
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={busy}
+                onClick={() => {
+                  setConfirmReset(true);
+                }}
+              >
+                Reset after a lost phone
+              </Button>
+            )
+          ) : null}
+        </div>
       </section>
 
       <section aria-labelledby="activity-heading" className="bg-background rounded-lg border p-4">

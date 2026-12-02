@@ -13,11 +13,15 @@ import { cn } from '@/lib/utils';
 export interface AdminMe {
   user: { name: string; email: string | null; role: 'STAFF' | 'ADMIN' };
   permissions: string[];
+  /** setupRequired: the admin must set up two-step sign-in before anything else (A-110). */
+  twoFactor: { enabled: boolean; setupRequired: boolean };
 }
 
 interface AdminContext {
   me: AdminMe;
   can: (permission: string) => boolean;
+  /** Loads the signed-in staff member again, after their sign-in settings change. */
+  reload: () => void;
 }
 
 const Context = createContext<AdminContext | null>(null);
@@ -28,6 +32,9 @@ export function useAdmin(): AdminContext {
   if (!value) throw new Error('useAdmin must be used inside AdminShell');
   return value;
 }
+
+/** Two-step sign-in for the signed-in account (R2-7). */
+const SECURITY = '/admin/security';
 
 const LINKS = [
   { href: '/admin', label: 'Home', permission: null },
@@ -53,6 +60,12 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [me, setMe] = useState<AdminMe | null>(null);
   const [error, setError] = useState(false);
+  const [version, setVersion] = useState(0);
+  const mustSetUp = me?.twoFactor.setupRequired === true && !pathname.startsWith(SECURITY);
+
+  useEffect(() => {
+    if (mustSetUp) router.replace(SECURITY);
+  }, [mustSetUp, router]);
 
   useEffect(() => {
     let cancelled = false;
@@ -70,7 +83,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, [router]);
+  }, [router, version]);
 
   if (error) {
     return (
@@ -79,10 +92,15 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       </div>
     );
   }
-  if (!me) return <p className="text-muted-foreground px-4 py-10 text-center text-sm">Loading…</p>;
+  if (!me || mustSetUp) {
+    return <p className="text-muted-foreground px-4 py-10 text-center text-sm">Loading…</p>;
+  }
 
   const can = (permission: string) => me.permissions.includes(permission);
-  const links = LINKS.filter((l) => l.permission === null || can(l.permission));
+  // Until a required two-step set-up is done, the API refuses everything else, so hide it.
+  const links = me.twoFactor.setupRequired
+    ? []
+    : LINKS.filter((l) => l.permission === null || can(l.permission));
   const current = (href: string) =>
     href === '/admin' ? pathname === '/admin' : pathname.startsWith(href);
 
@@ -92,7 +110,15 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <Context.Provider value={{ me, can }}>
+    <Context.Provider
+      value={{
+        me,
+        can,
+        reload: () => {
+          setVersion((v) => v + 1);
+        },
+      }}
+    >
       <header className="bg-background border-b print:hidden">
         <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-6">
           <Link href="/admin" className="font-semibold">
@@ -116,9 +142,21 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               </Link>
             ))}
           </nav>
-          <Button variant="ghost" size="sm" className="ml-auto" onClick={() => void signOut()}>
-            Sign out
-          </Button>
+          <div className="ml-auto flex items-center gap-1">
+            <Link
+              href={SECURITY}
+              aria-current={current(SECURITY) ? 'page' : undefined}
+              className={cn(
+                'rounded-md px-3 py-2 text-sm',
+                current(SECURITY) ? 'bg-muted font-medium' : 'text-muted-foreground hover:bg-muted',
+              )}
+            >
+              Security
+            </Link>
+            <Button variant="ghost" size="sm" onClick={() => void signOut()}>
+              Sign out
+            </Button>
+          </div>
         </div>
       </header>
       {children}
