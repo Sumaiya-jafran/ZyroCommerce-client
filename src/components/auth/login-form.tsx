@@ -240,7 +240,11 @@ function PasswordAuth({ mode }: { mode: Mode }) {
             <Link href={forgotHref} style={{ fontWeight: 800 }}>
               Forgot password
             </Link>{' '}
-            to set a password.
+            to set a password. Shop admin or staff?{' '}
+            <Link href="/admin/login" style={{ fontWeight: 800 }}>
+              Log in to the admin
+            </Link>
+            .
           </p>
           <div className="notice info">
             <div>
